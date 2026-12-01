@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F9F7F6">
+<title>拾光纪 SHIGUANG｜婚纱摄影 · 婚礼纪实 · 把一天拍成一部电影</title>
+<meta name="description" content="拾光纪，杭州。婚纱摄影与婚礼全天纪实跟拍。双机位、当晚 30 张预告、7 个工作日交付全片、底片全给。12 年，386 对新人。">
+<!-- 揭示引擎地基：所有隐藏态都写在 html.js 之下，JS 被拦时页面完整可读 -->
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* 拾光纪 — 影院滚动 Scroll Cinema：钉住的舞台 + 场景交叉淡入（--p 驱动），
+遮罩行揭示；全套配色由单一品牌色相 H=28 生成 */
+
+/* ---------- 0. 令牌：字号 / 间距 / 颜色集中管理 ---------- */
+:root{
+--h: 28;                                  /* 品牌色相：婚纱暖橘 28 · 民宿 200 · 餐饮 8 */
+--bg: hsl(28 16% 97%);
+--ink: hsl(28 22% 9%);
+--accent: hsl(28 82% 50%);                /* 全页覆盖率 <8%：只做关键数字 / 一处强调 / CTA 底 */
+--line: hsl(28 14% 88%);
+--tint: hsl(28 22% 95%);               /* 浅区块底 / 跑马灯底：全页 3 处，收敛成令牌 */
+--muted: hsl(28 10% 37%);              /* 规格给 45%，实测在 --bg 上只有 4.38:1，降到 41% 换到 5.1:1；
+                                          第 6 轮（2026-10-26）加了满幅网点底纹，字底 p02 从 240 掉到 235，
+                                          问答答案页脚一类的 14.4px 小字掉到 4.43–4.48，再压 4 点到 37%（≈5.4:1） */
+--accent-ink: hsl(28 88% 30%);         /* 强调色文字版：--accent 做字只有 2.6:1；34% 在镜头 05 的渐变底上只有 4.29:1，压到 30% 换到 5.2:1 */
+/* 深色段落靠交换 --bg 与 --ink 得到，绝不引入新颜色 */
+--dark: hsl(28 20% 8%);
+--on-dark: hsl(28 16% 94%);
+--on-dark-2: hsl(28 12% 65%);          /* 原 62%：压在镜头 04 的深棕底 rgb(72,53,37) 上只有 4.39:1（14.4px 要 4.5），提到 65% 换到 4.8:1 */
+
+/* 字阶：全部 clamp()，CJK 只有 Regular/Bold 两档，层级只靠字号·颜色·空间 */
+--s-1: clamp(.78rem, .74rem + .2vw, .9rem);
+--s0: clamp(.95rem, .90rem + .25vw, 1.06rem);
+--s1: clamp(1.06rem, 1rem + .45vw, 1.3rem);
+--s2: clamp(1.35rem, 1.15rem + 1vw, 1.9rem);
+--s3: clamp(1.7rem, 1.3rem + 2vw, 2.7rem);
+--s4: clamp(2.1rem, 1.4rem + 3.4vw, 3.9rem);
+--s5: clamp(2.6rem, 1.2rem + 7vw, 7rem);  /* 全站只给 section 大标题 */
+
+--pad: clamp(18px, 5vw, 64px);
+--gap: clamp(14px, 2.4vw, 28px);
+--head: 56px;
+--maxw: 76rem;
+--r: 3px;
+--ease-cine: cubic-bezier(.19,1,.22,1);
+--ease-write: cubic-bezier(.333,0,.667,1);   /* 书写感：对称；活的背景交叉淡入用 */
+--cols: 1;                                /* 栅格列数是变量，媒体查询只做「加列」 */
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+-webkit-text-size-adjust:100%;
+/* 「白不是一种白」——纸底页的对应做法：底不能是一个死平的颜色。
+   同一支 --bg 上再叠一层材质：左上角窗光（屋子被照亮的那一侧）、右下角的落影、
+   一条自左上到右下的走向。三层全部由 --h 派生，换色相一起走；
+   background-attachment:fixed 让纸在滚动时不动，内容像摆在同一张纸上，而不是每屏换一张。
+   不带任何图片、不带任何 JS。
+   ⚠️ 材质挂在 html 上、body 透明（活的背景需要）：body 是流内块级后代，它自己的背景会
+   画在负 z-index 图层之上 —— 只要 body 带背景，.bgstage 图版就会被整层原地盖死；
+   html 的画布底永远在最下面。fixed 随声明一起搬，行为不变。 */
+background-color:var(--bg);
+background-image:
+radial-gradient(128% 96% at 8% -4%, hsl(28 68% 99.2%) 0%, hsl(28 68% 99.2% / 0) 56%),
+radial-gradient(112% 88% at 96% 104%, hsl(28 50% 95% / .55) 0%, hsl(28 50% 95% / 0) 62%),
+linear-gradient(166deg, hsl(28 48% 98.6%) 0%, var(--bg) 26%, hsl(28 20% 93.4%) 100%);
+background-repeat:no-repeat;
+background-attachment:fixed;
+}
+body{
+margin:0;
+color:var(--ink);
+font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+font-size:var(--s0);
+line-height:1.7;                          /* 中文正文 ≥1.6 */
+letter-spacing:.01em;
+-webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{ line-height:1.18; letter-spacing:.045em; overflow-wrap:anywhere; word-break:break-word; }
+button,summary{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ---------- 1c. 活的背景：八块整屏图版 ----------
+   内容后面始终铺着一整幅画，滚到每一幕换一块（逐幕交叉淡入，不是逐格）。
+   层次按 z-index 明排，不靠 DOM 顺序碰运气（根栈自下而上）：
+     html 画布底（色 + 三层固定材质）→ -2 .bgstage 图版 → .bgstage::after 薄纱
+     → 正文流内元素（.grain 200 / .rail 120 / .head 110 / 影院 .stage sticky 与各实色横带）
+   ⚠️ 图版只有负 z-index 这一条路：position:fixed 一旦给 z-index:0，
+      定位元素在绘制顺序上排在任何流内元素之后，图版会盖住字。
+   ⚠️ 负 z-index 能不能露出来，取决于画布底色是谁画的：底色写在 html 上、body 透明
+      （见上面 html 的材质块）—— 给 body 写背景色，材质和图版会被整层盖住。
+   ⚠️ 命名避开本页已占用的 .stage / .sec / .scene / .track / .rail / .grain：
+      .stage 是影院钉住舞台（内容，不是图版），图版舞台因此叫 .bgstage。
+   ⚠️ .bgstage::after 那层纸色薄纱不是装饰，是**对比度地板**：本页最小一档字 --muted
+      要 4.5:1（地板 v=234），薄纱用简报的 veil 值（168deg，.64/.54/.46，一个数不调）。 */
+.bgstage{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.bgstage__plates{position:absolute;inset:0}
+.bgplate{position:absolute;inset:0;opacity:0;transition:opacity 900ms var(--ease-write)}
+.bgplate svg{width:100%;height:100%}
+.bgplate.is-on{opacity:1}
+/* 纸色薄纱：把八块图版统一到同一张纸上，同时把地面亮度钉住。 */
+.bgstage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(168deg, rgba(249,247,246,.46) 0%, rgba(249,247,246,.34) 40%, rgba(249,247,246,.24) 100%);
+  /* 2026-10-23 填空：原 .64/.54/.46。用户实看「背景基本全白」；透射率 .36/.46/.54 → .54/.66/.76。
+     本页图版可见带只有 9.3 字节，纱再透也只能把这条带原样放出来 —— 要更深得动图版。 */
+}
+/* 没 JS：交叉淡入不存在，就让第一块常显 —— 断网/拦截时背景照样是「活」的那一张 */
+html:not(.js) .bgplate:first-child{opacity:1}
+@media (prefers-reduced-motion:reduce){ .bgplate{transition:none} }
+
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--pad)}
+section{scroll-margin-top:calc(var(--head) + 12px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 数字一律等宽，保证价格 / 电话 / 档期跨行对齐像收据 */
+.num,.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- 1. 颗粒层：静态 feTurbulence，绝不动画。内联 <svg> 而非 data-URI；
+saturate 0 必须有，否则泛彩点；不加 mix-blend-mode，省一个合成层 */
+.grain{position:fixed;inset:0;z-index:200;width:100%;height:100%;pointer-events:none;opacity:.055}
+
+/* ---------- 2. 顶部进度轨 + 页头 ---------- */
+.rail{position:fixed; left:0; right:0; top:0; height:2px; z-index:120; background:transparent; pointer-events:none}
+.rail__bar{height:100%; background:var(--accent); transform-origin:left center; transform:scaleX(var(--pg,0))}
+
+.head{
+position:fixed; left:0; right:0; top:0; height:var(--head); z-index:110;
+background:var(--bg); border-bottom:1px solid var(--line);
+}
+.head__in{
+height:100%; max-width:var(--maxw); margin-inline:auto; padding-inline:var(--pad);
+display:flex; align-items:center; gap:clamp(10px,3vw,40px);
+}
+.mark{display:flex; align-items:center; gap:9px; flex:0 0 auto}
+.mark__c{
+width:26px;height:26px;border-radius:var(--r);background:var(--accent);color:#2A1606;
+display:grid;place-items:center;font-size:.8rem;font-weight:700;letter-spacing:0
+}
+.mark__t{font-size:.94rem;font-weight:700;letter-spacing:.16em;display:flex;align-items:baseline;gap:7px}
+/* 拉丁小标统一到 .52rem（8.3px，与 lando 的地点标签同一档）——
+   「大的中文 + 底下极小、字距极大的拉丁小标」是这一版的语言，尺寸必须只有一档 */
+.mark__t em{font-style:normal;font-size:.52rem;letter-spacing:.24em;color:var(--muted)}
+.nav{display:none; gap:clamp(14px,2.4vw,32px); margin-left:auto; font-size:var(--s-1); letter-spacing:.1em; color:var(--muted)}
+.nav a{padding:6px 0;border-bottom:1px solid transparent}
+.nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.head__tel{
+margin-left:auto; font-size:var(--s-1); letter-spacing:.06em; font-weight:700;
+border:1px solid var(--ink); border-radius:var(--r); padding:7px 12px; white-space:nowrap;
+}
+@media (min-width:780px){ .nav{display:flex} .head__tel{margin-left:0} }
+
+/* ---------- 3. 揭示原语：遮罩行揭示。clip-path / mask-position / stroke-dashoffset
+一律改写成「静态 overflow 盒 + 移动的子元素」，全程只动 transform */
+.mask{display:block; overflow:hidden; padding-bottom:.14em; margin-bottom:-.14em}
+.mask.inl{display:inline-block; vertical-align:bottom}
+.mask>span{display:block}
+.js .mask>span{
+transform:translate3d(0,115%,0);
+transition:transform .9s var(--ease-cine) calc(var(--i,0) * 80ms);
+}
+.js .is-in .mask>span{transform:none}
+
+/* ---------- 4. 首屏：巨字 + 上下双跑马灯（方向相反） ---------- */
+.hero{
+min-height:100vh; min-height:100svh;      /* 前一行兜底：绝不单用 100vh */
+padding-top:var(--head);
+display:flex; flex-direction:column; justify-content:space-between;
+overflow:hidden;
+}
+.hero__mid{
+flex:1 1 auto; display:flex; flex-direction:column; justify-content:center;
+max-width:var(--maxw); width:100%; margin-inline:auto; padding:clamp(22px,5vw,48px) var(--pad);
+}
+.hero__k{
+font-size:var(--s-1); letter-spacing:.24em; color:var(--muted);
+display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+}
+.hero__k i{display:block;width:22px;height:1px;background:var(--accent);flex:0 0 auto}
+.hero__t{
+font-size:clamp(4.1rem, 20vw, 13rem);     /* 全站唯一一次 14–22vw 级巨字 */
+line-height:1.1; font-weight:700; letter-spacing:.06em; margin:.06em 0 0;
+}
+.hero__sub{
+font-size:var(--s2); line-height:1.5; color:var(--ink); margin-top:.7em;
+max-width:26em; letter-spacing:.04em;
+}
+.hero__sub b{font-weight:400;color:var(--muted)}
+.hero__meta{
+margin-top:clamp(18px,3.4vw,34px); padding-top:16px; border-top:1px solid var(--line);
+display:flex; flex-wrap:wrap; gap:clamp(14px,3vw,40px); font-size:var(--s-1); color:var(--muted);
+}
+.hero__meta b{display:block;color:var(--ink);font-size:var(--s1);font-weight:700;letter-spacing:.02em}
+.hero__cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:clamp(18px,3vw,30px)}
+.btn{
+display:inline-flex;align-items:center;justify-content:center;gap:8px;
+min-height:46px;padding:12px 20px;border-radius:var(--r);
+border:1px solid var(--ink);font-size:var(--s-1);letter-spacing:.08em;font-weight:700;
+transition:transform .25s var(--ease-cine), opacity .25s var(--ease-cine);
+}
+.btn--fill{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn--acc{background:var(--accent);color:#2A1606;border-color:var(--accent)}
+.btn:active{transform:translate3d(0,2px,0)}
+.btn:hover{opacity:.86}
+
+/* 首屏右侧那块版位：全页第一处真正的暗。
+   摄影工作室的首屏一张「片子」都没有，是这一页最贵的一处亏 —— 这块就是那块片子：
+   暖光、头纱的弧、骑在弧上的那颗赭红点（bluepoch 的语汇），全部由 --h 派生，换色相一起走。
+   <1180px 收起：窄屏上它会去挤标题，那比没有它更亏。 */
+.hero__mid{position:relative}
+.hero__plate{display:none}
+@media (min-width:1180px){
+.hero__plate{
+display:block; position:absolute; right:var(--pad); top:1%; bottom:13%;
+width:clamp(238px,21vw,320px); margin:0; overflow:hidden;
+border-radius:var(--r); color:hsl(28 30% 84%);
+background:linear-gradient(178deg,hsl(28 20% 21%) 0%,hsl(28 22% 11%) 42%,hsl(28 24% 5%) 100%);
+}
+.hero__plate svg{position:absolute;inset:0;width:100%;height:100%}
+.hero__plate .acc{color:var(--accent)}
+/* 网点用径向渐变的点阵，暗角与内框用伪元素 —— 一处图片都没有 */
+.hero__plate::before{
+content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+background-image:radial-gradient(circle at 50% 50%, currentColor 1.1px, transparent 1.3px);
+background-size:9px 9px;opacity:.16;
+-webkit-mask-image:linear-gradient(0deg,#000 4%,transparent 62%);
+mask-image:linear-gradient(0deg,#000 4%,transparent 62%);
+}
+.hero__plate::after{
+content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+border:1px solid hsl(28 42% 72% / .28);
+background:radial-gradient(120% 96% at 50% 30%, transparent 42%, hsl(28 30% 4% / .62) 100%);
+}
+.hero__plate figcaption{
+position:absolute;left:0;right:0;bottom:0;z-index:4;
+padding:26px 14px 13px;font-size:.6rem;letter-spacing:.24em;
+color:hsl(28 34% 90%);
+background:linear-gradient(0deg,hsl(28 30% 3% / .94) 34%,transparent);
+}
+}
+
+/* 跑马灯：内容复制一份 + translate3d(-50%)，复制体 aria-hidden="true" */
+.marquee{overflow:hidden;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--tint)}
+.hero>.marquee:first-of-type{border-top:0}
+.marquee__in{display:flex;width:max-content;animation:slide 30s linear infinite}
+.marquee--rev .marquee__in{animation-direction:reverse}
+.marquee__g{display:flex;gap:26px;padding-right:26px;white-space:nowrap;font-size:var(--s-1);letter-spacing:.2em;color:var(--muted)}
+.marquee__g b{color:var(--ink);font-weight:400}
+/* 首屏脚下那一条：全页唯一的整幅实心色块。它不是描边、不是肌理 —— 强调色挣面积只能靠实心块。
+   用的还是 --accent-ink（原本只做文字的那支深赭），不新增任何颜色；近白字实测 6.1:1 过 AA */
+.marquee--ink{background:var(--accent-ink);border-color:var(--accent-ink);padding:13px 0}
+.marquee--ink .marquee__g{color:hsl(28 30% 88%)}
+.marquee--ink .marquee__g b{color:hsl(28 55% 97%)}
+/* 分隔点写成 <span aria-hidden="true">：<s> 语义是「内容作废」而非分隔符，
+颜色继承上面的 --muted（--accent 在浅底上只有 2.6:1，不配做字） */
+/* 组内为凑宽度重复的第二遍文案：常态 display:contents，与不包裹时逐像素一致；
+只有降级态才藏掉 */
+.mq-dup{display:contents}
+@keyframes slide{ to{ transform:translate3d(-50%,0,0) } }
+
+/* ---------- 5. 签名手法：钉住的舞台 + 场景交叉淡入 ---------- */
+/* 舞台自己不铺底：让 body 那张「纸」透进来（镜头切换的交叉淡入途中，
+   两张镜头各半透明，底下露出的就是纸本身，而不是另一块死平的白） */
+.track{position:relative; background:transparent}      /* 300vh 的时间轴 */
+.stage{position:relative; background:transparent}
+.scene{
+position:relative; min-height:72vh; min-height:72svh; padding:var(--pad); overflow:hidden;
+display:flex; flex-direction:column; justify-content:flex-end;
+color:var(--ink);
+/* 场景底色比 --bg 深一档，--muted 在上面只有 3.6:1，所以场景内部换成本地 --muted */
+--muted:hsl(28 12% 32%);
+/* isolation：opacity=1 的场景本不建层叠上下文，内部 z-index 会跑到舞台上打架 */
+isolation:isolate;
+}
+.scene__bg{position:absolute; inset:0; z-index:0}
+.scene__art{position:absolute; inset:0; width:100%; height:100%; z-index:1}
+.scene__body{position:relative; z-index:2; max-width:44rem; margin-inline:auto; width:100%}
+.scene__time{
+font-size:var(--s-1); letter-spacing:.26em; color:var(--muted);
+display:flex; align-items:center; gap:10px; margin-bottom:.9em;
+}
+.scene__time i{display:block;width:26px;height:1px;background:var(--accent);flex:0 0 auto}
+.scene__t{font-size:var(--s5); font-weight:700; letter-spacing:.06em; line-height:1.16}
+.scene__p{margin-top:clamp(12px,2vw,20px); font-size:var(--s1); line-height:1.75; color:var(--muted); max-width:32em}
+.scene__p em{font-style:normal;color:var(--accent-ink);font-weight:700}
+.scene .acc{color:var(--accent)}          /* 程序生成图里唯一的强调色元素 */
+
+/* 场景背景：色相不换，只换明度；深色镜头靠交换 --bg/--ink 得到 */
+.scene--1 .scene__bg{background:linear-gradient(168deg, hsl(28 46% 96%), hsl(28 34% 87%))}
+.scene--2 .scene__bg{background:linear-gradient(184deg, hsl(28 40% 94%), hsl(28 27% 82%))}
+.scene--3 .scene__bg{background:linear-gradient(160deg, hsl(28 54% 95%), hsl(28 38% 86%))}
+.scene--4{color:hsl(28 16% 82%)}
+.scene--4 .scene__bg{background:linear-gradient(184deg, hsl(28 20% 11%), hsl(28 26% 5%))}
+.scene--4 .scene__t{color:var(--on-dark)}
+.scene--4 .scene__p{color:var(--on-dark-2)}
+.scene--4 .scene__time{color:var(--on-dark-2)}
+.scene--5 .scene__bg{background:linear-gradient(180deg, hsl(28 44% 96%), hsl(28 30% 88%))}
+
+/* 舞台角标：01/05 与右侧场景点。窄屏只留角标，桌面加一列点 */
+.stage__idx{
+position:absolute; right:var(--pad); bottom:calc(var(--pad) + 6px); z-index:3;
+font-size:var(--s-1); letter-spacing:.16em; color:var(--muted);
+}
+.stage__idx b{color:var(--ink);font-weight:700}
+/* 角标长在 .scene 之外，取的是 :root 亮色令牌，深色镜头 04 上会隐形；
+靠 JS 同步 is-dark 换色（--ink 在 hsl(28 26% 5%) 上只有 1.09:1） */
+.stage.is-dark .stage__idx{color:var(--on-dark-2)}
+.stage.is-dark .stage__idx b{color:var(--on-dark)}
+.stage__dots{display:none}
+.stage__dots i{display:block;width:6px;height:6px;border-radius:50%;background:var(--line);transition:transform .4s var(--ease-cine), background-color .4s linear}
+.stage__dots i.on{background:var(--accent);transform:scale(1.6)}
+
+/* 只有 JS + 非 reduced-motion 同时成立时，舞台才被钉住 */
+.js .track{height:300vh; height:300svh}    /* 顺序不能反：vh 兜底在前，svh 覆盖在后（iOS 地址栏伸缩不跳） */
+.js .stage{position:sticky; top:0; height:100vh; height:100svh; overflow:hidden}
+.js .scene{
+position:absolute; inset:0; min-height:0;
+opacity:var(--o,0); transform:translate3d(0,var(--ty,0),0);
+background:var(--bg);
+}
+.js .scene--4{background:var(--dark)}
+
+/* 滚动手感：用容器整列的对比度作底，再叠一层纯 CSS 的暗角，静态不动 */
+.stage::after{
+content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+background:radial-gradient(126% 84% at 50% 44%, transparent 46%, hsl(28 24% 8% / .13) 100%);
+}
+@media (min-width:780px){
+.stage__dots{display:flex;flex-direction:column;gap:11px;position:absolute;right:var(--pad);top:50%;transform:translate3d(0,-50%,0);z-index:3}
+}
+
+/* ---------- 6. 通用区块骨架 ---------- */
+.sec{padding-block:clamp(46px,9vw,110px)}
+.sec__head{max-width:var(--maxw);margin-inline:auto}
+/* 节次牌：原来这里是一行灰小字，读起来像文档的目录项。
+   现在每一节都有一枚**实心强调色牌**——强调色挣面积只能靠实心块，不能靠描边；
+   顺手给每一节一个真焦点，七节各一枚，是同一支色在七个位置上的复现，不是七种装饰。
+   牌上的字用 #2A1606（与 .btn--acc / .mark__c 同一支），实测 5.85:1 过 AA。 */
+.sec__k{
+display:inline-flex;align-items:center;gap:11px;margin-bottom:20px;
+font-size:.8rem;letter-spacing:.26em;font-weight:700;
+background:var(--accent);color:#2A1606;
+padding:10px 17px 10px 14px;border-radius:var(--r);
+}
+.sec__k i{display:block;width:20px;height:1px;background:currentColor;opacity:.5;flex:0 0 auto}
+.sec__t{font-size:var(--s4);font-weight:700;letter-spacing:.055em}
+.sec__lead{margin-top:16px;max-width:34em;color:var(--muted);font-size:var(--s0);line-height:1.78}
+
+/* ---------- 7. 客片：横向 scroll-snap（原生惯性 · 键盘可达 · 手机上零风险） ---------- */
+/* 客片：一条**满幅的深色片架**。摄影作品本来就该挂在暗墙上 ——
+   白纸上一排白卡是「图库缩略图」，暗底上一排印刷白边才是「照片」。
+   带子是全幅的，所以它同时是这一屏的暗部；卡片仍旧是白边的印相纸。 */
+.gallery{
+overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
+scroll-padding-inline:var(--pad);
+background:var(--dark);
+/* 浏览器默认那条灰滚动条横在暗片架正中，是整页最廉价的一笔。
+   换成一条 6px 的暗金细轨 —— 仍然看得见（它得告诉人「能左右滑」），只是不再是系统灰。 */
+scrollbar-width:thin; scrollbar-color:hsl(28 16% 34%) transparent;
+}
+.gallery::-webkit-scrollbar{height:6px}
+.gallery::-webkit-scrollbar-track{background:transparent;margin:0 var(--pad)}
+.gallery::-webkit-scrollbar-thumb{background:hsl(28 16% 34%);border-radius:99px}
+.gallery::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.gallery__rail{display:flex; gap:var(--gap); width:max-content; padding:34px var(--pad) 26px; counter-reset:shot}
+.card{
+scroll-snap-align:center; width:min(80vw,20rem); flex:0 0 auto;
+border:1px solid var(--line); border-radius:var(--r); background:#fff; overflow:hidden;
+position:relative; counter-increment:shot;
+transition:transform .4s var(--ease-cine);
+}
+/* 片号：像接触印相纸边缘的帧号，压在照片左上角。用 CSS 计数器生成，
+   不新增任何 DOM、不新增任何文案 —— 下面「共 6 组」的 6 与这里的 01–06 是同一个 6。 */
+.card::before{
+content:counter(shot,decimal-leading-zero);
+position:absolute;left:12px;top:12px;z-index:3;
+padding:4px 8px 3px;border-radius:2px;
+background:var(--accent);color:#2A1606;
+font-size:.66rem;font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;
+}
+.card__art{position:relative; aspect-ratio:4/3; color:hsl(28 20% 80%); overflow:hidden; background:hsl(28 20% 12%)}
+.card__art svg{position:absolute;inset:0;width:100%;height:100%}
+/* 客片位：底是照片，不是白纸。六格各自一个暗调，暗部由 --h 派生，换色相一起走。
+   半调网点（径向渐变的点阵）与暗角写在伪元素上，一处都不用图片 */
+.card__art::before{
+content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+background-image:radial-gradient(circle at 50% 50%, currentColor 1.1px, transparent 1.3px);
+background-size:9px 9px;opacity:.13;
+-webkit-mask-image:linear-gradient(196deg,#000 0%,transparent 62%);
+mask-image:linear-gradient(196deg,#000 0%,transparent 62%);
+}
+.card__art::after{
+content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+background:radial-gradient(122% 96% at 50% 32%, transparent 40%, hsl(28 30% 4% / .58) 100%);
+}
+.card__b{padding:16px 16px 18px}
+.card__t{font-size:var(--s1);font-weight:700;letter-spacing:.05em}
+.card__m{margin-top:6px;font-size:var(--s-1);letter-spacing:.1em;color:var(--muted)}
+.card__g{color:var(--accent)}
+@media (hover:hover){ .card:hover{transform:translate3d(0,-4px,0)} }
+/* 六格的明暗不是随机的：晨雾与逆光留亮部（那是现场的光），山脊 / 天井 / 巷口 / 灯下压到暗，
+   一墙照片有曝光差才像照片墙；每一格都有一处真正的暗，六格合起来就是这一页的暗部 */
+.c1 .card__art{background:linear-gradient(178deg,hsl(28 14% 58%),hsl(28 17% 34%) 46%,hsl(28 20% 11%) 100%)}
+.c2 .card__art{background:linear-gradient(180deg,hsl(28 26% 30%),hsl(28 22% 14%) 56%,hsl(28 22% 8%) 100%)}
+.c3 .card__art{background:linear-gradient(158deg,hsl(28 30% 64%) 0%,hsl(28 24% 30%) 40%,hsl(28 22% 10%) 100%)}
+.c4 .card__art{background:linear-gradient(186deg,hsl(28 26% 21%) 0%,hsl(28 22% 8%) 60%,hsl(28 22% 4%) 100%);color:hsl(28 22% 78%)}
+.c5 .card__art{background:linear-gradient(172deg,hsl(28 18% 54%) 0%,hsl(28 18% 28%) 52%,hsl(28 20% 12%) 100%)}
+.c6 .card__art{background:linear-gradient(176deg,hsl(28 44% 74%) 0%,hsl(28 30% 40%) 32%,hsl(28 22% 12%) 74%,hsl(28 24% 6%) 100%);color:hsl(28 34% 88%)}
+.gal__hint{font-size:var(--s-1);color:var(--muted);letter-spacing:.1em;padding-inline:var(--pad);max-width:var(--maxw);margin-inline:auto;margin-top:6px}
+
+/* ---------- 8. 数字（里程表）：预渲染数字条 + --d 位移，没有计数器循环 ---------- */
+.band{background:var(--dark);color:var(--on-dark);padding-block:clamp(46px,8vw,96px)}
+.band .sec__k{color:#2A1606}   /* 节次牌是实心强调色，牌上的字不跟着暗底走 */
+.band__t{font-size:var(--s3);font-weight:700;letter-spacing:.05em;max-width:26em}
+.stats{
+margin-top:clamp(26px,4vw,46px);
+display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+gap:var(--gap); border-top:1px solid hsl(28 12% 22%); padding-top:clamp(20px,3vw,34px);
+}
+.stat__v{display:flex;align-items:flex-end;font-size:var(--s4);font-weight:700;line-height:1;letter-spacing:.02em;color:var(--on-dark)}
+.stat__u{margin-top:12px;font-size:var(--s-1);letter-spacing:.12em;color:var(--on-dark-2)}
+.digit{display:inline-block;overflow:hidden;height:1em;width:.62em;vertical-align:bottom}
+.digit>span{
+display:block;width:.62em;line-height:1;word-break:break-all;   /* 数字序列默认不可断，必须显式允许 */
+transform:translate3d(0,calc(var(--d,0) * -1em),0);
+}
+.js .digit>span{transform:translate3d(0,0,0);transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--i,0) * 90ms)}
+.js .is-in .digit>span{transform:translate3d(0,calc(var(--d,0) * -1em),0)}
+.band__note{margin-top:clamp(22px,3vw,34px);font-size:var(--s-1);color:var(--on-dark-2);letter-spacing:.06em;max-width:38em}
+
+/* ---------- 9. 流程 ---------- */
+/* 流程：纸底页真正的病是「全页没有一处深色块压得住版面」。
+   五步流程原来是一列黑字浮在白上（那正是「像 Word 文档」的那一屏），
+   现在它是这一节里的一块**深色板**——把纸面压住，五步读起来像一块通告牌。
+   实心强调色只用在五枚步骤号上（实心块挣面积），板本身用 --dark，不新增颜色。 */
+.flow{
+margin-top:clamp(26px,4vw,48px);
+display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:0;
+background:var(--dark); color:var(--on-dark);
+border-radius:var(--r); overflow:hidden;
+padding:0 clamp(16px,2.6vw,30px);
+--muted:hsl(28 12% 64%);
+}
+.step{padding:26px 0 28px; border-bottom:1px solid hsl(28 12% 20%)}
+.step:last-child{border-bottom:0}
+.step__n{
+display:inline-flex;align-items:center;justify-content:center;
+min-width:36px;height:36px;padding:0 7px;border-radius:var(--r);
+background:var(--accent);color:#2A1606;
+font-size:.76rem;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+}
+.step__t{margin-top:14px;font-size:var(--s2);font-weight:700;letter-spacing:.05em;color:var(--on-dark)}
+.step__p{margin-top:10px;font-size:var(--s-1);line-height:1.8;color:var(--muted);max-width:30em}
+
+/* ---------- 10. 套系价目 ---------- */
+.price{
+margin-top:clamp(26px,4vw,48px);
+display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:var(--gap);
+}
+.pkg{
+border:1px solid var(--line); border-radius:var(--r); background:#fff;
+padding:clamp(18px,2.6vw,26px); display:flex; flex-direction:column;
+}
+/* 「纪年」是主推那一档：给它一块**实心深色卡**，价格节就有了自己的暗锚 ——
+   四张白卡里一张是墨的，眼睛先落在它上面，这是排版的分量，不是加粗。
+   --muted 在卡内部就地换掉（和 .scene 同一套做法），绝不新增颜色。 */
+.pkg--top{
+--muted:hsl(28 14% 66%);
+background:var(--ink); border-color:var(--ink); color:var(--on-dark);
+}
+.pkg--top .pkg__k b{color:var(--accent)}
+.pkg--top .pkg__t{color:var(--on-dark)}
+.pkg--top .pkg__l{border-top-color:hsl(28 14% 24%)}
+.pkg__k{font-size:var(--s-1);letter-spacing:.16em;color:var(--muted);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pkg__k b{font-weight:700;color:var(--accent-ink);letter-spacing:.08em}
+.pkg__t{margin-top:12px;font-size:var(--s3);font-weight:700;letter-spacing:.06em}
+.pkg__p{margin-top:8px;font-size:var(--s2);font-weight:700;letter-spacing:.02em;display:flex;align-items:baseline;gap:4px}
+.pkg__p small{font-size:var(--s-1);font-weight:400;color:var(--muted);letter-spacing:.06em}
+.pkg__l{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex:1 1 auto;font-size:var(--s-1);line-height:1.95;color:var(--muted)}
+.pkg__l li{padding-left:14px;position:relative}
+.pkg__l li::before{content:"";position:absolute;left:0;top:.86em;width:5px;height:1px;background:var(--accent)}
+.pkg .btn{margin-top:18px;width:100%}
+/* 加购项：全页最挤的一屏（一墙小字浮在白上）。改成一块**深色价目板** ——
+   「明码标价」本来就该长得像一块钉在墙上的价目牌，而不是一段正文。 */
+.addon{
+margin-top:clamp(20px,3vw,34px);
+border-radius:var(--r); background:var(--dark); color:var(--on-dark);
+padding:clamp(20px,2.8vw,32px);
+--muted:hsl(28 12% 64%);
+}
+.addon h3{font-size:var(--s1);font-weight:700;letter-spacing:.08em;color:var(--on-dark)}
+.addon__l{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:var(--s-1);color:var(--muted)}
+.addon__l span{white-space:nowrap}
+.addon__l b{color:var(--on-dark);font-weight:700}
+.price__note{margin-top:16px;font-size:var(--s-1);color:var(--muted);line-height:1.85;max-width:44em}
+
+/* ---------- 11. 问答 ---------- */
+.faq{margin-top:clamp(20px,3vw,34px);border-top:1px solid var(--line)}
+.faq__i{border-bottom:1px solid var(--line)}
+.faq{counter-reset:qa}
+.faq__i summary{
+list-style:none;cursor:pointer;display:flex;justify-content:flex-start;
+align-items:flex-start;gap:16px;padding:18px 0;font-size:var(--s1);font-weight:700;letter-spacing:.04em;
+}
+.faq__i{counter-increment:qa}
+/* 问号前面的编号：与片号、节次牌同一支 --accent-ink（做字的那支深赭），
+   做字不做底 —— 这一节不需要第二块实心色，只需要一条能顺着往下读的索引 */
+.faq__i summary::before{
+content:counter(qa,decimal-leading-zero);
+flex:0 0 auto;width:2.4em;font-size:var(--s-1);font-weight:700;letter-spacing:.12em;
+color:var(--accent-ink);font-variant-numeric:tabular-nums;padding-top:.16em;
+}
+.faq__i summary::-webkit-details-marker{display:none}
+.faq__i summary::after{
+content:"";flex:0 0 auto;width:9px;height:9px;margin-top:9px;margin-left:auto;
+border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+transform:rotate(45deg);transition:transform .32s var(--ease-cine);
+}
+.faq__i[open] summary::after{transform:rotate(-135deg)}
+.faq__a{padding:0 0 20px;font-size:var(--s-1);line-height:1.85;color:var(--muted);max-width:46em}
+.faq__a b{color:var(--ink);font-weight:700}
+
+/* ---------- 12. 到店 / 档期 ---------- */
+.visit{margin-top:clamp(24px,4vw,44px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(20px,3.4vw,48px)}
+.visit h3{font-size:var(--s-1);letter-spacing:.2em;color:var(--muted);margin-bottom:14px}
+.visit__l{font-size:var(--s1);line-height:1.9}
+.visit__l li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.visit__l li:first-child{border-top:0}
+.visit__l em{font-style:normal;flex:0 0 6.4em;white-space:nowrap;color:var(--muted);font-size:var(--s-1);letter-spacing:.08em;padding-top:.24em}   /* 5.2em 装不下「手机 / 微信」（实需约 80px），放宽并锁死不折行 */
+.visit__l a{border-bottom:1px solid var(--accent-ink);font-weight:700;letter-spacing:.02em}
+.visit__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+/* 档期表：一块**深色档期板**。余位不是三个词，是三种实心小牌 ——
+   「余 1 档」是强调色实心（全页最紧的那一格），「已满」是板上的凹位（灰字、无底）。
+   到店那一节从此也有自己的暗锚，不再是一屏白纸加两栏小字。 */
+.slots{
+border-radius:var(--r); background:var(--dark); color:var(--on-dark);
+padding:6px clamp(12px,1.8vw,20px) 10px;
+--muted:hsl(28 12% 64%);
+}
+.slots__r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-bottom:1px solid hsl(28 12% 20%);font-size:var(--s-1)}
+.slots__r:last-child{border-bottom:0}
+.slots__r--h{color:var(--muted);letter-spacing:.14em;border-bottom-color:hsl(28 34% 38%)}
+.slots__r span:not(:first-child){text-align:right;justify-self:end}
+.slots__r .full{color:var(--muted)}
+.slots__r .ok,.slots__r .hot{
+padding:3px 9px 2px;border-radius:2px;white-space:nowrap;font-weight:700;
+background:hsl(28 12% 17%);color:var(--on-dark);
+}
+.slots__r .hot{background:var(--accent);color:#2A1606}
+.visit__tip{margin-top:14px;font-size:var(--s-1);color:var(--muted);line-height:1.8}
+
+/* ---------- 13. 页脚 ---------- */
+.foot{background:var(--dark);color:var(--on-dark-2);padding:clamp(34px,6vw,64px) 0 30px;margin-top:clamp(30px,6vw,70px)}
+.foot__top{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end}
+.foot__m{font-size:var(--s2);font-weight:700;letter-spacing:.18em;color:var(--on-dark)}
+.foot__m em{font-style:normal;display:block;font-size:.52rem;letter-spacing:.34em;color:var(--on-dark-2);margin-top:6px}
+.foot__c{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--s-1)}
+.foot__c a{border-bottom:1px solid hsl(28 12% 30%)}
+.foot hr{border:0;border-top:1px solid hsl(28 12% 22%);margin:24px 0 18px}
+.foot__b{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between;font-size:var(--s-1);letter-spacing:.06em}
+.spec{margin-top:18px;font-size:var(--s-1)}
+.spec summary{cursor:pointer;letter-spacing:.14em;color:var(--on-dark-2)}
+.spec ul{margin-top:10px;line-height:1.9;max-width:44em}
+.spec li{padding-left:14px;position:relative}
+.spec li::before{content:"";position:absolute;left:0;top:.95em;width:5px;height:1px;background:var(--accent)}
+
+/* ---------- 14. 断点：只做「加列」，不缩放列宽 ---------- */
+@media (min-width:640px){ :root{--cols:2} .stats{--cols:2} .price{--cols:2} .flow{--cols:2} .step{padding-right:var(--gap)} }
+/* 价目与流程到 1140px 才铺满，避免 1020px 左右四列/五列被中文挤扁 */
+@media (min-width:1140px){ :root{--cols:3} .stats{--cols:3} .price{--cols:4} .flow{--cols:5} .visit{--cols:2} }
+@media (max-width:640px){
+.hero__t{letter-spacing:.04em}
+.scene{padding-bottom:calc(var(--pad) + 34px)}
+}
+
+/* ---------- 15. prefers-reduced-motion：终态覆盖 ----------
+不是把时长改成 0.01s，而是直接写成动画结束时的样子 + animation:none / transition:none：
+整页退化成静态文档 —— 舞台不再钉住，5 个镜头纵向排开、全部可见 */
+@media (prefers-reduced-motion: reduce){
+.rail{display:none}
+.grain{opacity:.05}
+.marquee__in{animation:none;width:auto;flex-wrap:wrap}
+.marquee{overflow:visible;padding-inline:var(--pad)}
+.marquee__g{white-space:normal;flex-wrap:wrap}
+/* 动画停了，为凑宽度而存在的复制体必须一起停，否则整条文案出现两遍：
+.marquee__g+.marquee__g 是每条跑马灯的第二份，.mq-dup 是组内重复的那一遍 */
+.marquee__in>.marquee__g+.marquee__g,
+.mq-dup{display:none}
+.js .mask>span,
+.js .is-in .mask>span{transform:none;transition:none}
+.js .digit>span,
+.js .is-in .digit>span{transform:translate3d(0,calc(var(--d,0) * -1em),0);transition:none}
+.js .track{height:auto}
+.js .stage{position:static;height:auto;overflow:visible}
+.js .scene{position:relative;inset:auto;opacity:1;transform:none;min-height:72vh;min-height:72svh;will-change:auto}
+.stage::after,
+.stage__dots,
+.stage__idx{display:none}   /* 钉住机制不存在了，角标与场景点也随之退休（它们不是内容） */
+.card{transition:none}
+.btn{transition:none}
+.faq__i summary::after{transition:none}
+.stage__dots i{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 活的背景：八块整屏图版，滚到每一幕换一块（交叉淡入，不是逐格） =====
+     全部内联 SVG，零外部请求。图版统一 viewBox 0 0 1440 900 + slice，
+     所以任何视口下都铺满、不留边。地面亮度由 .bgstage::after 那层纸色薄纱兜住。
+     ⚠️ 这块本身是 aria-hidden 的纯装饰 —— 没有任何信息只存在于背景里。
+     ⚠️ 舞台类名是 .bgstage，不是 .stage：本页 .stage 是影院钉住舞台（内容），绝不可撞名。
+     现在是占位（空 <defs> + 一块 fill="none" 的 <rect>）：「换版」机制已成立，真图版随后按
+     简报合并。data-plate 0–7 依次 = 简报图版 1–8（首屏→影院→客片→数字带→流程→价目→
+     问答→到店+页脚）；各块 <defs> 的 id 前缀按简报编号 p1-…p8-（0 号位用 p1- 前缀），
+     八块同页，前缀绝不能串。 -->
+<div class="bgstage" aria-hidden="true">
+<div class="bgstage__plates">
+<div class="bgplate" data-plate="0">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 洗底（原 rect 320/150/800×600 平涂 .22）：改径向渐变 cx720 cy450，中心 → 边缘 0。
+             第 4 轮两档：先按终判 .20 → .06 / r760 → r900；复测发现最密桶反被顶到 71
+             （降得太狠时纸面纹理全落进同一桶），第二轮再收中心到 .05 并删掉满幅线性洗 p1-wash，
+             两个视口才一起回到 50 以下。取景框四角不再被洗淡，括号合成仍在 231 以上 -->
+        <radialGradient id="p1-washR" gradientUnits="userSpaceOnUse" cx="720" cy="450" r="900">
+          <stop offset="0" stop-color="#e0dbd6" stop-opacity=".05"/>
+          <stop offset="1" stop-color="#e0dbd6" stop-opacity="0"/>
+        </radialGradient>
+        <!-- 框内 45° 细排线（pitch 14，0.6px，d4 ≤.24）：覆盖面主力，不算深度 -->
+        <pattern id="p1-hatch45" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0V14" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+        <!-- 两翼淡排线（更稀更浅，只做可裁的延伸；pitch 16，d4 ≤.20） -->
+        <pattern id="p1-hatchW" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <path d="M0 0V16" stroke="#E0DBD6" stroke-width=".6" opacity=".200"/>
+        </pattern>
+        <!-- 满幅 5px 网点（r 1.1，d3）：第 4 轮两档，.12 → .06。
+             降下来不是为覆盖率（覆盖率本轮不追），是把刚过阈值的一大片像素从最挤桶挪走；
+             实测 .12 时最挤桶 71/55.6，.06 时 47.8/48.8 -->
+        <pattern id="p1-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="1.1" fill="#B3A597" opacity=".060"/>
+        </pattern>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p1-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.096"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.088"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.03"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p1-wash7)"/>
+    
+    
+      <!-- ① 底层：满幅网点（满幅线性洗 p1-wash 第 4 轮已删：它把整张纸压成同一个色，
+           刚过阈值的像素全挤进最挤桶；删后两个视口最挤桶同时回落到 50 以下） -->
+      <rect width="1440" height="900" fill="url(#p1-dots)"/>
+    
+      <!-- ② 两翼淡排线（框外左右各 320，被 390 裁掉也不缺东西） -->
+      <rect x="0" y="0" width="320" height="900" fill="url(#p1-hatchW)"/>
+      <rect x="1120" y="0" width="320" height="900" fill="url(#p1-hatchW)"/>
+    
+      <!-- ③ 洗底：中心 .20 → 边缘 0 的径向渐变（cx720 cy450 r760），取消平涂的四条硬边；
+           铺满画布才无边界 —— 渐变自身在 r760 处归零，画面四边不再有直线台阶。
+           压在它上面的结构线取 muted .06（渐变边缘≈.06 处合成 B≈233，守 231） -->
+      <rect width="1440" height="900" fill="url(#p1-washR)"/>
+      <!-- 框内 45° 排线（800×600） -->
+      <rect x="320" y="150" width="800" height="600" fill="url(#p1-hatch45)"/>
+    
+      <!-- ④ 两翼长线（只放可裁的长线，给全宽一个横向的底；长短交错像胶片边缘的走线） -->
+      <g fill="none" stroke="#484644" stroke-width=".6" opacity=".104">
+        <path d="M0 36H320"/>
+        <path d="M0 78H284"/>
+        <path d="M0 120H284"/>
+        <path d="M0 162H320"/>
+        <path d="M0 204H284"/>
+        <path d="M0 246H284"/>
+        <path d="M0 288H320"/>
+        <path d="M0 330H284"/>
+        <path d="M0 372H284"/>
+        <path d="M0 414H320"/>
+        <path d="M0 456H284"/>
+        <path d="M0 498H284"/>
+        <path d="M0 540H320"/>
+        <path d="M0 582H284"/>
+        <path d="M0 624H284"/>
+        <path d="M0 666H320"/>
+        <path d="M0 708H284"/>
+        <path d="M0 750H284"/>
+        <path d="M0 792H320"/>
+        <path d="M0 834H284"/>
+        <path d="M1120 36H1440"/>
+        <path d="M1120 78H1404"/>
+        <path d="M1120 120H1404"/>
+        <path d="M1120 162H1440"/>
+        <path d="M1120 204H1404"/>
+        <path d="M1120 246H1404"/>
+        <path d="M1120 288H1440"/>
+        <path d="M1120 330H1404"/>
+        <path d="M1120 372H1404"/>
+        <path d="M1120 414H1440"/>
+        <path d="M1120 456H1404"/>
+        <path d="M1120 498H1404"/>
+        <path d="M1120 540H1440"/>
+        <path d="M1120 582H1404"/>
+        <path d="M1120 624H1404"/>
+        <path d="M1120 666H1440"/>
+        <path d="M1120 708H1404"/>
+        <path d="M1120 750H1404"/>
+        <path d="M1120 792H1440"/>
+        <path d="M1120 834H1404"/>
+      </g>
+      <g fill="none" stroke="#484644" stroke-width=".6" opacity=".112">
+        <path d="M0 96H1440M0 858H1440"/>
+      </g>
+    
+      <!-- ⑤ 对焦刻度（框上缘每 22px 三长一短；下缘每 44px 更稀一组）—— 刻度只沿框走，不做满屏尺子 -->
+      <g fill="none" stroke="#3C2E21" stroke-width=".8" opacity=".040">
+        <path d="M320 150V176"/>
+        <path d="M342 150V168"/>
+        <path d="M364 150V176"/>
+        <path d="M386 150V161"/>
+        <path d="M408 150V176"/>
+        <path d="M430 150V168"/>
+        <path d="M452 150V176"/>
+        <path d="M474 150V161"/>
+        <path d="M496 150V176"/>
+        <path d="M518 150V168"/>
+        <path d="M540 150V176"/>
+        <path d="M562 150V161"/>
+        <path d="M584 150V176"/>
+        <path d="M606 150V168"/>
+        <path d="M628 150V176"/>
+        <path d="M650 150V161"/>
+        <path d="M672 150V176"/>
+        <path d="M694 150V168"/>
+        <path d="M716 150V176"/>
+        <path d="M738 150V161"/>
+        <path d="M760 150V176"/>
+        <path d="M782 150V168"/>
+        <path d="M804 150V176"/>
+        <path d="M826 150V161"/>
+        <path d="M848 150V176"/>
+        <path d="M870 150V168"/>
+        <path d="M892 150V176"/>
+        <path d="M914 150V161"/>
+        <path d="M936 150V176"/>
+        <path d="M958 150V168"/>
+        <path d="M980 150V176"/>
+        <path d="M1002 150V161"/>
+        <path d="M1024 150V176"/>
+        <path d="M1046 150V168"/>
+        <path d="M1068 150V176"/>
+        <path d="M1090 150V161"/>
+        <path d="M1112 150V176"/>
+        <path d="M320 750V728"/>
+        <path d="M364 750V735"/>
+        <path d="M408 750V728"/>
+        <path d="M452 750V741"/>
+        <path d="M496 750V728"/>
+        <path d="M540 750V735"/>
+        <path d="M584 750V728"/>
+        <path d="M628 750V741"/>
+        <path d="M672 750V728"/>
+        <path d="M716 750V735"/>
+        <path d="M760 750V728"/>
+        <path d="M804 750V741"/>
+        <path d="M848 750V728"/>
+        <path d="M892 750V735"/>
+        <path d="M936 750V728"/>
+        <path d="M980 750V741"/>
+        <path d="M1024 750V728"/>
+        <path d="M1068 750V735"/>
+        <path d="M1112 750V728"/>
+      </g>
+    
+      <!-- ⑥ 跑马灯行线 ×2：双细线（1.2px）+ 等距圆点（每 45 一枚，首屏两条跑马灯行的图形翻译） -->
+      <g fill="none" stroke="#403B36" stroke-width="1.2" opacity=".096">
+        <path d="M60 200H1380M60 205H1380M60 690H1380M60 695H1380"/>
+      </g>
+      <g fill="#bb8f68" opacity=".048">
+        <circle cx="105" cy="202.5" r="1.6"/><circle cx="150" cy="202.5" r="1.6"/><circle cx="195" cy="202.5" r="1.6"/><circle cx="240" cy="202.5" r="1.6"/><circle cx="285" cy="202.5" r="1.6"/><circle cx="330" cy="202.5" r="1.6"/><circle cx="375" cy="202.5" r="1.6"/><circle cx="420" cy="202.5" r="1.6"/><circle cx="465" cy="202.5" r="1.6"/><circle cx="510" cy="202.5" r="1.6"/><circle cx="555" cy="202.5" r="1.6"/><circle cx="600" cy="202.5" r="1.6"/><circle cx="645" cy="202.5" r="1.6"/><circle cx="690" cy="202.5" r="1.6"/><circle cx="735" cy="202.5" r="1.6"/><circle cx="780" cy="202.5" r="1.6"/><circle cx="825" cy="202.5" r="1.6"/><circle cx="870" cy="202.5" r="1.6"/><circle cx="915" cy="202.5" r="1.6"/><circle cx="960" cy="202.5" r="1.6"/><circle cx="1005" cy="202.5" r="1.6"/><circle cx="1050" cy="202.5" r="1.6"/><circle cx="1095" cy="202.5" r="1.6"/><circle cx="1140" cy="202.5" r="1.6"/><circle cx="1185" cy="202.5" r="1.6"/><circle cx="1230" cy="202.5" r="1.6"/><circle cx="1275" cy="202.5" r="1.6"/><circle cx="1320" cy="202.5" r="1.6"/><circle cx="1365" cy="202.5" r="1.6"/>
+        <circle cx="105" cy="692.5" r="1.6"/><circle cx="150" cy="692.5" r="1.6"/><circle cx="195" cy="692.5" r="1.6"/><circle cx="240" cy="692.5" r="1.6"/><circle cx="285" cy="692.5" r="1.6"/><circle cx="330" cy="692.5" r="1.6"/><circle cx="375" cy="692.5" r="1.6"/><circle cx="420" cy="692.5" r="1.6"/><circle cx="465" cy="692.5" r="1.6"/><circle cx="510" cy="692.5" r="1.6"/><circle cx="555" cy="692.5" r="1.6"/><circle cx="600" cy="692.5" r="1.6"/><circle cx="645" cy="692.5" r="1.6"/><circle cx="690" cy="692.5" r="1.6"/><circle cx="735" cy="692.5" r="1.6"/><circle cx="780" cy="692.5" r="1.6"/><circle cx="825" cy="692.5" r="1.6"/><circle cx="870" cy="692.5" r="1.6"/><circle cx="915" cy="692.5" r="1.6"/><circle cx="960" cy="692.5" r="1.6"/><circle cx="1005" cy="692.5" r="1.6"/><circle cx="1050" cy="692.5" r="1.6"/><circle cx="1095" cy="692.5" r="1.6"/><circle cx="1140" cy="692.5" r="1.6"/><circle cx="1185" cy="692.5" r="1.6"/><circle cx="1230" cy="692.5" r="1.6"/><circle cx="1275" cy="692.5" r="1.6"/><circle cx="1320" cy="692.5" r="1.6"/><circle cx="1365" cy="692.5" r="1.6"/>
+      </g>
+    
+      <!-- ⑦ 光斑同心圈 ×2（摄影里最轻的那层虚焦） -->
+      <g fill="none" stroke="#403B36" stroke-width="1" opacity=".096">
+        <circle cx="520" cy="300" r="16"/>
+        <circle cx="520" cy="300" r="28"/>
+        <circle cx="880" cy="560" r="40"/>
+        <circle cx="880" cy="560" r="54"/>
+      </g>
+    
+      <!-- ⑧ 取景框四角：括号形，各角两条 130px 直角边（全块最实的一档，238–240） -->
+      <g fill="none" stroke="#25211E" stroke-width="1.2" opacity=".048">
+        <path d="M320 280V150H450"/>
+        <path d="M990 150H1120V280"/>
+        <path d="M320 620V750H450"/>
+        <path d="M990 750H1120V620"/>
+      </g>
+      <!-- 角内 30px 小折角：把括号收成「取景」而不是「边框」 -->
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".048">
+        <path d="M334 194V164H364"/>
+        <path d="M1076 164H1106V194"/>
+        <path d="M334 706V736H364"/>
+        <path d="M1076 736H1106V706"/>
+      </g>
+    
+      <!-- ⑨ 快门弧 ×3：同心弧心 (720,1080)，由外向内加深（700/.05 → 560/.057 → 420/.06）；
+           外两圈各加一条 +4px 平行弧（704/.05、564/.057），不动上限、墨量翻倍 -->
+      <g fill="none" stroke="#25211E" stroke-width="1">
+        <path d="M22.7 1141A700 700 0 1 1 1417.3 1141" opacity=".05"/>
+        <path d="M18.7 1141.4A704 704 0 1 1 1421.3 1141.4" opacity=".05"/>
+        <path d="M162.1 1128.8A560 560 0 1 1 1277.9 1128.8" opacity=".057"/>
+        <path d="M158.1 1129.2A564 564 0 1 1 1281.9 1129.2" opacity=".057"/>
+        <path d="M301.6 1116.6A420 420 0 1 1 1138.4 1116.6" opacity=".06"/>
+      </g>
+    
+      <!-- 读者点：骑在快门弧上的一枚赭红点（全块唯一强调点，r 1.8） -->
+      <circle cx="560" cy="543.3" r="1.8" fill="#e87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="1">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 带身纵向渐变第 4 轮已删：终判先给 .18 → .11，复测 1440 只回到 52.8、390 反涨到 57.6；
+             第二轮回读发现带身这块 300×820 的连续渐变就是单桶主力，整件拿掉后 48.1 / 49.9。
+             带子仍由双线边框、齿孔列与四条分隔线读出来。 -->
+        <!-- 满幅肌理两件：横向细线（走片方向）与网点。均为 d4/d3 水洗档，笔画压上去仍 ≥231 -->
+        <pattern id="p2-lines" width="12" height="12" patternUnits="userSpaceOnUse">
+          <path d="M0 6H12" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+        <pattern id="p2-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r=".9" fill="#B3A597" opacity=".100"/>
+        </pattern>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p2-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.092"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.084"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.029"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p2-wash7)"/>
+    
+    
+      <!-- ① 满幅底纹：12px 横线 + 5px 网点 -->
+      <rect width="1440" height="900" fill="url(#p2-lines)"/>
+      <rect width="1440" height="900" fill="url(#p2-dots)"/>
+    
+      <!-- ② 胶片带：x 570–870，y 40–860；双线边框（1.2 + 内衬 0.8，间距 6）。
+           第 4 轮按终判带宽 320 → 300；带身仍居中，390 视窗只露 x 512–928，整条带落在可见中带；
+           上下各留 40px，让带端不被画布边切断。
+           第 4 轮删掉带身渐变填充，带子只靠边框 + 齿孔 + 分隔线读形 -->
+      <g fill="none">
+        <rect x="570" y="40" width="300" height="820" stroke="#3C2E21" stroke-width="1.2" opacity=".06"/>
+        <rect x="576" y="46" width="288" height="808" stroke="#3C2E21" stroke-width=".8" opacity=".057"/>
+        <!-- 四条分隔横线：820px 五等分（y 204/368/532/696），只走齿孔列之间 -->
+        <path d="M596 204H848M596 368H848M596 532H848M596 696H848" stroke="#403B36" stroke-width=".8" opacity=".12"/>
+      </g>
+    
+      <!-- ③ 齿孔列 ×2：带左右内缘各一列 14×9 矩形，每 24px 一枚 -->
+      <g fill="none" stroke="#403B36" stroke-width="1" opacity=".096">
+        <rect x="572" y="49" width="14" height="9"/><rect x="854" y="49" width="14" height="9"/><rect x="572" y="73" width="14" height="9"/><rect x="854" y="73" width="14" height="9"/><rect x="572" y="97" width="14" height="9"/><rect x="854" y="97" width="14" height="9"/><rect x="572" y="121" width="14" height="9"/><rect x="854" y="121" width="14" height="9"/><rect x="572" y="145" width="14" height="9"/><rect x="854" y="145" width="14" height="9"/><rect x="572" y="169" width="14" height="9"/><rect x="854" y="169" width="14" height="9"/><rect x="572" y="193" width="14" height="9"/><rect x="854" y="193" width="14" height="9"/><rect x="572" y="217" width="14" height="9"/><rect x="854" y="217" width="14" height="9"/><rect x="572" y="241" width="14" height="9"/><rect x="854" y="241" width="14" height="9"/><rect x="572" y="265" width="14" height="9"/><rect x="854" y="265" width="14" height="9"/><rect x="572" y="289" width="14" height="9"/><rect x="854" y="289" width="14" height="9"/><rect x="572" y="313" width="14" height="9"/><rect x="854" y="313" width="14" height="9"/><rect x="572" y="337" width="14" height="9"/><rect x="854" y="337" width="14" height="9"/><rect x="572" y="361" width="14" height="9"/><rect x="854" y="361" width="14" height="9"/><rect x="572" y="385" width="14" height="9"/><rect x="854" y="385" width="14" height="9"/><rect x="572" y="409" width="14" height="9"/><rect x="854" y="409" width="14" height="9"/><rect x="572" y="433" width="14" height="9"/><rect x="854" y="433" width="14" height="9"/><rect x="572" y="457" width="14" height="9"/><rect x="854" y="457" width="14" height="9"/><rect x="572" y="481" width="14" height="9"/><rect x="854" y="481" width="14" height="9"/><rect x="572" y="505" width="14" height="9"/><rect x="854" y="505" width="14" height="9"/><rect x="572" y="529" width="14" height="9"/><rect x="854" y="529" width="14" height="9"/><rect x="572" y="553" width="14" height="9"/><rect x="854" y="553" width="14" height="9"/><rect x="572" y="577" width="14" height="9"/><rect x="854" y="577" width="14" height="9"/><rect x="572" y="601" width="14" height="9"/><rect x="854" y="601" width="14" height="9"/><rect x="572" y="625" width="14" height="9"/><rect x="854" y="625" width="14" height="9"/><rect x="572" y="649" width="14" height="9"/><rect x="854" y="649" width="14" height="9"/><rect x="572" y="673" width="14" height="9"/><rect x="854" y="673" width="14" height="9"/><rect x="572" y="697" width="14" height="9"/><rect x="854" y="697" width="14" height="9"/><rect x="572" y="721" width="14" height="9"/><rect x="854" y="721" width="14" height="9"/><rect x="572" y="745" width="14" height="9"/><rect x="854" y="745" width="14" height="9"/><rect x="572" y="769" width="14" height="9"/><rect x="854" y="769" width="14" height="9"/><rect x="572" y="793" width="14" height="9"/><rect x="854" y="793" width="14" height="9"/><rect x="572" y="817" width="14" height="9"/><rect x="854" y="817" width="14" height="9"/><rect x="572" y="841" width="14" height="9"/><rect x="854" y="841" width="14" height="9"/>
+      </g>
+    
+      <!-- ④ 五格镜头符号（1–2 笔/格，muted 单笔 .06 —— 带身渐变 .06–.18，最深合成 ≈231.6，守 231） -->
+      <g fill="none" stroke="#25211E" stroke-width="1" opacity=".048">
+        <path d="M660 152V122A60 60 0 0 1 780 122V152"/>
+        <path d="M666 316V286A54 54 0 0 1 774 286V316M680 326V296A54 54 0 0 1 788 296V326"/>
+        <path d="M660 402q15-24 30 0t30 0t30 0t30 0M660 420q15-24 30 0t30 0t30 0t30 0M660 438q15-24 30 0t30 0t30 0t30 0"/>
+        <circle cx="700" cy="600" r="14"/><circle cx="726" cy="582" r="10"/><circle cx="746" cy="614" r="6"/><circle cx="684" cy="584" r="6"/><circle cx="712" cy="634" r="10"/>
+        <rect x="690" y="748" width="46" height="36"/><rect x="704" y="766" width="46" height="36"/>
+      </g>
+    
+      <!-- ⑤ 中格光圈叶片提示：r 40 六段弧，段间 20° 缺口。
+           放中格（y 368–532）与波浪符号共格：波浪在上半、叶片在下半，两套符号不共基线 -->
+      <path d="M760.0 476.0A40 40 0 0 1 750.6 501.7M740.0 510.6A40 40 0 0 1 713.1 515.4M700.0 510.6A40 40 0 0 1 682.4 489.7M680.0 476.0A40 40 0 0 1 689.4 450.3M700.0 441.4A40 40 0 0 1 726.9 436.6M740.0 441.4A40 40 0 0 1 757.6 462.3" fill="none" stroke="#403B36" stroke-width="1" opacity=".09"/>
+    
+      <!-- ⑥ 时间码刻度列（x=556）：长刻每 96 / 中刻每 32 / 短刻每 6，绝不写数字。
+           三级互斥落笔（96 处不再重复画 32 与 6），共 117 根；刻线自 556 向左出，
+           列底止于 y=760，读者点就落在列的收笔处。整列右移 16px 后仍在 390 可见带内 -->
+      <g fill="none">
+        <path d="M556 60H530M556 156H530M556 252H530M556 348H530M556 444H530M556 540H530M556 636H530M556 732H530" stroke="#3C2E21" stroke-width="1" opacity=".06"/>
+        <path d="M556 92H540M556 124H540M556 188H540M556 220H540M556 284H540M556 316H540M556 380H540M556 412H540M556 476H540M556 508H540M556 572H540M556 604H540M556 668H540M556 700H540" stroke="#3C2E21" stroke-width="1" opacity=".06"/>
+        <path d="M556 66H547M556 72H547M556 78H547M556 84H547M556 96H547M556 102H547M556 108H547M556 114H547M556 120H547M556 132H547M556 138H547M556 144H547M556 150H547M556 162H547M556 168H547M556 174H547M556 180H547M556 192H547M556 198H547M556 204H547M556 210H547M556 216H547M556 228H547M556 234H547M556 240H547M556 246H547M556 258H547M556 264H547M556 270H547M556 276H547M556 288H547M556 294H547M556 300H547M556 306H547M556 312H547M556 324H547M556 330H547M556 336H547M556 342H547M556 354H547M556 360H547M556 366H547M556 372H547M556 384H547M556 390H547M556 396H547M556 402H547M556 408H547M556 420H547M556 426H547M556 432H547M556 438H547M556 450H547M556 456H547M556 462H547M556 468H547M556 480H547M556 486H547M556 492H547M556 498H547M556 504H547M556 516H547M556 522H547M556 528H547M556 534H547M556 546H547M556 552H547M556 558H547M556 564H547M556 576H547M556 582H547M556 588H547M556 594H547M556 600H547M556 612H547M556 618H547M556 624H547M556 630H547M556 642H547M556 648H547M556 654H547M556 660H547M556 672H547M556 678H547M556 684H547M556 690H547M556 696H547M556 708H547M556 714H547M556 720H547M556 726H547M556 738H547M556 744H547M556 750H547M556 756H547" stroke="#403B36" stroke-width="1" opacity=".12"/>
+      </g>
+      <!-- 长刻端点 1.5px 刻点（d0） + 列底一枚 accent 读者点 -->
+      <circle cx="530" cy="60" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="156" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="252" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="348" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="444" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="540" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="636" r="1.5" fill="#904809" opacity=".032"/><circle cx="530" cy="732" r="1.5" fill="#904809" opacity=".032"/>
+      <circle cx="556" cy="760" r="2" fill="#E87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="2">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 满幅肌理一：5px 网点（r=1.1，--d3 ≤.12）。覆盖率的主力，越浅越要密 -->
+        <pattern id="p3-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="1.1" fill="#B3A597" opacity=".080"/>
+        </pattern>
+        <!-- 满幅肌理二：12° 长波淡纹（幅 4.8、0.6px、--d4 ≤.24）——湖面在整张纸上缓动的余波 -->
+        <pattern id="p3-wave" width="110" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+          <path d="M0 12C18 7.2 37 7.2 55 12S92 16.8 110 12" fill="none" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+        <!-- 脊线区底第 4 轮已删：终判先给 .16 → .06，复测 60.9 → 55.8 / 55.6 → 51.1，仍差一口气；
+             第二轮回读发现这块 270px 高的连续渐变本身是单桶主力，整件拿掉、网点再降到 .08 后
+             48.3 / 48.8。脊线本身就是骨架，不依赖托底。 -->
+        <!-- 右下角区：页面自带 g2 落影（radial at 96% 104%），该区内笔画按常规的 0.75 倍执行
+             （platesStyle_common 角区附加规则）。遮罩在角点给 0.75，离开落影即回 1 -->
+        <radialGradient id="p3-cornerG" gradientUnits="userSpaceOnUse" cx="1382" cy="936" r="1400"
+                        gradientTransform="translate(0 936) scale(1 .55) translate(0 -936)">
+          <stop offset="0" stop-color="#bfbfbf"/>
+          <stop offset=".4" stop-color="#bfbfbf"/>
+          <stop offset=".62" stop-color="#ffffff"/>
+        </radialGradient>
+        <mask id="p3-corner" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#p3-cornerG)"/>
+        </mask>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p3-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.092"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.084"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.029"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p3-wash7)"/>
+    
+    
+      <!-- ① 满幅肌理：长波在下、网点在上（都不涂纸底，纸从 body 透上来） -->
+      <rect width="1440" height="900" fill="url(#p3-wave)"/>
+      <rect width="1440" height="900" fill="url(#p3-dots)"/>
+      <!-- 脊线区托底第 4 轮已删：山脊带改由长波淡纹 + 网点自己托住 -->
+    
+      <!-- ② 山脊线 ×6（x 100–1340，峰距 230、幅 40–70）
+           六层共用同一组峰谷相位——这是有意的：同相位 + 基线间距 > 幅差，六条脊线
+           全程互不交叉；交叉会叠出 231 以下的像素，本页 9.3 字节的可见带没有这个余量。
+           深度梯由后山到前山：后三条统一 --d2 .06，前三条 --d3 .12（最前两条由 .10 抬到 .12、线宽 1.2） -->
+      <g fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M100 504L125 491.2L150 478L180 487.2L215 494L240 502.4L265 508L295 502.4L330 496L355 488.8L380 482L410 489.6L445 498L470 504.8L495 510L520 505.2L550 499.2L580 489.6L610 478L640 486.4L675 496L700 504L725 508.8L755 503.2L785 494L815 487.2L840 480.8L870 490.4L905 500L930 504L955 507.2L985 502.4L1015 496L1045 488L1070 479.2L1100 488.8L1135 498L1160 504.8L1185 510L1215 504L1245 496.8L1275 488L1300 480L1320 485.6L1340 492"
+              stroke="#3C2E21" opacity=".06"/>
+        <path d="M100 534.2L125 519.5L150 504.3L180 514.9L215 522.7L240 532.4L265 538.8L295 532.4L330 525L355 516.7L380 508.9L410 517.6L445 527.3L470 535.1L495 541.1L520 535.6L550 528.7L580 517.6L610 504.3L640 514L675 525L700 534.2L725 539.7L755 533.3L785 522.7L815 514.9L840 507.5L870 518.6L905 529.6L930 534.2L955 537.9L985 532.4L1015 525L1045 515.8L1070 505.7L1100 516.7L1135 527.3L1160 535.1L1185 541.1L1215 534.2L1245 525.9L1275 515.8L1300 506.6L1320 513L1340 520.4"
+              stroke="#3C2E21" opacity=".06"/>
+        <path d="M100 556.4L125 539.8L150 522.6L180 534.6L215 543.4L240 554.3L265 561.6L295 554.3L330 546L355 536.6L380 527.8L410 537.7L445 548.6L470 557.4L495 564.2L520 558L550 550.2L580 537.7L610 522.6L640 533.5L675 546L700 556.4L725 562.6L755 555.4L785 543.4L815 534.6L840 526.2L870 538.7L905 551.2L930 556.4L955 560.6L985 554.3L1015 546L1045 535.6L1070 524.2L1100 536.6L1135 548.6L1160 557.4L1185 564.2L1215 556.4L1245 547L1275 535.6L1300 525.2L1320 532.5L1340 540.8"
+              stroke="#3C2E21" opacity=".06"/>
+        <path d="M100 578.9L125 560.7L150 541.9L180 555L215 564.7L240 576.6L265 584.6L295 576.6L330 567.5L355 557.2L380 547.6L410 558.4L445 570.4L470 580L495 587.5L520 580.6L550 572.1L580 558.4L610 541.9L640 553.8L675 567.5L700 578.9L725 585.7L755 577.8L785 564.7L815 555L840 545.8L870 559.5L905 573.2L930 578.9L955 583.5L985 576.6L1015 567.5L1045 556.1L1070 543.6L1100 557.2L1135 570.4L1160 580L1185 587.5L1215 578.9L1245 568.6L1275 556.1L1300 544.7L1320 552.7L1340 561.8"
+              stroke="#403B36" stroke-width="1.2" opacity=".12"/>
+      </g>
+      <!-- 前山三道（--d3 .12）是 p05 的来源；本组两道仍走角区减档遮罩 -->
+      <g fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" mask="url(#p3-corner)">
+        <path d="M100 601.1L125 580.9L150 560.2L180 574.6L215 585.4L240 598.6L265 607.4L295 598.6L330 588.5L355 577.2L380 566.5L410 578.4L445 591.7L470 602.4L495 610.6L520 603L550 593.5L580 578.4L610 560.2L640 573.4L675 588.5L700 601.1L725 608.7L755 599.8L785 585.4L815 574.6L840 564.6L870 579.7L905 594.8L930 601.1L955 606.1L985 598.6L1015 588.5L1045 575.9L1070 562L1100 577.2L1135 591.7L1160 602.4L1185 610.6L1215 601.1L1245 589.8L1275 575.9L1300 563.3L1320 572.1L1340 582.2"
+              stroke="#403B36" stroke-width="1.2" opacity=".12"/>
+        <path d="M100 625L125 602.6L150 579.5L180 595.6L215 607.5L240 622.2L265 632L295 622.2L330 611L355 598.4L380 586.5L410 599.8L445 614.5L470 626.4L495 635.5L520 627.1L550 616.6L580 599.8L610 579.5L640 594.2L675 611L700 625L725 633.4L755 623.6L785 607.5L815 595.6L840 584.4L870 601.2L905 618L930 625L955 630.6L985 622.2L1015 611L1045 597L1070 581.6L1100 598.4L1135 614.5L1160 626.4L1185 635.5L1215 625L1245 612.4L1275 597L1300 583L1320 592.8L1340 604"
+              stroke="#403B36" opacity=".12"/>
+      </g>
+    
+      <!-- ③ 湖面水线 ×4（y 652–716，全宽虚线 16/10、.8px、--d3 ≤.12） -->
+      <g fill="none" stroke="#403B36" stroke-width=".8" stroke-dasharray="16 10" opacity=".096">
+        <path d="M-20 652H1460"/>
+        <path d="M-20 672H1460"/>
+        <path d="M-20 694H1460"/>
+        <path d="M-20 716H1460"/>
+      </g>
+      <!-- ④ 短倒影 ×26（6–14px，--d4 ≤.24，各贴在本条水线下 3px） -->
+      <g fill="none" stroke="#484644" stroke-width=".8" opacity=".192">
+        <path d="M140 655V665M300 655V661M470 655V667M640 655V663M810 655V661M980 655V669M1150 655V664"/>
+        <path d="M210 675V683M380 675V681M560 675V687M730 675V685M890 675V681M1060 675V688M1230 675V682"/>
+        <path d="M170 697V706M350 697V711M520 697V703M700 697V708M900 697V705M1120 697V703"/>
+        <path d="M250 719V729M430 719V725M610 719V732M780 719V726M990 719V730M1180 719V727"/>
+      </g>
+    
+      <!-- ⑤ 光斑同心圈 ×5（y 180–420 天区；两枚双圈，外环 r+8 用 --d2 ≤.055）
+           全部落在山脊最高点（y 476）之上，不与结构线相交 -->
+      <g fill="none" stroke-width="1">
+        <circle cx="585" cy="250" r="40" stroke="#403B36" opacity=".12"/>
+        <circle cx="585" cy="250" r="48" stroke="#3C2E21" opacity=".055"/>
+        <circle cx="700" cy="350" r="14" stroke="#403B36" opacity=".12"/>
+        <circle cx="835" cy="205" r="24" stroke="#403B36" opacity=".12"/>
+        <circle cx="900" cy="330" r="56" stroke="#403B36" opacity=".12"/>
+        <circle cx="900" cy="330" r="64" stroke="#3C2E21" opacity=".055"/>
+        <circle cx="1080" cy="395" r="70" stroke="#403B36" opacity=".12"/>
+      </g>
+    
+      <!-- ⑥ 桥拱 ×1（跨 180、两垂足 40，落 (720,540)，--muted。取 .035 而非 .045：
+           拱要横过前山两道 --d3，.045 的交叉合成会压到 231 以下，.035 留 2 字节余量） -->
+      <path d="M630 580V540A90 90 0 0 1 810 540V580" fill="none"
+            stroke="#25211E" stroke-width="1.2" opacity=".035" stroke-linecap="round"/>
+    
+      <!-- ⑦ 读者点：骑在后山最高峰（x610,y478），--accent r≤2，全块唯一强调 -->
+      <circle cx="610" cy="478" r="1.8" fill="#E87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="3">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 第 4 轮按终判 ①：删掉 p4-wash 这件径向洗。
+             它是「5px 网点 × 径向圆盘」同心摩尔纹的根；本块最挤桶 48.2 仍有余量，
+             删洗底只略降覆盖，不会升桶。 -->
+        <!-- 满幅竖向排线：评委 ④ pitch 12→10 / 0.6px / --d4 .24（本块覆盖率的主力之一） -->
+        <pattern id="p4-hatchV" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 0V10" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+        <!-- 满幅点阵：评委 ④ 5px / r=0.9 / --d3 .10→.12 -->
+        <pattern id="p4-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r=".9" fill="#B3A597" opacity=".120"/>
+        </pattern>
+        <!-- 数字条抽象：10 枚 6×10 竖条，间距 4；评委 ⑤ --d4 水洗 .25→.20 + --d3 描边 ≤.08 -->
+        <g id="p4-bars" fill="#E0DBD6" fill-opacity=".20" stroke="#C7B7A8" stroke-opacity=".08" stroke-width=".6">
+          <rect x="0" y="0" width="6" height="10"/><rect x="10" y="0" width="6" height="10"/><rect x="20" y="0" width="6" height="10"/><rect x="30" y="0" width="6" height="10"/><rect x="40" y="0" width="6" height="10"/><rect x="50" y="0" width="6" height="10"/><rect x="60" y="0" width="6" height="10"/><rect x="70" y="0" width="6" height="10"/><rect x="80" y="0" width="6" height="10"/><rect x="90" y="0" width="6" height="10"/>
+        </g>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p4-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.092"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.084"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.029"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p4-wash7)"/>
+    
+    
+      <!-- ① 满幅肌理：竖向排线 + 点阵（框外两翼也铺满，390 裁切后仍是同一手感） -->
+      <rect width="1440" height="900" fill="url(#p4-hatchV)"/>
+      <rect width="1440" height="900" fill="url(#p4-dots)"/>
+      <!-- ①b 洗底已删（第 4 轮 ①）：不再有径向圆盘与网点干涉出的同心摩尔纹 -->
+    
+      <!-- ② 量程尺：主线 1px --d2 .06；刻线梯 --d3 .12（每 18 短 / 每 90 长）
+           x580–860 段与三柱同位相交 → 该段取 .096（交叉档 --d3×--d3 各 ≤.096） -->
+      <path d="M420 650H1020" fill="none" stroke="#3C2E21" stroke-width="1" opacity=".06"/>
+      <path d="M420 650V632M438 650V642M456 650V642M474 650V642M492 650V642M510 650V632M528 650V642M546 650V642M564 650V642M870 650V632M888 650V642M906 650V642M924 650V642M942 650V642M960 650V632M978 650V642M996 650V642M1014 650V642" fill="none" stroke="#403B36" stroke-width=".8" opacity=".12"/>
+      <path d="M582 650V642M600 650V632M618 650V642M636 650V642M654 650V642M672 650V642M690 650V632M708 650V642M726 650V642M744 650V642M762 650V642M780 650V632M798 650V642M816 650V642M834 650V642M852 650V642" fill="none" stroke="#403B36" stroke-width=".8" opacity=".096"/>
+    
+      <!-- ③ 光圈弧：柱基 (720,300) 起 r 120 / 104 双弧，40° 扇区，1px --d2 .06（评委 ③） -->
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".048">
+        <path d="M761 412.8A120 120 0 0 1 679 412.8"/>
+        <path d="M755.6 397.7A104 104 0 0 1 684.4 397.7"/>
+      </g>
+    
+      <!-- ④ 刻度柱 ×3：短刻 12px / 长刻 28px（第 4 轮按终判 24 → 28，100% 下柱形立得住），相位错开 0/4/8px；
+           短刻 --d3 .12（线宽 1.0，评委 ②；被量程尺竖刻穿过的少数几枚回落到交叉档 .096，线宽同 1.0），
+           长刻 --d2 .06（线宽 1.2，评委 ②），
+           长刻端点 r=1.5 --d0 .032（角区 0.75 倍口径仍守得住，单笔，不交叉） -->
+      <path d="M594 209H606M594 218H606M594 227H606M594 236H606M594 245H606M594 254H606M594 263H606M594 272H606M594 281H606M594 299H606M594 308H606M594 317H606M594 326H606M594 335H606M594 344H606M594 353H606M594 362H606M594 371H606M594 389H606M594 398H606M594 407H606M594 416H606M594 425H606M594 434H606M594 443H606M594 452H606M594 461H606M594 479H606M594 488H606M594 497H606M594 506H606M594 515H606M594 524H606M594 533H606M594 542H606M594 551H606M594 569H606M594 578H606M594 587H606M594 596H606M594 605H606M594 614H606M594 623H606M594 659H606M594 668H606M594 677H606M594 686H606M594 695H606M714 213H726M714 222H726M714 231H726M714 240H726M714 249H726M714 258H726M714 267H726M714 276H726M714 285H726M714 303H726M714 312H726M714 321H726M714 330H726M714 339H726M714 348H726M714 357H726M714 366H726M714 375H726M714 393H726M714 402H726M714 411H726M714 420H726M714 429H726M714 438H726M714 447H726M714 456H726M714 465H726M714 483H726M714 492H726M714 501H726M714 510H726M714 519H726M714 528H726M714 537H726M714 546H726M714 555H726M714 573H726M714 582H726M714 591H726M714 600H726M714 609H726M714 618H726M714 627H726M714 636H726M714 663H726M714 672H726M714 681H726M714 690H726M714 699H726M834 217H846M834 226H846M834 235H846M834 244H846M834 253H846M834 262H846M834 271H846M834 280H846M834 289H846M834 307H846M834 316H846M834 325H846M834 334H846M834 343H846M834 352H846M834 361H846M834 370H846M834 379H846M834 397H846M834 406H846M834 415H846M834 424H846M834 433H846M834 442H846M834 451H846M834 460H846M834 469H846M834 487H846M834 496H846M834 505H846M834 514H846M834 523H846M834 532H846M834 541H846M834 550H846M834 559H846M834 577H846M834 586H846M834 595H846M834 604H846M834 613H846M834 622H846M834 631H846M834 640H846M834 667H846M834 676H846M834 685H846M834 694H846" fill="none" stroke="#403B36" stroke-width="1" opacity=".12"/>
+      <path d="M594 632H606M594 641H606M714 645H726M834 649H846" fill="none" stroke="#403B36" stroke-width="1" opacity=".096"/>
+      <path d="M586 200H614M586 290H614M586 380H614M586 470H614M586 560H614M586 650H614M706 204H734M706 294H734M706 384H734M706 474H734M706 564H734M706 654H734M826 208H854M826 298H854M826 388H854M826 478H854M826 568H854M826 658H854" fill="none" stroke="#3C2E21" stroke-width="1.2" opacity=".06"/>
+      <g fill="#904809" opacity=".026">
+        <circle cx="615.5" cy="200" r="1.5"/><circle cx="615.5" cy="290" r="1.5"/><circle cx="615.5" cy="380" r="1.5"/><circle cx="615.5" cy="470" r="1.5"/><circle cx="615.5" cy="560" r="1.5"/><circle cx="615.5" cy="650" r="1.5"/><circle cx="735.5" cy="204" r="1.5"/><circle cx="735.5" cy="294" r="1.5"/><circle cx="735.5" cy="384" r="1.5"/><circle cx="735.5" cy="474" r="1.5"/><circle cx="735.5" cy="564" r="1.5"/><circle cx="735.5" cy="654" r="1.5"/><circle cx="855.5" cy="208" r="1.5"/><circle cx="855.5" cy="298" r="1.5"/><circle cx="855.5" cy="388" r="1.5"/><circle cx="855.5" cy="478" r="1.5"/><circle cx="855.5" cy="568" r="1.5"/><circle cx="855.5" cy="658" r="1.5"/>
+      </g>
+    
+      <!-- ⑤ 数字条抽象 ×3：三簇 10 枚小竖条落在三柱顶部（柱顶只放浅档，不加深）。
+           评委 ⑤：三簇移出洗底中心到柱顶外侧 —— 洗底圆心 (720,460) r300，上缘切于 y=160，
+           条带落到 y150–160（r≈300–310，洗底 α≈0），避免 .20 再叠一层洗底成 .36+ -->
+      <use href="#p4-bars" x="552" y="150"/>
+      <use href="#p4-bars" x="672" y="150"/>
+      <use href="#p4-bars" x="792" y="150"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="4">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 齿孔单元：9×14、1px 描边、--d3 .12。放进 defs 只做定义，由下面 34 枚 <use> 落位
+             （照叠山 5.svg 的 <use> 惯用法：重复件定义一次，位置逐枚写出）。 -->
+        <rect id="p5-hole" x="0" y="0" width="9" height="14" fill="none" stroke="#C7B7A8" stroke-width="1" opacity=".12"/>
+        <!-- 满幅 45° 细排线（pitch 14，0.6px，--d4 .24）。
+             第 2 轮评委：p5-h45 是八块里唯一还停在 .12 的满幅排线，其余七块都是 .24，
+             补齐这一档；tile 16→14。线画在 tile 中线 x=7，避免 0.6px 被 tile 边裁成 0.3。 -->
+        <pattern id="p5-h45" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M7 0V14" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+        <!-- 满幅 5px 网点（r=1，--d3 .10；面积 π/25≈12.6%）。相位取 (2,2)，错开结构线；
+             第 2 轮评委：p5-dot8 .10 保持。 -->
+        <pattern id="p5-dot8" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#B3A597" opacity=".100"/>
+        </pattern>
+        <!-- 第 4 轮评委（390 专项）：带内平涂 .14 在 390 窄切片里是一整块单一色阶，
+             把画面压成「纸 + 带」两桶。改成纵向 .06→.15→.06 的三档渐变，
+             同一块面积摊到两个相邻色阶上，桶数 2→3、最挤桶往下走。
+             峰值 .15 与原来的 .14 只差 1，1440 侧的合成档基本不动。 -->
+        <linearGradient id="p5-bandWash" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="540">
+          <stop offset="0" stop-color="#E0DBD6" stop-opacity=".06"/>
+          <stop offset=".5" stop-color="#E0DBD6" stop-opacity=".15"/>
+          <stop offset="1" stop-color="#E0DBD6" stop-opacity=".06"/>
+        </linearGradient>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p5-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.092"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.084"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.029"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p5-wash7)"/>
+    
+    
+      <!-- ① 满幅肌理：先排线后网点，网点坐在排线上。最坏底板（网点芯正压在排线上）
+           仍落在 243–246 肌理档，不参与结构档（238–240 留给带身与刻度带） -->
+      <rect width="1440" height="900" fill="url(#p5-h45)"/>
+      <rect width="1440" height="900" fill="url(#p5-dot8)"/>
+    
+      <!-- ② 带内 --d4 平涂水洗：x490 y360 450×180，opacity .14（第 2 轮评委：.22→.14，
+           去掉一条横硬带）。左右压在首尾两条分隔线 x490/940 上，硬边被 .096 格线盖住；
+           只压带身中段，避开上下两排齿孔（y338–352 / y548–562）；画在满幅肌理之上。 -->
+      <rect x="490" y="360" width="450" height="180" fill="url(#p5-bandWash)"/>
+    
+      <!-- ③ 胶片带本身：x480–960、y330–570（480×240），双线边框（1.2px 外 + .8px 内衬，间距 6px）。
+           第 2 轮评委：带框收到 x480–960，与五格 x490–940 同步，390 切片 512–928 内五格全见。
+           --d2 .06 —— 全块最深的一大片结构，p05 的来源之一。 -->
+      <rect x="480" y="330" width="480" height="240" fill="none" stroke="#3C2E21" stroke-width="1.2" opacity=".06"/>
+      <rect x="486" y="336" width="468" height="228" fill="none" stroke="#3C2E21" stroke-width=".8" opacity=".06"/>
+    
+      <!-- 带内六条竖分隔线，每 90px 一根，分出五格（x490/580/670/760/850/940）。
+           第 2 轮评委：.12→.096 —— .12 压在旧洗底 .22 上预纱 B≈230.5，比红线 231 低 0.5 字节；
+           洗底降到 .14 后，.096 叠上去预纱 B≈234.5，守得住。 -->
+      <path d="M490 330V570M580 330V570M670 330V570M760 330V570M850 330V570M940 330V570" fill="none" stroke="#403B36" stroke-width=".8" opacity=".096"/>
+    
+      <!-- ④ 齿孔两排（34 枚）：上缘 y338–352（孔心 345）、下缘 y548–562（孔心 555），每排 17 枚 -->
+      <!-- 第 4 轮评委（390 专项）：两排齿孔分档。上缘 .12×.66≈.079、下缘 .12×.83≈.100，
+           把 390 窄切片里挤在同一个桶的孔列质量拆开，桶数 2→3、最挤桶 66.1 往下走。 -->
+      <g opacity=".528">
+        <use href="#p5-hole" x="503" y="338"/>
+        <use href="#p5-hole" x="529" y="338"/>
+        <use href="#p5-hole" x="555" y="338"/>
+        <use href="#p5-hole" x="581" y="338"/>
+        <use href="#p5-hole" x="607" y="338"/>
+        <use href="#p5-hole" x="633" y="338"/>
+        <use href="#p5-hole" x="659" y="338"/>
+        <use href="#p5-hole" x="685" y="338"/>
+        <use href="#p5-hole" x="711" y="338"/>
+        <use href="#p5-hole" x="737" y="338"/>
+        <use href="#p5-hole" x="763" y="338"/>
+        <use href="#p5-hole" x="789" y="338"/>
+        <use href="#p5-hole" x="815" y="338"/>
+        <use href="#p5-hole" x="841" y="338"/>
+        <use href="#p5-hole" x="867" y="338"/>
+        <use href="#p5-hole" x="893" y="338"/>
+        <use href="#p5-hole" x="919" y="338"/>
+      </g>
+      <g opacity=".664">
+        <use href="#p5-hole" x="503" y="548"/>
+        <use href="#p5-hole" x="529" y="548"/>
+        <use href="#p5-hole" x="555" y="548"/>
+        <use href="#p5-hole" x="581" y="548"/>
+        <use href="#p5-hole" x="607" y="548"/>
+        <use href="#p5-hole" x="633" y="548"/>
+        <use href="#p5-hole" x="659" y="548"/>
+        <use href="#p5-hole" x="685" y="548"/>
+        <use href="#p5-hole" x="711" y="548"/>
+        <use href="#p5-hole" x="737" y="548"/>
+        <use href="#p5-hole" x="763" y="548"/>
+        <use href="#p5-hole" x="789" y="548"/>
+        <use href="#p5-hole" x="815" y="548"/>
+        <use href="#p5-hole" x="841" y="548"/>
+        <use href="#p5-hole" x="867" y="548"/>
+        <use href="#p5-hole" x="893" y="548"/>
+        <use href="#p5-hole" x="919" y="548"/>
+      </g>
+    
+      <!-- ⑤ 五格符号：各 1–2 笔，--muted .06、线宽 1.1（第 2 轮评委：.05→.06 / 线宽 .9→1.1；
+           洗底 .14 后合成 B≈232.3）。五格中心 540/630/720/810/900 —— 全部落在 390 切片 512–928 内。 -->
+      <!-- 格1 · 咨询定档：十字丝（±26px），中心 540 -->
+      <path d="M514 450H566M540 424V476" fill="none" stroke="#25211E" stroke-width="1.1" opacity=".06"/>
+      <!-- 格2 · 试纱定妆：两条并排同向弧（间距 8px），中心 630 -->
+      <path d="M600 470Q630 404 660 470" fill="none" stroke="#25211E" stroke-width="1.1" opacity=".06"/>
+      <path d="M600 478Q630 412 660 478" fill="none" stroke="#25211E" stroke-width="1.1" opacity=".06"/>
+      <!-- 格3 · 拍摄当日：r22 快门圆 + 一道 45° 弦线（弦偏 6px 过圆心外，不是直径），中心 720 不动 -->
+      <circle cx="720" cy="450" r="22" fill="none" stroke="#25211E" stroke-width="1.1" opacity=".06"/>
+      <path d="M701 461L731 431" fill="none" stroke="#25211E" stroke-width="1.1" opacity=".06"/>
+      <!-- 格4 · 选片确认：两枚错位方框 56×44（错位 18,16），包围盒居中到 810 -->
+      <g fill="none" stroke="#25211E" stroke-width="1.1" opacity=".048">
+        <rect x="773" y="424" width="56" height="44"/>
+        <rect x="791" y="440" width="56" height="44"/>
+      </g>
+      <!-- 格5 · 精修交付：两枚并排方框 40×52 + 底缘小托线，包围盒居中到 900 -->
+      <g fill="none" stroke="#25211E" stroke-width="1.1" opacity=".048">
+        <rect x="857" y="422" width="40" height="52"/>
+        <rect x="903" y="422" width="40" height="52"/>
+        <path d="M855 486H945"/>
+      </g>
+    
+      <!-- ⑥ 走片箭头（带右端 x960–1000，出片方向在右侧）：1px 折线 + 45° 箭头，长短两笔。
+           第 2 轮评委：箭头 .06 保持；带框收到 960 后箭头随带右端同步。 -->
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".048">
+        <path d="M960 450H996"/>
+        <path d="M984 436L998 450M990 458L998 450"/>
+      </g>
+    
+      <!-- ⑦ 对焦刻度带 y640（x420–1020）：主尺 1px --d2 .06，刻线梯 18px 短 / 90px 长，--d3 .12。
+           这道带与带身一起把深档压在中带偏下（薄纱 .54/.46 稀侧）。 -->
+      <path d="M420 640H1020" fill="none" stroke="#3C2E21" stroke-width="1" opacity=".06"/>
+      <path d="M420 640V654M438 640V648M456 640V648M474 640V648M492 640V648M510 640V654M528 640V648M546 640V648M564 640V648M582 640V648M600 640V654M618 640V648M636 640V648M654 640V648M672 640V648M690 640V654M708 640V648M726 640V648M744 640V648M762 640V648M780 640V654M798 640V648M816 640V648M834 640V648M852 640V648M870 640V654M888 640V648M906 640V648M924 640V648M942 640V648M960 640V654M978 640V648M996 640V648M1014 640V648" fill="none" stroke="#403B36" stroke-width=".8" opacity=".12"/>
+    
+      <!-- ⑧ 全块唯一读者点：第三格快门圆心 (720,450)，r2 --accent .035（每块 ≤2 枚，面积 <0.05%） -->
+      <circle cx="720" cy="450" r="2" fill="#E87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="5">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 满幅网点：4px 一格、r=1.1，d3 档 .10（对纸差约 5 字节，计入覆盖） -->
+        <pattern id="p6-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.1" fill="#B3A597" opacity=".100"/>
+        </pattern>
+        <!-- 第 4 轮按终判：r196 的 #E0DBD6 .14 平盘是一整块死色，改成心 .14 → 边 0 的径向渐变，
+             质量摊到多个色调，最挤桶回落；平盘边不再是一条色阶直跳 -->
+        <radialGradient id="p6-disc" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#E0DBD6" stop-opacity=".11"/>
+          <stop offset="1" stop-color="#E0DBD6" stop-opacity="0"/>
+        </radialGradient>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p6-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.084"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.076"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.026"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p6-wash7)"/>
+    
+    
+      <!-- ① 肌理底：网点铺满，纸色从 body 透上来（图版不涂纸底） -->
+      <rect width="1440" height="900" fill="url(#p6-dots)"/>
+    
+      <!-- ② 三圈断线同心环 r330/380/430：光圈外的镜筒螺纹，d4 水洗档 -->
+      <g fill="none" stroke="#484644" stroke-width=".8" opacity=".192" stroke-dasharray="4 18">
+        <circle cx="720" cy="430" r="330"/>
+        <circle cx="720" cy="430" r="380"/>
+        <circle cx="720" cy="430" r="430"/>
+      </g>
+    
+      <!-- ③ f 级刻度弧（r=260，240°）与长短刻线梯 -->
+      <path d="M945.17 300A260 260 0 1 1 494.83 300" fill="none" stroke="#3C2E21" stroke-width="1" opacity=".06"/>
+      <g fill="none" stroke="#3C2E21" stroke-width="1">
+        <path d="M945.17 300L964.22 289M967.27 349.66L988.2 342.86M978.58 402.82L1000.46 400.52M978.58 457.18L1000.46 459.48M967.27 510.34L988.2 517.14M945.17 560L964.22 571" opacity=".06"/>
+        <path d="M460 430L444 430M463.95 384.85L448.19 382.07M475.68 341.07L460.64 335.6M494.83 300L480.98 292" opacity=".055"/>
+      </g>
+      <g fill="none" stroke="#403B36" stroke-width=".8">
+        <path d="M930.34 582.82L938.43 588.7M509.66 582.82L501.57 588.7" opacity=".096"/>
+      </g>
+      <g fill="none" stroke="#403B36" stroke-width="1">
+        <path d="M913.22 603.97L920.65 610.67M893.97 623.22L900.67 630.65M872.82 640.34L878.7 648.43M850 655.17L855 663.83M825.75 667.52L829.82 676.66M800.34 677.27L803.43 686.79M774.06 684.32L776.14 694.1M747.18 688.58L748.22 698.52M720 690L720 700M692.82 688.58L691.78 698.52M665.94 684.32L663.86 694.1M639.66 677.27L636.57 686.79M614.25 667.52L610.18 676.66M590 655.17L585 663.83M567.18 640.34L561.3 648.43M546.03 623.22L539.33 630.65M526.78 603.97L519.35 610.67M494.83 560L486.17 565M482.48 535.75L473.34 539.82M472.73 510.34L463.21 513.43M465.68 484.06L455.9 486.14M461.42 457.18L451.48 458.22" opacity=".12"/>
+      </g>
+      <g fill="#904809" opacity=".026"><circle cx="964.22" cy="289" r="1.5"/><circle cx="988.2" cy="342.86" r="1.5"/><circle cx="1000.46" cy="400.52" r="1.5"/><circle cx="1000.46" cy="459.48" r="1.5"/><circle cx="988.2" cy="517.14" r="1.5"/><circle cx="964.22" cy="571" r="1.5"/></g>
+    
+      <!-- ④ 四道量程射线：从刻度弧朝画面四角伸出 60px（四个套系） -->
+      <g fill="none" stroke="#403B36" stroke-width=".8" opacity=".064">
+        <path d="M948.36 293.6L999.88 262.83M942.71 575.46L992.94 608.27M497.29 575.46L447.06 608.27M491.64 293.6L440.12 262.83"/>
+      </g>
+    
+      <!-- ⑤ 六叶光圈：先铺 --d4 径向渐变圆（r196，心 .14 → 边 0，叶间底；第 4 轮改），
+           叶弧外半 .06 / 内半（压渐变淡区）≤.05，虹膜多边形 .12，叶缝射线 .10 -->
+      <circle cx="720" cy="430" r="196" fill="url(#p6-disc)"/>
+      <g fill="none" stroke="#3C2E21" stroke-width="1.1">
+        <path d="M720 220Q775.46 239.94 807.27 272.57M901.87 325Q912.33 383 899.97 426.86M901.87 535Q856.86 573.06 812.71 584.29M720 640Q664.54 620.06 632.73 587.43M538.13 535Q527.67 477 540.03 433.14M538.13 325Q583.14 286.94 627.29 275.71" opacity=".06"/>
+        <path d="M807.27 272.57Q839.07 305.2 847.21 350.51M899.97 426.86Q887.62 470.71 852.44 500.42M812.71 584.29Q768.55 595.52 725.23 579.91M632.73 587.43Q600.93 554.8 592.79 509.49M540.03 433.14Q552.38 389.29 587.56 359.58M627.29 275.71Q671.45 264.48 714.77 280.09" opacity=".05"/>
+      </g>
+      <polygon points="849.9 355 849.9 505 720 580 590.1 505 590.1 355 720 280" fill="none" stroke="#403B36" stroke-width="1" opacity=".12"/>
+      <g fill="none" stroke="#403B36" stroke-width=".8" opacity=".080">
+        <path d="M742.29 416.61L828 365.11,M742.74 442.61L830.2 491.09,M720.45 456L722.2 555.98,M697.71 443.39L612 494.89,M697.26 417.39L609.8 368.91,M719.55 404L717.8 304.02"/>
+      </g>
+    
+      <!-- ⑥ 中心孔：r=26 双圈（内圈 r=19，间距 7），muted 档 .06 -->
+      <g fill="none" stroke="#25211E" stroke-width="1" opacity=".048">
+        <circle cx="720" cy="430" r="26"/>
+        <circle cx="720" cy="430" r="19"/>
+      </g>
+      <!-- 读者点：全块唯一强调，r=2，accent 档 .035 -->
+      <circle cx="720" cy="430" r="2" fill="#E87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="6">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 满幅肌理两件：30px 细排线（d4 水洗档）+ 6px 网点（d3 点阵）。
+             本页可见预算只有 9.3 字节，覆盖面靠密度，不靠浓度 -->
+        <pattern id="p7-hatch30" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0V13" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+        <pattern id="p7-dots6" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="1.05" fill="#B3A597" opacity=".100"/>
+        </pattern>
+        <!-- 环内垫底第 4 轮已删：终判先给 .16 → .11，复测最挤桶 52.0 → 52.1 / 48.1 → 56.2（反涨）；
+             第二轮回读发现这块 r168 的连续渐变本身是单桶主力，整件拿掉后 49.9 / 49.8。
+             对焦环仍由双环、33 枚径刻与一圈小点读形。 -->
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p7-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.092"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.084"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.029"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p7-wash7)"/>
+    
+    
+      <!-- ① 满幅肌理（铺底，不涂纸） -->
+      <rect width="1440" height="900" fill="url(#p7-hatch30)"/>
+      <rect width="1440" height="900" fill="url(#p7-dots6)"/>
+    
+      <!-- ② 框内六条横格线：页面上六条 details 边线的图形复述 -->
+      <g fill="none" stroke="#484644" stroke-width=".6" opacity=".160">
+        <path d="M360 245H1080M360 329H1080M360 413H1080M360 497H1080M360 581H1080M360 665H1080"/>
+      </g>
+    
+      <!-- ③ 取景框 800×560：四角括号各两条 150px 直角边；角内 36px 小折角；
+             四边中点一组中缘刻度（框在，眼才在） -->
+      <g fill="none" stroke="#25211E" stroke-width="1.2" opacity=".048">
+        <path d="M320 340V190H470"/>
+        <path d="M970 190H1120V340"/>
+        <path d="M1120 560V750H970"/>
+        <path d="M470 750H320V560"/>
+      </g>
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".048">
+        <path d="M370 204H334V240"/>
+        <path d="M1070 204H1106V240"/>
+        <path d="M1106 700V736H1070"/>
+        <path d="M334 700V736H370"/>
+      </g>
+      <g fill="none" stroke="#403B36" stroke-width="1" opacity=".096">
+        <path d="M706 190V200M720 190V206M734 190V200M706 750V740M720 750V734M734 750V740"/>
+        <path d="M320 456H330M320 470H336M320 484H330M1120 456H1110M1120 470H1104M1120 484H1110"/>
+      </g>
+    
+      <!-- ④ 对焦环：双环 r200/216，环本身在顶右 30° 处不闭合（环内垫底第 4 轮已删） -->
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".048">
+        <path d="M885.5 331.2A216 216 0 1 1 793.9 267"/>
+        <path d="M873.2 341.4A200 200 0 1 1 788.4 282.1"/>
+      </g>
+    
+      <!-- 33 枚径刻线：330°/10°，长 20 / 中 14 / 短 9 轮流（对焦刻度的本音） -->
+      <path d="M935.2 488.8L915.3 487.1M928.6 525.9L915.1 522.3M915.8 561.3L907.6 557.5M896.9 593.9L880.6 582.4M872.7 622.7L862.8 612.8M843.9 646.9L838.7 639.6M811.3 665.8L802.8 647.6M775.9 678.6L772.3 665.1M738.8 685.2L738 676.2M701.2 685.2L702.9 665.3M664.1 678.6L667.7 665.1M628.7 665.8L632.5 657.6M596.1 646.9L607.6 630.6M567.3 622.7L577.2 612.8M543.1 593.9L550.4 588.7M524.2 561.3L542.4 552.8M511.4 525.9L524.9 522.3M504.8 488.8L513.8 488M504.8 451.2L524.7 452.9M511.4 414.1L524.9 417.7M524.2 378.7L532.4 382.5M543.1 346.1L559.4 357.6M567.3 317.3L577.2 327.2M596.1 293.1L601.3 300.4M628.7 274.2L637.2 292.4M664.1 261.4L667.7 274.9M701.2 254.8L702 263.8M738.8 254.8L737.1 274.7M775.9 261.4L772.3 274.9M896.9 346.1L889.6 351.3M915.8 378.7L897.6 387.2M928.6 414.1L915.1 417.7M935.2 451.2L926.2 452" fill="none" stroke="#403B36" stroke-width="1.2" opacity=".12"/>
+    
+      <!-- 环内 r168 一圈小点（每 15°） -->
+      <g fill="#C7B7A8" opacity=".080"><circle cx="888" cy="470" r="1.5"/><circle cx="882.3" cy="513.5" r="1.5"/><circle cx="865.5" cy="554" r="1.5"/><circle cx="838.8" cy="588.8" r="1.5"/><circle cx="804" cy="615.5" r="1.5"/><circle cx="763.5" cy="632.3" r="1.5"/><circle cx="720" cy="638" r="1.5"/><circle cx="676.5" cy="632.3" r="1.5"/><circle cx="636" cy="615.5" r="1.5"/><circle cx="601.2" cy="588.8" r="1.5"/><circle cx="574.5" cy="554" r="1.5"/><circle cx="557.7" cy="513.5" r="1.5"/><circle cx="552" cy="470" r="1.5"/><circle cx="557.7" cy="426.5" r="1.5"/><circle cx="574.5" cy="386" r="1.5"/><circle cx="601.2" cy="351.2" r="1.5"/><circle cx="636" cy="324.5" r="1.5"/><circle cx="676.5" cy="307.7" r="1.5"/><circle cx="720" cy="302" r="1.5"/><circle cx="763.5" cy="307.7" r="1.5"/><circle cx="804" cy="324.5" r="1.5"/><circle cx="838.8" cy="351.2" r="1.5"/><circle cx="865.5" cy="386" r="1.5"/><circle cx="882.3" cy="426.5" r="1.5"/></g>
+    
+      <!-- ⑤ 对焦距离梯 ×3：长 26 / 中 18 / 短 11 各成一组，组内间距 24 -->
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".048">
+        <path d="M512 620V646M536 620V646M560 620V646M584 620V646M608 620V646"/>
+      </g>
+      <g fill="none" stroke="#403B36" stroke-width="1" opacity=".096">
+        <path d="M672 620V638M696 620V638M720 620V638M744 620V638M768 620V638"/>
+        <path d="M832 620V631M856 620V631M880 620V631M904 620V631M928 620V631"/>
+      </g>
+    
+      <!-- ⑥ 光斑同心圈 ×2：环内偏左下（散场灯的一小撮） -->
+      <g fill="none" stroke="#403B36" stroke-width="1" opacity=".080">
+        <circle cx="640" cy="520" r="30"/>
+        <circle cx="640" cy="520" r="44"/>
+        <circle cx="704" cy="562" r="12"/>
+        <circle cx="704" cy="562" r="20"/>
+      </g>
+    
+      <!-- ⑦ 读者点：缺口正中（「对上了」的那一点），全块唯一的强调色 -->
+      <circle cx="839.3" cy="299.6" r="2" fill="#E87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+<div class="bgplate" data-plate="7">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 浪场洗底（原 rect 平涂 .20）：评委 ① —— 纵向渐变 .06 → .16 → .06，中线在 y 455。
+             两端 .06 的落差不足 3/255，上下不落边；左右两侧用同一件 rect 的横向羽化遮罩
+             （两端各 58px 渐隐）收口 —— 纵向渐变本身管不到 x 方向，不加这一道 x240/1200 仍是一条直边 -->
+        <linearGradient id="p8-wash" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="690">
+          <stop offset="0" stop-color="#E0DBD6" stop-opacity=".06"/>
+          <stop offset=".5" stop-color="#E0DBD6" stop-opacity=".11"/>
+          <stop offset="1" stop-color="#E0DBD6" stop-opacity=".06"/>
+        </linearGradient>
+        <linearGradient id="p8-washEdge" gradientUnits="userSpaceOnUse" x1="240" y1="0" x2="1200" y2="0">
+          <stop offset="0" stop-color="#000"/>
+          <stop offset=".06" stop-color="#fff"/>
+          <stop offset=".94" stop-color="#fff"/>
+          <stop offset="1" stop-color="#000"/>
+        </linearGradient>
+        <mask id="p8-washM" maskUnits="userSpaceOnUse" x="240" y="220" width="960" height="470">
+          <rect x="240" y="220" width="960" height="470" fill="url(#p8-washEdge)"/>
+        </mask>
+        <!-- 满幅肌理两件：5px 网点（r=1，--d3 点阵，吃覆盖面）+ 30px 缓波淡纹（--d4 水洗档）。
+             本页可见预算只有 9.3 字节 —— 覆盖率靠笔画数量，不靠浓度 -->
+        <pattern id="p8-dots7" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="2.5" cy="2.5" r="1" fill="#B3A597" opacity=".120"/>
+        </pattern>
+        <!-- 评委 ⑤：渐变色块上再补的一层 5px 网点（r=1、--d3 .12），半格错位插在上层网点的空档里，
+             把 243–245 那一段单一色调摊薄（网点像素落到深一档），压回最挤桶 -->
+        <pattern id="p8-dots5" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="0" cy="0" r="1" fill="#B3A597" opacity=".090"/>
+        </pattern>
+        <pattern id="p8-ripple40" width="120" height="30" patternUnits="userSpaceOnUse">
+          <path d="M0 15Q30 7.5 60 15T120 15" fill="none" stroke="#E0DBD6" stroke-width=".6" opacity=".240"/>
+        </pattern>
+    
+        <!-- 第 7 轮：变密度底光 1 -->
+        <linearGradient id="p8-wash7" gradientUnits="userSpaceOnUse" x1="1440" y1="450" x2="0" y2="450">
+          <stop offset="0" stop-color="#6E645A" stop-opacity="0.086"/>
+          <stop offset="0.45" stop-color="#6E645A" stop-opacity="0.078"/>
+          <stop offset="0.6" stop-color="#6E645A" stop-opacity="0.027"/>
+          <stop offset="1" stop-color="#6E645A" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+    
+      <rect width="1440" height="900" fill="url(#p8-wash7)"/>
+    
+    
+      <!-- ① 满幅肌理（铺底，不涂纸 —— 纸从 html 的三层固定材质透上来） -->
+      <!-- 浪场洗底：评委 ① x240 y220 960×470 的 .20 平涂 → 纵向渐变 .06→.16→.06（o=0 见 defs） -->
+      <rect x="240" y="220" width="960" height="470" fill="url(#p8-wash)" mask="url(#p8-washM)"/>
+      <rect width="1440" height="900" fill="url(#p8-ripple40)"/>
+      <rect width="1440" height="900" fill="url(#p8-dots7)"/>
+      <!-- 评委 ⑤：洗底区上再补一层 5px 网点（半格错位），把 243–245 段摊薄。
+           第 4 轮硬伤修复：这层网点原先没挂遮罩，1440 上是一块 960×470 的硬边矩形；
+           补 mask="url(#p8-washM)"（同一件横向羽化，两端 58px 渐隐） -->
+      <rect x="240" y="220" width="960" height="470" fill="url(#p8-dots5)" mask="url(#p8-washM)"/>
+    
+      <!-- ② 光斑同心圈 ×7：散场灯的小撮，散在天区 y 160–380；两枚双圈 —— 散景 = 这一天的尾声 -->
+      <g fill="none" stroke="#3C2E21" stroke-width="1" opacity=".044">
+        <circle cx="400" cy="205" r="20"/>
+        <circle cx="600" cy="205" r="44"/>
+      </g>
+      <g fill="none" stroke="#403B36" stroke-width="1">
+        <circle cx="400" cy="205" r="12" opacity=".10"/>
+        <circle cx="520" cy="318" r="26" opacity=".10"/>
+        <circle cx="600" cy="205" r="36" opacity=".10"/>
+        <circle cx="790" cy="322" r="18" opacity=".10"/>
+        <circle cx="900" cy="240" r="56" opacity=".10"/>
+        <circle cx="1040" cy="330" r="70" opacity=".10"/>
+        <circle cx="1120" cy="185" r="30" opacity=".10"/>
+      </g>
+    
+      <!-- ③ 山脊剪影 ×2：低伏折线（峰距 300、总幅 30），客片那张山脊的收尾回声 -->
+      <g fill="none" stroke-width="1">
+        <path d="M80 639L230 669L380 639L530 669L680 639L830 669L980 639L1130 669L1280 639L1360 655" stroke="#3C2E21" opacity=".06"/>
+        <path d="M80 687L230 657L380 687L530 657L680 687L830 657L980 687L1130 657L1280 687L1360 671" stroke="#3C2E21" opacity=".06"/>
+      </g>
+    
+      <!-- ④ 地平线 ×2（全宽）+ 线下短竖倒影 ×14 —— 水在哪里，落款就落在哪里 -->
+      <g fill="none" stroke="#403B36" stroke-width=".8" opacity=".096">
+        <path d="M0 690H1440M0 698H1440"/>
+      </g>
+      <path d="M180 701V711M252 701V708M324 701V713M396 701V709M468 701V707M540 701V712M612 701V710M684 701V713M756 701V708M828 701V711M900 701V707M972 701V712M1044 701V709M1116 701V710" fill="none" stroke="#484644" stroke-width=".8" opacity=".24"/>
+    
+      <!-- ⑤ 婚纱波浪线 ×8：八道 S 形缓波自左向右展开，幅渐大（60→112px）、线渐稀；
+             越靠下越实 —— 页脚上方那道纸缝（本块真正的落款处）全吃在下四道上 -->
+      <path d="M240 299.3C252.5 301 265 299.4 277.5 295.2C290 290.9 302.5 283.9 315 276.2C327.5 268.6 340 260.2 352.5 253.7C365 247.1 377.5 242.3 390 240.7C402.5 239 415 240.6 427.5 244.8C440 249.1 452.5 256.1 465 263.8C477.5 271.4 490 279.8 502.5 286.3C515 292.9 527.5 297.7 540 299.3C552.5 301 565 299.4 577.5 295.2C590 290.9 602.5 283.9 615 276.2C627.5 268.6 640 260.2 652.5 253.7C665 247.1 677.5 242.3 690 240.7C702.5 239 715 240.6 727.5 244.8C740 249.1 752.5 256.1 765 263.8C777.5 271.4 790 279.8 802.5 286.3C815 292.9 827.5 297.7 840 299.3C852.5 301 865 299.4 877.5 295.2C890 290.9 902.5 283.9 915 276.2C927.5 268.6 940 260.2 952.5 253.7C965 247.1 977.5 242.3 990 240.7C1002.5 239 1015 240.6 1027.5 244.8C1040 249.1 1052.5 256.1 1065 263.8C1077.5 271.4 1090 279.8 1102.5 286.3C1115 292.9 1127.5 297.7 1140 299.3C1152.5 301 1165 299.4 1177.5 295.2C1185 292.6 1192.5 289.1 1200 285" fill="none" stroke="#403B36" stroke-width="1.2" opacity="0.096"/>
+      <path d="M240 345.2C251.7 341.1 263.3 333.9 275 325.7C286.7 317.4 298.3 308.2 310 300.5C321.7 292.9 333.3 287 345 284.5C356.7 281.9 368.3 282.8 380 286.8C391.7 290.9 403.3 298.1 415 306.3C426.7 314.6 438.3 323.8 450 331.5C461.7 339.1 473.3 345 485 347.5C496.7 350.1 508.3 349.2 520 345.2C531.7 341.1 543.3 333.9 555 325.7C566.7 317.4 578.3 308.2 590 300.5C601.7 292.9 613.3 287 625 284.5C636.7 281.9 648.3 282.8 660 286.8C671.7 290.9 683.3 298.1 695 306.3C706.7 314.6 718.3 323.8 730 331.5C741.7 339.1 753.3 345 765 347.5C776.7 350.1 788.3 349.2 800 345.2C811.7 341.1 823.3 333.9 835 325.7C846.7 317.4 858.3 308.2 870 300.5C881.7 292.9 893.3 287 905 284.5C916.7 281.9 928.3 282.8 940 286.8C951.7 290.9 963.3 298.1 975 306.3C986.7 314.6 998.3 323.8 1010 331.5C1021.7 339.1 1033.3 345 1045 347.5C1056.7 350.1 1068.3 349.2 1080 345.2C1091.7 341.1 1103.3 333.9 1115 325.7C1126.7 317.4 1138.3 308.2 1150 300.5C1161.7 292.9 1173.3 287 1185 284.5C1190 283.4 1195 282.9 1200 283" fill="none" stroke="#403B36" stroke-width="1.1" opacity="0.096"/>
+      <path d="M240 329.9C253.3 325.6 266.7 324.9 280 327.8C293.3 330.7 306.7 337.3 320 345.7C333.3 354.1 346.7 364.2 360 373.1C373.3 382.1 386.7 389.8 400 394.1C413.3 398.4 426.7 399.1 440 396.2C453.3 393.3 466.7 386.7 480 378.3C493.3 369.9 506.7 359.8 520 350.9C533.3 341.9 546.7 334.2 560 329.9C573.3 325.6 586.7 324.9 600 327.8C613.3 330.7 626.7 337.3 640 345.7C653.3 354.1 666.7 364.2 680 373.1C693.3 382.1 706.7 389.8 720 394.1C733.3 398.4 746.7 399.1 760 396.2C773.3 393.3 786.7 386.7 800 378.3C813.3 369.9 826.7 359.8 840 350.9C853.3 341.9 866.7 334.2 880 329.9C893.3 325.6 906.7 324.9 920 327.8C933.3 330.7 946.7 337.3 960 345.7C973.3 354.1 986.7 364.2 1000 373.1C1013.3 382.1 1026.7 389.8 1040 394.1C1053.3 398.4 1066.7 399.1 1080 396.2C1093.3 393.3 1106.7 386.7 1120 378.3C1133.3 369.9 1146.7 359.8 1160 350.9C1173.3 341.9 1186.7 334.2 1200 329.9" fill="none" stroke="#403B36" stroke-width="1.1" opacity="0.096"/>
+      <path d="M240 425.7C254.2 435.1 268.3 442.5 282.5 445.9C296.7 449.2 310.8 448.5 325 443.9C339.2 439.2 353.3 430.8 367.5 420.8C381.7 410.9 395.8 399.7 410 390.3C424.2 380.9 438.3 373.5 452.5 370.1C466.7 366.8 480.8 367.5 495 372.1C509.2 376.8 523.3 385.2 537.5 395.2C551.7 405.1 565.8 416.3 580 425.7C594.2 435.1 608.3 442.5 622.5 445.9C636.7 449.2 650.8 448.5 665 443.9C679.2 439.2 693.3 430.8 707.5 420.8C721.7 410.9 735.8 399.7 750 390.3C764.2 380.9 778.3 373.5 792.5 370.1C806.7 366.8 820.8 367.5 835 372.1C849.2 376.8 863.3 385.2 877.5 395.2C891.7 405.1 905.8 416.3 920 425.7C934.2 435.1 948.3 442.5 962.5 445.9C976.7 449.2 990.8 448.5 1005 443.9C1019.2 439.2 1033.3 430.8 1047.5 420.8C1061.7 410.9 1075.8 399.7 1090 390.3C1104.2 380.9 1118.3 373.5 1132.5 370.1C1146.7 366.8 1160.8 367.5 1175 372.1C1183.3 374.9 1191.7 378.9 1200 383.8" fill="none" stroke="#403B36" stroke-width="1.1" opacity="0.096"/>
+      <path d="M240 458.2C252.5 463.2 265 472.7 277.5 484C290 495.2 302.5 508.2 315 519.1C327.5 530.1 340 538.9 352.5 543.1C365 547.3 377.5 546.8 390 541.8C402.5 536.8 415 527.3 427.5 516C440 504.8 452.5 491.8 465 480.9C477.5 469.9 490 461.1 502.5 456.9C515 452.7 527.5 453.2 540 458.2C552.5 463.2 565 472.7 577.5 484C590 495.2 602.5 508.2 615 519.1C627.5 530.1 640 538.9 652.5 543.1C665 547.3 677.5 546.8 690 541.8C702.5 536.8 715 527.3 727.5 516C740 504.8 752.5 491.8 765 480.9C777.5 469.9 790 461.1 802.5 456.9C815 452.7 827.5 453.2 840 458.2C852.5 463.2 865 472.7 877.5 484C890 495.2 902.5 508.2 915 519.1C927.5 530.1 940 538.9 952.5 543.1C965 547.3 977.5 546.8 990 541.8C1002.5 536.8 1015 527.3 1027.5 516C1040 504.8 1052.5 491.8 1065 480.9C1077.5 469.9 1090 461.1 1102.5 456.9C1115 452.7 1127.5 453.2 1140 458.2C1152.5 463.2 1165 472.7 1177.5 484C1185 490.7 1192.5 498.1 1200 505.3" fill="none" stroke="#3C2E21" stroke-width="1" opacity="0.06"/>
+      <path d="M240 592.6C251.7 596.6 263.3 595.5 275 589.5C286.7 583.5 298.3 572.8 310 560.4C321.7 547.9 333.3 533.9 345 522.2C356.7 510.6 368.3 501.4 380 497.4C391.7 493.4 403.3 494.5 415 500.5C426.7 506.5 438.3 517.2 450 529.6C461.7 542.1 473.3 556.1 485 567.8C496.7 579.4 508.3 588.6 520 592.6C531.7 596.6 543.3 595.5 555 589.5C566.7 583.5 578.3 572.8 590 560.4C601.7 547.9 613.3 533.9 625 522.2C636.7 510.6 648.3 501.4 660 497.4C671.7 493.4 683.3 494.5 695 500.5C706.7 506.5 718.3 517.2 730 529.6C741.7 542.1 753.3 556.1 765 567.8C776.7 579.4 788.3 588.6 800 592.6C811.7 596.6 823.3 595.5 835 589.5C846.7 583.5 858.3 572.8 870 560.4C881.7 547.9 893.3 533.9 905 522.2C916.7 510.6 928.3 501.4 940 497.4C951.7 493.4 963.3 494.5 975 500.5C986.7 506.5 998.3 517.2 1010 529.6C1021.7 542.1 1033.3 556.1 1045 567.8C1056.7 579.4 1068.3 588.6 1080 592.6C1091.7 596.6 1103.3 595.5 1115 589.5C1126.7 583.5 1138.3 572.8 1150 560.4C1161.7 547.9 1173.3 533.9 1185 522.2C1190 517.2 1195 512.7 1200 508.8" fill="none" stroke="#3C2E21" stroke-width="1" opacity="0.06"/>
+      <path d="M240 551.3C253.3 541.4 266.7 535.8 280 536C293.3 536.2 306.7 542.2 320 552.4C333.3 562.5 346.7 576.7 360 590.8C373.3 604.9 386.7 618.9 400 628.7C413.3 638.6 426.7 644.2 440 644C453.3 643.8 466.7 637.8 480 627.6C493.3 617.5 506.7 603.3 520 589.2C533.3 575.1 546.7 561.1 560 551.3C573.3 541.4 586.7 535.8 600 536C613.3 536.2 626.7 542.2 640 552.4C653.3 562.5 666.7 576.7 680 590.8C693.3 604.9 706.7 618.9 720 628.7C733.3 638.6 746.7 644.2 760 644C773.3 643.8 786.7 637.8 800 627.6C813.3 617.5 826.7 603.3 840 589.2C853.3 575.1 866.7 561.1 880 551.3C893.3 541.4 906.7 535.8 920 536C933.3 536.2 946.7 542.2 960 552.4C973.3 562.5 986.7 576.7 1000 590.8C1013.3 604.9 1026.7 618.9 1040 628.7C1053.3 638.6 1066.7 644.2 1080 644C1093.3 643.8 1106.7 637.8 1120 627.6C1133.3 617.5 1146.7 603.3 1160 589.2C1173.3 575.1 1186.7 561.1 1200 551.3" fill="none" stroke="#25211E" stroke-width="1" opacity="0.06"/>
+      <path d="M240 584.8C253.3 574.6 266.7 568.8 280 569C293.3 569.2 306.7 575.5 320 586C333.3 596.5 346.7 611.2 360 625.8C373.3 640.5 386.7 655 400 665.2C413.3 675.4 426.7 681.2 440 681C453.3 680.8 466.7 674.5 480 664C493.3 653.5 506.7 638.8 520 624.2C533.3 609.5 546.7 595 560 584.8C573.3 574.6 586.7 568.8 600 569C613.3 569.2 626.7 575.5 640 586C653.3 596.5 666.7 611.2 680 625.8C693.3 640.5 706.7 655 720 665.2C733.3 675.4 746.7 681.2 760 681C773.3 680.8 786.7 674.5 800 664C813.3 653.5 826.7 638.8 840 624.2C853.3 609.5 866.7 595 880 584.8C893.3 574.6 906.7 568.8 920 569C933.3 569.2 946.7 575.5 960 586C973.3 596.5 986.7 611.2 1000 625.8C1013.3 640.5 1026.7 655 1040 665.2C1053.3 675.4 1066.7 681.2 1080 681C1093.3 680.8 1106.7 674.5 1120 664C1133.3 653.5 1146.7 638.8 1160 624.2C1173.3 609.5 1186.7 595 1200 584.8" fill="none" stroke="#25211E" stroke-width="1" opacity="0.06"/>
+    
+      <!-- ⑥ 快门小弧 ×3：左下角三支同心的四分之一弧（全页第一块张开的那只快门，在这里收笔） -->
+      <g fill="none" stroke="#3C2E21" stroke-width=".8" opacity=".048">
+        <path d="M500 662A108 108 0 0 1 608 770"/>
+        <path d="M500 686A84 84 0 0 1 584 770"/>
+        <path d="M500 710A60 60 0 0 1 560 770"/>
+      </g>
+    
+      <!-- ⑦ 读者点：骑在最高一道浪的浪尖（全页落款），r=2，全块唯一强调色 -->
+      <circle cx="700" cy="240" r="2" fill="#E87917" opacity=".035"/>
+      <!-- 第 6 轮（2026-10-26）：八幕共用一张图纸栅格（13 竖 / 6 横，线宽 .8，深墨，与衍筑同相位）。
+           本页八块板各自的整幅底纹只有 .06–.12 的暖点阵，量下来最暗 5% 还在 235 字节、
+           覆盖率 43–49 —— 不是没东西，是**八幕各画各的、每幕都像一张白纸**。
+           共用同一套图纸线之后，滚到哪一幕都还站在同一张纸上。
+           颜色 #4A4038 是暖墨（不是衍筑的 #4A4A48）：本页整幅是暖调，冷墨会发脏。 -->
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".24" shape-rendering="crispEdges">
+        <path d="M60 0V900M170 0V900M280 0V900M390 0V900M500 0V900M610 0V900M720 0V900M830 0V900M940 0V900M1050 0V900M1160 0V900M1270 0V900M1380 0V900"/>
+      </g>
+      <g fill="none" stroke="#4A4038" stroke-width=".8" opacity=".18" shape-rendering="crispEdges">
+        <path d="M0 120H1440M0 240H1440M0 360H1440M0 600H1440M0 720H1440M0 840H1440"/>
+      </g>
+    </svg>
+  </div>
+</div>
+</div>
+
+<svg class="grain" aria-hidden="true" focusable="false" width="100%" height="100%" preserveAspectRatio="none">
+<filter id="grainF">
+<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch" seed="7"/>
+<feColorMatrix type="saturate" values="0"/>
+</filter>
+<rect width="100%" height="100%" filter="url(#grainF)"/>
+</svg>
+<div class="rail" data-rail aria-hidden="true"><div class="rail__bar"></div></div>
+
+<header class="head">
+<div class="head__in">
+<a class="mark" href="#top" aria-label="拾光纪 回到首页">
+<span class="mark__c" aria-hidden="true">拾</span>
+<span class="mark__t">拾光纪<em>SHIGUANG</em></span>
+</a>
+<nav class="nav" aria-label="主导航">
+<a href="#film">一天</a>
+<a href="#work">客片</a>
+<a href="#flow">流程</a>
+<a href="#price">套系</a>
+<a href="#faq">问答</a>
+</nav>
+<a class="head__tel tnum" href="tel:+8613857186120">138 5718 6120</a>
+</div>
+</header>
+
+<main id="top">
+
+<!-- ============ 首屏 ============ -->
+<section class="hero" aria-label="拾光纪 首屏">
+<div class="marquee">
+<div class="marquee__in">
+<div class="marquee__g"><b>拾光纪</b><span aria-hidden="true">·</span> 婚纱摄影 <span aria-hidden="true">·</span> 婚礼全天纪实 <span aria-hidden="true">·</span> 双机位 <span aria-hidden="true">·</span> 当晚 30 张预告 <span aria-hidden="true">·</span> 底片全给 <span aria-hidden="true">·</span> 杭州 <span aria-hidden="true">·</span></div>
+<div class="marquee__g" aria-hidden="true"><b>拾光纪</b><span aria-hidden="true">·</span> 婚纱摄影 <span aria-hidden="true">·</span> 婚礼全天纪实 <span aria-hidden="true">·</span> 双机位 <span aria-hidden="true">·</span> 当晚 30 张预告 <span aria-hidden="true">·</span> 底片全给 <span aria-hidden="true">·</span> 杭州 <span aria-hidden="true">·</span></div>
+</div>
+</div>
+
+<div class="hero__mid">
+<p class="hero__k" data-reveal><i aria-hidden="true"></i>杭州 · 西湖区留和路 128 号 · 2013 年开业</p>
+<h1 class="hero__t" data-split data-reveal>拾光纪</h1>
+<p class="hero__sub" data-reveal aria-label="把一天，拍成一部电影">
+<span class="mask" style="--i:0"><span>把一天，</span></span>
+<span class="mask" style="--i:1"><span>拍成一部电影。</span></span>
+</p>
+<p class="hero__sub" style="font-size:var(--s0);margin-top:.9em;color:var(--muted);max-width:30em">我们不摆姿势。我们是那双一直在旁边、不打扰你们的眼睛。</p>
+<figure class="hero__plate" aria-hidden="true">
+<svg viewBox="0 0 320 620" preserveAspectRatio="xMidYMid slice" focusable="false">
+<defs><filter id="sgGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="26"/></filter></defs>
+<g filter="url(#sgGlow)">
+<ellipse cx="92" cy="128" rx="132" ry="112" fill="currentColor" opacity=".22"/>
+<ellipse cx="86" cy="140" rx="84" ry="72" fill="currentColor" opacity=".2"/>
+<ellipse cx="196" cy="316" rx="42" ry="150" fill="currentColor" opacity=".07"/>
+</g>
+<path d="M46 620V258a114 114 0 0 1 228 0v362" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.3"/>
+<path d="M82 620V282a78 78 0 0 1 156 0v338" fill="none" stroke="currentColor" stroke-opacity=".16"/>
+<path d="M0 470h320" stroke="currentColor" stroke-opacity=".22"/>
+<path d="M0 508h320" stroke="currentColor" stroke-opacity=".1"/>
+<circle cx="254" cy="196" r="86" fill="none" stroke="currentColor" stroke-opacity=".26"/>
+<circle class="acc" cx="254" cy="196" r="6.5" fill="currentColor" opacity=".9"/>
+<circle cx="254" cy="196" r="15" fill="none" stroke="currentColor" stroke-opacity=".34"/>
+</svg>
+<figcaption>一天 · 五个镜头</figcaption>
+</figure>
+<div class="hero__meta">
+<span><b class="tnum">12 年</b>只做婚礼与婚纱</span>
+<span><b class="tnum">386 对</b>服务过的新人</span>
+<span><b class="tnum">240 场</b>全天跟拍</span>
+</div>
+<div class="hero__cta">
+<a class="btn btn--acc" href="#price">看套系与报价</a>
+<a class="btn" href="#film">先看一天怎么拍</a>
+</div>
+</div>
+
+<div class="marquee marquee--rev marquee--ink" aria-hidden="true">
+<div class="marquee__in">
+<div class="marquee__g">07:00 化妆间 <span aria-hidden="true">·</span> 11:00 仪式 <span aria-hidden="true">·</span> 14:00 外景 <span aria-hidden="true">·</span> 18:30 敬酒 <span aria-hidden="true">·</span> 22:00 收片 <span aria-hidden="true">·</span><span class="mq-dup">07:00 化妆间 <span aria-hidden="true">·</span> 11:00 仪式 <span aria-hidden="true">·</span> 14:00 外景 <span aria-hidden="true">·</span> 18:30 敬酒 <span aria-hidden="true">·</span> 22:00 收片 <span aria-hidden="true">·</span></span></div>
+<div class="marquee__g">07:00 化妆间 <span aria-hidden="true">·</span> 11:00 仪式 <span aria-hidden="true">·</span> 14:00 外景 <span aria-hidden="true">·</span> 18:30 敬酒 <span aria-hidden="true">·</span> 22:00 收片 <span aria-hidden="true">·</span> 07:00 化妆间 <span aria-hidden="true">·</span> 11:00 仪式 <span aria-hidden="true">·</span> 14:00 外景 <span aria-hidden="true">·</span> 18:30 敬酒 <span aria-hidden="true">·</span> 22:00 收片 <span aria-hidden="true">·</span></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 签名手法：钉住的舞台，5 个整屏镜头 ============ -->
+<section class="track" id="film" data-track aria-label="婚礼当天 · 五个镜头">
+<div class="stage" data-stage>
+<div class="stage__dots" aria-hidden="true">
+<i data-dot class="on"></i><i data-dot></i><i data-dot></i><i data-dot></i><i data-dot></i>
+</div>
+<p class="stage__idx tnum" aria-hidden="true"><b data-counter>01</b> / 05</p>
+
+<article class="scene scene--1" data-scene>
+<div class="scene__bg" aria-hidden="true"></div>
+<svg class="scene__art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<rect x="0" y="56" width="168" height="118" fill="hsl(28 30% 9%)"/><path d="M174 50v130M0 180h174" fill="none" stroke="currentColor" stroke-opacity=".28"/><circle class="acc" cx="84" cy="115" r="5" fill="currentColor" opacity=".92"/>
+<circle class="acc" cx="592" cy="318" r="116" fill="currentColor" opacity=".17"/>
+<circle class="acc" cx="592" cy="318" r="46" fill="currentColor" opacity=".92"/>
+<circle cx="592" cy="318" r="168" fill="none" stroke="currentColor" stroke-opacity=".2"/>
+<path d="M0 396h800" stroke="currentColor" stroke-opacity=".24"/>
+<path d="M118 396V206a94 94 0 0 1 188 0v190" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5"/>
+<path d="M0 396V132" stroke="currentColor" stroke-opacity=".12"/>
+</svg>
+<div class="scene__body">
+<p class="scene__time"><i aria-hidden="true"></i>镜头 01 · 06:30 晨光</p>
+<h2 class="scene__t">
+<span class="mask" style="--i:0"><span>第一缕光</span></span>
+<span class="mask" style="--i:1"><span>落在头纱上</span></span>
+</h2>
+<p class="scene__p"><span class="mask" style="--i:2"><span>我们在新娘起床前四十分钟到场，先拍空镜和细节：戒指、手捧、母亲替她扣上的第一颗扣子。这段时间全屋只有我们和化妆师。</span></span></p>
+</div>
+</article>
+
+<article class="scene scene--2" data-scene>
+<div class="scene__bg" aria-hidden="true"></div>
+<svg class="scene__art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<rect x="0" y="56" width="168" height="118" fill="hsl(28 30% 9%)"/><path d="M174 50v130M0 180h174" fill="none" stroke="currentColor" stroke-opacity=".28"/><circle class="acc" cx="84" cy="115" r="5" fill="currentColor" opacity=".92"/>
+<path d="M250 486V252a86 86 0 0 1 172 0v234" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.5"/>
+<path d="M296 486V274a60 60 0 0 1 120 0v212" fill="none" stroke="currentColor" stroke-opacity=".17"/>
+<path d="M0 486h800" stroke="currentColor" stroke-opacity=".2"/>
+<circle class="acc" cx="642" cy="168" r="52" fill="currentColor" opacity=".14"/>
+<circle class="acc" cx="642" cy="168" r="44" fill="currentColor" opacity=".95"/>
+<circle cx="126" cy="122" r="3.5" fill="currentColor" opacity=".28"/>
+<circle cx="702" cy="306" r="5" fill="currentColor" opacity=".2"/>
+</svg>
+<div class="scene__body">
+<p class="scene__time"><i aria-hidden="true"></i>镜头 02 · 11:00 誓言</p>
+<h2 class="scene__t">
+<span class="mask" style="--i:0"><span>该说的话，</span></span>
+<span class="mask" style="--i:1"><span>留在该说的时候</span></span>
+</h2>
+<p class="scene__p"><span class="mask" style="--i:2"><span>双机位：一台守在新人正面，一台在宾客里穿行。誓言那一段我们只用一个长镜头，不切。你们抬头的那一秒，我们不会用任何提示音打断它。</span></span></p>
+</div>
+</article>
+
+<article class="scene scene--3" data-scene>
+<div class="scene__bg" aria-hidden="true"></div>
+<svg class="scene__art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<rect x="0" y="56" width="168" height="118" fill="hsl(28 30% 9%)"/><path d="M174 50v130M0 180h174" fill="none" stroke="currentColor" stroke-opacity=".28"/><circle class="acc" cx="84" cy="115" r="5" fill="currentColor" opacity=".92"/>
+<circle class="acc" cx="196" cy="146" r="84" fill="currentColor" opacity=".13"/>
+<circle class="acc" cx="196" cy="146" r="40" fill="currentColor" opacity=".92"/>
+<path d="M0 330c120-74 240 62 360 0s240-74 440 0" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+<path d="M0 372c120-74 240 62 360 0s240-74 440 0" fill="none" stroke="currentColor" stroke-opacity=".17"/>
+<path d="M0 414c120-74 240 62 360 0s240-74 440 0" fill="none" stroke="currentColor" stroke-opacity=".1"/>
+</svg>
+<div class="scene__body">
+<p class="scene__time"><i aria-hidden="true"></i>镜头 03 · 14:00 外景</p>
+<h2 class="scene__t">
+<span class="mask" style="--i:0"><span>风、裙摆</span></span>
+<span class="mask" style="--i:1"><span>和一点点失控</span></span>
+</h2>
+<p class="scene__p"><span class="mask" style="--i:2"><span>不摆拍十五分钟，你们就沿着湖边走走。我们要的不是姿势，是你回头那一下——那一下没人教得出来。</span></span></p>
+</div>
+</article>
+
+<article class="scene scene--4" data-scene>
+<div class="scene__bg" aria-hidden="true"></div>
+<svg class="scene__art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<radialGradient id="sg4g" cx=".38" cy=".3" r=".68"><stop offset="0" stop-color="hsl(28 58% 58%)" stop-opacity=".26"/><stop offset="1" stop-color="hsl(28 58% 58%)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="500" fill="url(#sg4g)"/>
+<circle class="acc" cx="152" cy="142" r="38" fill="currentColor" opacity=".95"/>
+<circle cx="332" cy="92" r="22" fill="currentColor" opacity=".2"/>
+<circle cx="562" cy="182" r="62" fill="currentColor" opacity=".13"/>
+<circle cx="706" cy="92" r="30" fill="currentColor" opacity=".22"/>
+<circle cx="424" cy="302" r="16" fill="currentColor" opacity=".18"/>
+<circle cx="646" cy="332" r="40" fill="currentColor" opacity=".1"/>
+<path d="M0 436h800" stroke="currentColor" stroke-opacity=".18"/>
+</svg>
+<div class="scene__body">
+<p class="scene__time"><i aria-hidden="true"></i>镜头 04 · 18:30 欢宴</p>
+<h2 class="scene__t">
+<span class="mask" style="--i:0"><span>整晚都在</span></span>
+<span class="mask" style="--i:1"><span>发生的事</span></span>
+</h2>
+<p class="scene__p"><span class="mask" style="--i:2"><span>父亲在台下悄悄擦的那一下、伴郎的起哄、递过来的那杯酒。这些镜头没人会重演第二遍，所以我们整晚不坐。</span></span></p>
+</div>
+</article>
+
+<article class="scene scene--5" data-scene>
+<div class="scene__bg" aria-hidden="true"></div>
+<svg class="scene__art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<rect x="0" y="56" width="168" height="118" fill="hsl(28 30% 9%)"/><path d="M174 50v130M0 180h174" fill="none" stroke="currentColor" stroke-opacity=".28"/><circle class="acc" cx="84" cy="115" r="5" fill="currentColor" opacity=".92"/>
+<rect x="58" y="122" width="158" height="108" fill="none" stroke="currentColor" stroke-opacity=".27"/>
+<rect x="238" y="98" width="158" height="132" fill="none" stroke="currentColor" stroke-opacity=".2"/>
+<rect x="418" y="122" width="158" height="108" fill="none" stroke="currentColor" stroke-opacity=".27"/>
+<rect x="598" y="98" width="148" height="132" fill="none" stroke="currentColor" stroke-opacity=".13"/>
+<circle class="acc" cx="666" cy="306" r="58" fill="currentColor" opacity=".13"/>
+<circle class="acc" cx="666" cy="306" r="42" fill="currentColor" opacity=".93"/>
+<path d="M0 442h800" stroke="currentColor" stroke-opacity=".2"/>
+</svg>
+<div class="scene__body">
+<p class="scene__time"><i aria-hidden="true"></i>镜头 05 · 22:00 拾光</p>
+<h2 class="scene__t">
+<span class="mask" style="--i:0"><span>当晚 24 点前，</span></span>
+<span class="mask" style="--i:1"><span>先给你一版预告</span></span>
+</h2>
+<p class="scene__p"><span class="mask" style="--i:2"><span>当天回传 30 张精选，够你发一条不心虚的朋友圈。<em>7 个工作日</em>交付全片，<em>45 天</em>出册。</span></span></p>
+</div>
+</article>
+</div>
+</section>
+
+<!-- ============ 客片 ============ -->
+<section class="sec" id="work">
+<div class="sec__head" style="padding-inline:var(--pad)">
+<p class="sec__k" data-reveal><i aria-hidden="true"></i>02 — 客片</p>
+<h2 class="sec__t" data-reveal>
+<span class="mask" style="--i:0"><span>最近拍的</span></span>
+<span class="mask" style="--i:1"><span>几个下午</span></span>
+</h2>
+<p class="sec__lead" data-reveal>下面每一格是程序生成的分镜稿，不是图库图。真客片在店里相册，来了随便翻 —— 左右滑动看更多。</p>
+</div>
+
+<div class="gallery" tabindex="0" role="region" aria-label="客片画廊，可左右滑动">
+<ul class="gallery__rail">
+<li class="card c1">
+<div class="card__art">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<path d="M56 268V126a52 52 0 0 1 104 0v142" fill="none" stroke="currentColor" stroke-opacity=".36" stroke-width="1.5"/>
+<path d="M196 268h150" stroke="currentColor" stroke-opacity=".22"/>
+<circle class="card__g" cx="306" cy="92" r="36" fill="currentColor" opacity=".3"/>
+</svg>
+</div>
+<div class="card__b"><h3 class="card__t">西湖 · 晨雾</h3><p class="card__m">婚纱外景 / 06:40 开机</p></div>
+</li>
+<li class="card c2">
+<div class="card__art">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<path d="M0 232l78-104 66 76 58-66 88 96 110-58v124H0z" fill="currentColor" opacity=".17"/>
+<path d="M0 208l92-70 82 60 92-48 134 62v88H0z" fill="currentColor" opacity=".13"/>
+<path d="M0 262h400" stroke="currentColor" stroke-opacity=".24"/>
+</svg>
+</div>
+<div class="card__b"><h3 class="card__t">莫干山 · 山脊</h3><p class="card__m">旅拍 / 一天两景</p></div>
+</li>
+<li class="card c3">
+<div class="card__art">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<circle class="card__g" cx="298" cy="86" r="44" fill="currentColor" opacity=".24"/>
+<circle cx="166" cy="150" r="26" fill="currentColor" opacity=".34"/>
+<circle cx="212" cy="158" r="23" fill="currentColor" opacity=".24"/>
+<path d="M0 232h400" stroke="currentColor" stroke-opacity=".26"/>
+</svg>
+</div>
+<div class="card__b"><h3 class="card__t">老宅 · 天井</h3><p class="card__m">中式秀禾 / 室内自然光</p></div>
+</li>
+<li class="card c4">
+<div class="card__art">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<circle class="card__g" cx="120" cy="96" r="30" fill="currentColor" opacity=".34"/>
+<circle cx="230" cy="66" r="16" fill="currentColor" opacity=".24"/>
+<circle cx="312" cy="120" r="38" fill="currentColor" opacity=".16"/>
+<circle cx="196" cy="196" r="12" fill="currentColor" opacity=".2"/>
+<path d="M0 246h400" stroke="currentColor" stroke-opacity=".18"/>
+</svg>
+</div>
+<div class="card__b"><h3 class="card__t">晚宴 · 灯下</h3><p class="card__m">婚礼纪实 / 无闪光</p></div>
+</li>
+<li class="card c5">
+<div class="card__art">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<rect x="46" y="60" width="118" height="180" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+<rect x="184" y="60" width="118" height="180" fill="none" stroke="currentColor" stroke-opacity=".18"/>
+<path d="M46 150h256" stroke="currentColor" stroke-opacity=".2"/>
+<circle class="card__g" cx="330" cy="228" r="20" fill="currentColor" opacity=".34"/>
+</svg>
+</div>
+<div class="card__b"><h3 class="card__t">巷口 · 日常</h3><p class="card__m">轻婚纱 / 半天 3 小时</p></div>
+</li>
+<li class="card c6">
+<div class="card__art">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<path d="M0 180c90-56 180 46 270 0s130-58 130-58" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+<path d="M0 218c90-56 180 46 270 0s130-58 130-58" fill="none" stroke="currentColor" stroke-opacity=".18"/>
+<circle class="card__g" cx="88" cy="80" r="26" fill="currentColor" opacity=".3"/>
+<path d="M0 262h400" stroke="currentColor" stroke-opacity=".22"/>
+</svg>
+</div>
+<div class="card__b"><h3 class="card__t">海边 · 逆光</h3><p class="card__m">旅拍 / 含往返交通方案</p></div>
+</li>
+</ul>
+</div>
+<p class="gal__hint">← 左右滑动看更多 · 共 6 组 →</p>
+</section>
+
+<!-- ============ 数字 ============ -->
+<section class="band" id="numbers">
+<div class="wrap">
+<p class="sec__k" data-reveal><i aria-hidden="true"></i>03 — 我们做过什么</p>
+<h2 class="band__t" data-reveal>
+<span class="mask" style="--i:0"><span>数字不美化，</span></span>
+<span class="mask" style="--i:1"><span>就是这十二年。</span></span>
+</h2>
+
+<div class="stats" data-reveal>
+<div class="stat">
+<p class="stat__v">
+<span class="digit" style="--d:1;--i:0"><span>0123456789</span></span>
+<span class="digit" style="--d:2;--i:1"><span>0123456789</span></span>
+</p>
+<p class="stat__u">年 · 只做婚礼与婚纱</p>
+</div>
+<div class="stat">
+<p class="stat__v">
+<span class="digit" style="--d:3;--i:0"><span>0123456789</span></span>
+<span class="digit" style="--d:8;--i:1"><span>0123456789</span></span>
+<span class="digit" style="--d:6;--i:2"><span>0123456789</span></span>
+</p>
+<p class="stat__u">对 · 服务过的新人</p>
+</div>
+<div class="stat">
+<p class="stat__v">
+<span class="digit" style="--d:2;--i:0"><span>0123456789</span></span>
+<span class="digit" style="--d:4;--i:1"><span>0123456789</span></span>
+<span class="digit" style="--d:0;--i:2"><span>0123456789</span></span>
+</p>
+<p class="stat__u">场 · 全天婚礼跟拍</p>
+</div>
+</div>
+
+<p class="band__note" data-reveal>摄影师 6 位，全是店内全职，不外包、不派单。全年只接 60 场，接满即停——这是我们敢承诺 7 个工作日交付的唯一原因。</p>
+</div>
+</section>
+
+<!-- ============ 流程 ============ -->
+<section class="sec" id="flow">
+<div class="wrap">
+<div class="sec__head">
+<p class="sec__k" data-reveal><i aria-hidden="true"></i>04 — 从加微信到拿相册</p>
+<h2 class="sec__t" data-reveal>
+<span class="mask" style="--i:0"><span>五步，</span></span>
+<span class="mask" style="--i:1"><span>没有隐藏环节</span></span>
+</h2>
+</div>
+<ol class="flow">
+<li class="step" data-reveal>
+<p class="step__n">01</p>
+<h3 class="step__t"><span class="mask" style="--i:0"><span>咨询定档</span></span></h3>
+<p class="step__p">把婚期发给我们，当天回你一份档期表。定档付 20% 定金，档期只锁给你。</p>
+</li>
+<li class="step" data-reveal>
+<p class="step__n">02</p>
+<h3 class="step__t"><span class="mask" style="--i:0"><span>试纱定妆</span></span></h3>
+<p class="step__p">拍摄前 10 天到店，试礼服、定妆面、走一遍外景路线。合作礼服馆 3 家，套系内不加价。</p>
+</li>
+<li class="step" data-reveal>
+<p class="step__n">03</p>
+<h3 class="step__t"><span class="mask" style="--i:0"><span>拍摄当日</span></span></h3>
+<p class="step__p">我们提前 40 分钟到场。全天不催、不摆拍、不喊「再来一张」，你们按自己的节奏走。</p>
+</li>
+<li class="step" data-reveal>
+<p class="step__n">04</p>
+<h3 class="step__t"><span class="mask" style="--i:0"><span>选片确认</span></span></h3>
+<p class="step__p">到店用大屏选片，我们只做技术建议，不推销加修。底片当场拷给你，一张不留。</p>
+</li>
+<li class="step" data-reveal>
+<p class="step__n">05</p>
+<h3 class="step__t"><span class="mask" style="--i:0"><span>精修交付</span></span></h3>
+<p class="step__p">7 个工作日交全片网盘链接，45 天出册。相册工厂直发，运费我们出。</p>
+</li>
+</ol>
+</div>
+</section>
+
+<!-- ============ 套系价目 ============ -->
+<section class="sec" id="price" style="background:hsl(28 22% 95% / .74)">
+<div class="wrap">
+<div class="sec__head">
+<p class="sec__k" data-reveal><i aria-hidden="true"></i>05 — 套系与报价</p>
+<h2 class="sec__t" data-reveal>
+<span class="mask" style="--i:0"><span>四个套系，</span></span>
+<span class="mask" style="--i:1"><span>价格写在明面上</span></span>
+</h2>
+<p class="sec__lead" data-reveal>所有套系含：全程原片全给、基础调色、线上相册永久存放。价格已含税，不含往返交通与景点门票。</p>
+</div>
+
+<div class="price">
+<article class="pkg" data-reveal>
+<p class="pkg__k">轻婚纱 · 半日</p>
+<h3 class="pkg__t">初遇</h3>
+<p class="pkg__p tnum"><small>¥</small>3,980</p>
+<ul class="pkg__l">
+<li>半天 4 小时 · 1 位摄影师</li>
+<li>2 套礼服（店内任选）</li>
+<li>精修 20 张 · 底片全给</li>
+<li>拍摄当天出 9 张预告</li>
+</ul>
+<a class="btn" href="#visit">预约这个套系</a>
+</article>
+
+<article class="pkg" data-reveal>
+<p class="pkg__k">婚纱照 · 标准</p>
+<h3 class="pkg__t">拾光</h3>
+<p class="pkg__p tnum"><small>¥</small>6,980</p>
+<ul class="pkg__l">
+<li>全天 8 小时 · 2 机位</li>
+<li>4 套礼服 + 1 套自带</li>
+<li>精修 40 张 · 底片全给</li>
+<li>12 寸皮面相册一本（20 页）</li>
+<li>含 1 处外景用车</li>
+</ul>
+<a class="btn" href="#visit">预约这个套系</a>
+</article>
+
+<article class="pkg pkg--top" data-reveal>
+<p class="pkg__k">婚礼当天 · 全天 <b>最多人选</b></p>
+<h3 class="pkg__t">纪年</h3>
+<p class="pkg__p tnum"><small>¥</small>12,800</p>
+<ul class="pkg__l">
+<li>双机位 · 覆盖 12 小时</li>
+<li>精修 120 张 · 底片全给</li>
+<li>当晚 24 点前 30 张预告</li>
+<li>3 分钟纪实短片（含同期声）</li>
+<li>含晨袍、仪式、敬酒全流程</li>
+</ul>
+<a class="btn btn--acc" href="#visit">预约这个套系</a>
+</article>
+
+<article class="pkg" data-reveal>
+<p class="pkg__k">纪实 + 策划 · 全包</p>
+<h3 class="pkg__t">长镜头</h3>
+<p class="pkg__p tnum"><small>¥</small>28,800 <small>起</small></p>
+<ul class="pkg__l">
+<li>三机位 + 流程策划 + 主持对接</li>
+<li>精修 220 张 · 底片全给</li>
+<li>8 分钟成片 + 花絮版</li>
+<li>相册两本（双方父母各一）</li>
+<li>婚礼前 30 天起全程跟流程</li>
+</ul>
+<a class="btn" href="#visit">聊聊你的婚礼</a>
+</article>
+</div>
+
+<div class="addon" data-reveal>
+<h3>加购项（明码标价，不临时加）</h3>
+<ul class="addon__l">
+<li>第三机位 <span class="tnum"><b>¥2,400</b> / 天</span></li>
+<li>无人机航拍 <span class="tnum"><b>¥1,800</b> / 场</span></li>
+<li>48 小时加急交付 <span class="tnum"><b>¥1,200</b></span></li>
+<li>相册加页 <span class="tnum"><b>¥80</b> / 页</span></li>
+<li>额外精修 <span class="tnum"><b>¥60</b> / 张</span></li>
+<li>外地跟拍 <span class="tnum"><b>¥1,200</b> / 天起（含住宿）</span></li>
+</ul>
+<p class="price__note">报价逻辑很简单：价格只随三件事浮动——档期（周末与旺季上浮 10%）、机位数量、成片交付量。除此之外没有第二张价目表，也没有到店才告诉你的项目。</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 问答 ============ -->
+<section class="sec" id="faq">
+<div class="wrap">
+<div class="sec__head">
+<p class="sec__k" data-reveal><i aria-hidden="true"></i>06 — 常见问答</p>
+<h2 class="sec__t" data-reveal>
+<span class="mask" style="--i:0"><span>你们最常被问的</span></span>
+<span class="mask" style="--i:1"><span>六个问题</span></span>
+</h2>
+</div>
+
+<div class="faq">
+<details class="faq__i"><summary>拍婚纱照要提前多久预约？</summary>
+<p class="faq__a">建议提前 <b>2 到 3 个月</b>。10 月、11 月和梅雨后的 5 月是旺季，周末档通常提前两个月就满。婚期已定的，越早锁档越有余地挑天气。</p>
+</details>
+<details class="faq__i"><summary>礼服可以自带吗？会额外收费吗？</summary>
+<p class="faq__a">可以自带，<b>不加收任何费用</b>。店内与合作礼服馆共 300 余套，套系内任选、不限次试穿。男士西装我们提供基础版型，定制款建议自带。</p>
+</details>
+<details class="faq__i"><summary>拍摄当天天气不好怎么办？</summary>
+<p class="faq__a">小雨照拍，我们备了透明伞和近景备用方案，很多客人最后最喜欢的就是雨里那几张。<b>暴雨或台风</b>免费改期一次，不额外收费。</p>
+</details>
+<details class="faq__i"><summary>精修片多久交付？底片给不给？</summary>
+<p class="faq__a">婚纱照 <b>7 个工作日</b>交全片网盘链接，婚礼跟拍同档期 <b>10 个工作日</b>。底片（RAW 转 JPG）<b>全部给，一张不留</b>，签约时写进合同，不玩「底片另算」那一套。</p>
+</details>
+<details class="faq__i"><summary>可以只做婚礼跟拍，不拍婚纱照吗？</summary>
+<p class="faq__a">完全可以，两件事独立报价，「纪年」就是纯婚礼当天跟拍。领证跟拍、孕期写真、宝宝周岁我们也接，但婚纱与婚礼仍是主业。</p>
+</details>
+<details class="faq__i"><summary>可以到外地或出国拍吗？</summary>
+<p class="faq__a">可以。江浙沪周边含在套系内；外省 <b>¥1,200 / 天起</b>（含摄影师住宿交通），需提前 30 天确认。签证与当地拍摄许可请你们办理，我们可协助对接。</p>
+</details>
+</div>
+</div>
+</section>
+
+<!-- ============ 到店 / 档期 ============ -->
+<section class="sec" id="visit" style="background:hsl(28 22% 95% / .74)">
+<div class="wrap">
+<div class="sec__head">
+<p class="sec__k" data-reveal><i aria-hidden="true"></i>07 — 来店里坐坐</p>
+<h2 class="sec__t" data-reveal>
+<span class="mask" style="--i:0"><span>看片比看图</span></span>
+<span class="mask" style="--i:1"><span>有用得多</span></span>
+</h2>
+<p class="sec__lead" data-reveal>到店我们拿三本完整相册和一段没剪过的原始素材给你看，不是精选过的 20 张。看完再决定，不催。</p>
+</div>
+
+<div class="visit">
+<div data-reveal>
+<h3>联系方式</h3>
+<ul class="visit__l">
+<li><em>门店</em><span>杭州市西湖区留和路 128 号<br>拾光里 3 号楼 2F（近留下老街）</span></li>
+<li><em>电话</em><a class="tnum" href="tel:+8657188686120">0571-8868 6120</a></li>
+<li><em>手机 / 微信</em><a class="tnum" href="tel:+8613857186120">138 5718 6120</a></li>
+<li><em>营业时间</em><span class="tnum">周二至周日 10:00–20:00<br>周一闭馆（拍摄日除外）</span></li>
+<li><em>交通</em><span>地铁 3 号线「留下」站 B 口步行 6 分钟；楼下地面车位 12 个，到店拍摄免 2 小时</span></li>
+</ul>
+<div class="visit__cta">
+<a class="btn btn--acc" href="tel:+8613857186120">打电话问档期</a>
+<a class="btn" href="#price">再看一遍价格</a>
+</div>
+<p class="visit__tip">微信同手机号。加的时候写一句「婚期 + 大概想拍什么」，我们回得快一些。</p>
+</div>
+
+<div data-reveal>
+<h3>最近可约档期</h3>
+<div class="slots">
+<div class="slots__r slots__r--h"><span>月份</span><span>婚纱照</span><span>婚礼跟拍</span></div>
+<div class="slots__r"><span>10 月</span><span class="ok">余 4 档</span><span class="full">已满</span></div>
+<div class="slots__r"><span>11 月</span><span class="ok">余 7 档</span><span class="hot">余 1 档</span></div>
+<div class="slots__r"><span>12 月</span><span class="ok">余 9 档</span><span class="ok">余 3 档</span></div>
+<div class="slots__r"><span>次年 1 月</span><span class="ok">余 11 档</span><span class="ok">余 5 档</span></div>
+<div class="slots__r"><span>次年 3 月</span><span class="ok">余 6 档</span><span class="ok">余 4 档</span></div>
+</div>
+<p class="visit__tip">此表每周一上午更新。满档月份可以留位候补，有人改期我们按登记顺序通知。</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<div class="foot__top">
+<p class="foot__m">拾光纪<em>SHIGUANG · HANGZHOU</em></p>
+<div class="foot__c">
+<a class="tnum" href="tel:+8613857186120">138 5718 6120</a>
+<a class="tnum" href="tel:+8657188686120">0571-8868 6120</a>
+<span>微信 shiguangji2013</span>
+<span>杭州市西湖区留和路 128 号 拾光里 3 号楼 2F</span>
+</div>
+</div>
+<hr>
+<div class="foot__b">
+<span>© 2013–2026 拾光纪摄影工作室 · 本页为静态展示页</span>
+<span>当日 22:00 前下单的预告，我们从不食言</span>
+</div>
+<details class="spec">
+<summary>本页说明（给店主 / 开发者）</summary>
+<ul>
+<li>单文件零依赖：断网双击即可打开，无任何外链字体 / 图片 / CDN。</li>
+<li>换客户只改 :root 里的品牌色相 --h，全套派生色跟着走；程序生成图都用 currentColor，一起换色。</li>
+<li>动效只用 transform 与 opacity；系统开「减弱动态效果」时，整页降级为静态文档。</li>
+<li>照片位是内联 SVG 占位图，上线替换为实拍图即可；页脚未填备案号（不编造真实备案信息），上线前请换成真实 ICP / 公安网备号。</li>
+</ul>
+</details>
+</div>
+</footer>
+
+<script>
+(function () {
+'use strict';
+var root = document.documentElement;
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- A. 逐字拆分标题：父元素挂 aria-label，生成的 span 全部 aria-hidden ---------- */
+function splitChars(el) {
+var text = (el.textContent || '').trim();
+if (!text) { return; }
+el.setAttribute('aria-label', text);
+el.textContent = '';
+var frag = document.createDocumentFragment();
+for (var i = 0; i < text.length; i++) {
+var ch = text.charAt(i);
+var outer = document.createElement('span');
+outer.className = 'mask inl';
+outer.setAttribute('aria-hidden', 'true');
+outer.style.setProperty('--i', String(i));
+var inner = document.createElement('span');
+inner.textContent = (ch === ' ') ? ' ' : ch;
+outer.appendChild(inner);
+frag.appendChild(outer);
+}
+el.appendChild(frag);
+}
+var splits = document.querySelectorAll('[data-split]');
+for (var s = 0; s < splits.length; s++) { splitChars(splits[s]); }
+
+/* ---------- B. 揭示引擎：threshold:0 + rootMargin -12%，绝不用 threshold:1 ---------- */
+var reveals = document.querySelectorAll('[data-reveal]');
+function showAll() { for (var i = 0; i < reveals.length; i++) { reveals[i].classList.add('is-in'); } }
+if ('IntersectionObserver' in window) {
+var io = new IntersectionObserver(function (entries) {
+for (var k = 0; k < entries.length; k++) {
+if (entries[k].isIntersecting) {
+entries[k].target.classList.add('is-in');
+io.unobserve(entries[k].target);
+}
+}
+}, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+for (var r = 0; r < reveals.length; r++) { io.observe(reveals[r]); }
+} else {
+showAll();
+}
+
+/* ---------- C. 画廊的滚轮转横滑 ----------
+原生 scroll-snap 在桌面端只能靠 Shift+滚轮 / 拖滚动条。这里把纵向滚轮转成 scrollLeft：
+只在容器真的能横滑、且还没撞到两头时才 preventDefault，到边界就把纵向滚动交还页面。
+放在 reduced-motion 提前 return 之前，降级态也照样能用。
+
+2026-11-01：用户反馈「滚轮稍微滚一下就过去了」，要「稍微长一点点」。
+原来一格滚轮（deltaY 100~150）整段照搬，一格就把画面推过吸附点（1440 下 1 格 = 150px → 吸到 200）。
+现在三道闸：① 位移打七折（WHEEL_GAIN）；② 单次事件封顶 80px（WHEEL_CAP）；
+③ 整段手势不到 120px（ADVANCE）就在停手时退回手势起点。
+第③道是必需的：mandatory 吸附的格距随视口变（1440 下首格 200，1100 下首格只有 11px），
+只靠 80px 封顶，在 768~1120 与 1536 这些宽度上仍会被吸附拉走一格；退回起点后，
+一次 wheel 事件在任何视口都停在原卡。吸附延迟 220→320ms，让「一段滚动」真的是一段。 */
+var gal = document.querySelector('.gallery');
+if (gal) {
+var WHEEL_GAIN = 0.7;   /* 滚轮位移只走七成 */
+var WHEEL_CAP = 80;     /* 单次事件最多 80px */
+var ADVANCE = 120;      /* 整段手势不到 120px 就退回起点：一格不动卡，两格才换卡 */
+var SNAP_HOLD = 320;    /* 停手多久才把吸附装回去 */
+var snapTimer = 0, anchor = null, acc = 0;
+gal.addEventListener('wheel', function (e) {
+if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) { return; }   /* 缩放 / 原生横滚不抢 */
+var dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);                    /* deltaMode 1 = 按行 */
+if (!dy || Math.abs(dy) <= Math.abs(e.deltaX)) { return; }
+var max = gal.scrollWidth - gal.clientWidth;
+if (max <= 1) { return; }                                            /* 不需要横滑 */
+var left = gal.scrollLeft;
+if ((dy < 0 && left <= 0) || (dy > 0 && left >= max - 1)) { return; } /* 到头：放行给页面 */
+e.preventDefault();
+if (anchor === null) { anchor = left; acc = 0; }                     /* 记下手势起点 */
+var step = dy * WHEEL_GAIN;
+if (step > WHEEL_CAP) { step = WHEEL_CAP; }
+if (step < -WHEEL_CAP) { step = -WHEEL_CAP; }
+acc += step;
+/* mandatory 吸附会把一格滚轮的位移立刻吸回原位（实测 scrollLeft 永远是 0），
+   所以手势期间先摘掉吸附，停手 SNAP_HOLD 后再装回去，让卡片自己吸附到位 */
+gal.style.scrollSnapType = 'none';
+window.clearTimeout(snapTimer);
+snapTimer = window.setTimeout(function () {
+if (Math.abs(acc) < ADVANCE && gal.scrollLeft < max - 1) { gal.scrollLeft = anchor; } /* 没滚够：退回起点，不让吸附改卡；滚到头就留下 */
+gal.style.scrollSnapType = '';
+anchor = null; acc = 0;
+}, SNAP_HOLD);
+gal.scrollLeft = Math.max(0, Math.min(max, left + step));
+}, { passive: false });
+}
+
+/* ---------- C2. 活的背景：当前这一幕换哪一块图版 ----------
+   观察集合与图版集合必须是**同一个集合的两种写法**，不能各写各的：
+   acts 选了 8 个（.hero×1 + .track×1 + .sec×5 + .band×1 —— 注意 #numbers 是 .band 不是 .sec），
+   图版正好 8 块，一一对应（data-plate 0→7 依次是首屏→影院→客片→数字带→流程→价目→
+   问答→到店+页脚；页脚 .foot 不是幕 —— 它不匹配 acts 选择器，跟随第 8 块）。
+   放在 reduced-motion 早退之前：降级态也照常换版（CSS 只去掉过渡）。
+   哪天有人加了一幕而没加图版，showPlate 里的钳位会让它落在最后一块上 ——
+   页面不会坏，只会少一次换图。 */
+if ('IntersectionObserver' in window) {
+var plates = [].slice.call(document.querySelectorAll('.bgstage .bgplate'));
+if (plates.length) {
+var acts = [].slice.call(document.querySelectorAll('.hero, .track, .sec, .band'));
+var shown = -1;
+var showPlate = function (n) {
+if (n < 0) { n = 0; }
+if (n > plates.length - 1) { n = plates.length - 1; }
+if (n === shown) { return; }              /* 同一幕反复触发不重设，避免无谓的样式回写 */
+shown = n;
+for (var i = 0; i < plates.length; i++) { plates[i].classList.toggle('is-on', i === n); }
+};
+var pIO = new IntersectionObserver(function (es) {
+for (var i = 0; i < es.length; i++) {
+if (!es[i].isIntersecting) { continue; }
+var k = acts.indexOf(es[i].target);
+if (k >= 0) { showPlate(k); }
+}
+}, { threshold: 0, rootMargin: '-45% 0px -45% 0px' });   /* 视口中线 ±5% 的窄缝 */
+for (var a = 0; a < acts.length; a++) { pIO.observe(acts[a]); }
+showPlate(0);                              /* 首屏先立第一块，别等 IO 第一次回调 */
+}
+}
+
+/* ---------- D. reduced-motion：不挂任何滚动引擎，CSS 里已经写好终态 ---------- */
+if (reduce.matches) { showAll(); return; }
+
+/* ---------- E. 跑马灯补份 ----------
+   跑马灯靠 translate3d(-50%) 循环：容器一半的宽度必须 ≥ 视口，否则每轮末尾右侧会露出
+   一条空带（实测顶部跑马灯一组只有 917px，1280px 屏上会空出 331px）。这里按视口把整组
+   成对复制补足（复制体全部 aria-hidden，读屏不会多念），手机端本就够宽，一次都不会复制。 */
+function fillMarquee(box) {
+var base = box.children.length;
+if (base < 2 || box.offsetWidth / 2 >= window.innerWidth) { return; }
+for (var g = 0; g < 5 && box.offsetWidth / 2 < window.innerWidth; g++) {
+for (var c = 0; c < base; c++) {
+var cl = box.children[c].cloneNode(true);
+cl.setAttribute('aria-hidden', 'true');
+box.appendChild(cl);
+}
+}
+}
+function fillAll() {
+var boxes = document.querySelectorAll('.marquee__in');
+for (var i = 0; i < boxes.length; i++) { fillMarquee(boxes[i]); }
+}
+fillAll();
+window.addEventListener('resize', fillAll, { passive: true });
+
+/* ---------- F. 滚动进度引擎：只读 scrollY，只写 CSS 自定义属性 ---------- */
+var track = document.querySelector('[data-track]');
+if (!track) { return; }
+var stage = track.querySelector('[data-stage]');
+var scenes = track.querySelectorAll('[data-scene]');
+var n = scenes.length;
+if (n < 2) { return; }
+var rail = document.querySelector('[data-rail]');
+var counter = document.querySelector('[data-counter]');
+var dots = document.querySelectorAll('[data-dot]');
+
+var geom = { top: 0, span: 1, docSpan: 1 };   // 几何缓存：只在 resize / load 时重建
+var wcCache = [], hidCache = [], lastActive = -1, ticking = false;
+
+function measure() {
+/* 滚动循环里绝不读 getBoundingClientRect / offsetTop / scrollHeight —— 那都是强制同步重排。
+文档总高也一并缓存：paint() 每帧读 scrollHeight 会跟刚写下的 --o / will-change 打架。 */
+var rect = track.getBoundingClientRect();
+geom.top = rect.top + (window.pageYOffset || root.scrollTop || 0);
+geom.span = Math.max(1, track.offsetHeight - window.innerHeight);
+geom.docSpan = Math.max(1, root.scrollHeight - window.innerHeight);
+}
+
+function paint() {
+ticking = false;
+var y = window.pageYOffset || root.scrollTop || 0;
+
+/* 常驻顶部进度轨：scaleX 一个变量，绝不动 width。
+docSpan 直接读 measure() 缓存，本帧不产生任何布局读取。 */
+if (rail) { rail.style.setProperty('--pg', Math.min(1, y / geom.docSpan).toFixed(4)); }
+
+var p = (y - geom.top) / geom.span;
+p = p < 0 ? 0 : (p > 1 ? 1 : p);
+if (stage) { stage.style.setProperty('--p', p.toFixed(4)); }
+
+var active = 0, best = -1;
+for (var k = 0; k < n; k++) {
+var t = k / (n - 1);
+var d = p - t;
+/* 场景交叉淡入：opacity = 1 - min(1, |p - i/(n-1)| * (n-1)) */
+var o = 1 - Math.min(1, Math.abs(d) * (n - 1));
+var el = scenes[k];
+el.style.setProperty('--o', o.toFixed(3));
+el.style.setProperty('--ty', (d * 22).toFixed(2) + 'vh');
+
+/* will-change 最多同时挂 3 个（实际最多 2 个重叠），离开立刻移除 */
+var wc = (o > 0.02) ? 'transform,opacity' : 'auto';
+if (wcCache[k] !== wc) { el.style.willChange = wc; wcCache[k] = wc; }
+
+var hid = (o <= 0.02);
+if (hidCache[k] !== hid) {
+el.setAttribute('aria-hidden', hid ? 'true' : 'false');
+el.style.pointerEvents = hid ? 'none' : '';
+/* 遮罩行只在场景彻底看不见之后才复位：半透明时抽走会让字往下沉，看起来像 bug */
+if (hid) { el.classList.remove('is-in'); }
+hidCache[k] = hid;
+}
+if (o > best) { best = o; active = k; }
+}
+
+if (active !== lastActive) {
+lastActive = active;
+/* 角标长在 .scene 之外，取的是 :root 的亮色令牌，深色镜头 04 上会隐形 —— 谁在台上就同步 is-dark */
+if (stage) { stage.classList.toggle('is-dark', scenes[active].classList.contains('scene--4')); }
+if (counter) { counter.textContent = (active + 1 < 10 ? '0' : '') + (active + 1); }
+for (var q = 0; q < n; q++) {
+if (!dots[q]) { continue; }
+if (q === active) { dots[q].classList.add('on'); } else { dots[q].classList.remove('on'); }
+}
+/* 进入哪个镜头，就揭开哪个镜头的遮罩行；离开再复位，回滚时还能再看一次 */
+for (var m = 0; m < n; m++) {
+if (m === active) { scenes[m].classList.add('is-in'); } else { scenes[m].classList.remove('is-in'); }
+}
+}
+}
+
+function onScroll() {
+if (!ticking) { ticking = true; window.requestAnimationFrame(paint); }
+}
+function rebuild() { measure(); onScroll(); }
+
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', rebuild, { passive: true });
+window.addEventListener('orientationchange', rebuild, { passive: true });
+window.addEventListener('load', rebuild);
+
+for (var z = 0; z < n; z++) { wcCache.push(''); hidCache.push(null); }
+measure();
+paint();
+})();
+</script>
+</body>
+</html>

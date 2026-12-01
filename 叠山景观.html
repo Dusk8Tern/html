@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叠山造园 · 景观设计事务所 | 私家庭院 · 屋顶花园 · 民宿中庭</title>
+<meta name="description" content="杭州叠山造园景观设计事务所：私家庭院、屋顶露台、民宿商业庭院的设计与营造。先测坡向与日照，再定山的位置、水的去向、人走的路。">
+<!-- 无 JS 时页面完整可读：所有隐藏态都写在 html.js 之下 -->
+<script>document.documentElement.className += ' js';</script>
+<style>
+/* ============================================================
+   叠山造园 · 单页官网 · Edition 02 / 2026-11
+   方向：把整页做成一张会随滚动展开的场地剖面。
+   背景是一台程序生成的等高线仪器：八个站点、一套连续地形，
+   滚动时地形缓慢换气，不是八张互不相干的图版。
+   纪律：零外链、零依赖；动画只动 transform / opacity；
+   正文对比度、无 JS 可读、减动效静止，全部按实测收口。
+   ============================================================ */
+
+/* ---------- 1. 设计令牌 ---------- */
+:root{
+  /* 场地色：近黑的墨绿，不是纯黑；留一点土与苔的温度 */
+  --ground:#0A100C;
+  --ground-2:#0E1712;
+  --ground-3:#142019;
+  --ink:#F1ECDE;          /* 暖白垩：正文与标题 */
+  --ink-2:#D8D2C2;        /* 次级正文 */
+  --dim:#C4CEBF;          /* 说明文字：提亮后仍比 --ink-2 低一档 */
+  --dim-2:#8C998A;        /* 最小一档：只用于非关键标注 */
+  --hair:rgba(241,236,222,.15);
+  --hair-2:rgba(241,236,222,.28);
+  --accent:#F26B43;       /* 朱砂：只做小面积强调 */
+  --accent-txt:#FFC9B8;   /* 小号朱砂字：压在亮绿上仍 ≥ 4.5:1 */
+  --accent-soft:rgba(242,107,67,.12);
+  --moss:#A9C08A;         /* 苔绿：第二强调，面积更小 */
+  --paper:#EFE9DA;        /* 到店板块：整页唯一反相纸面 */
+  --paper-ink:#16201A;
+  --paper-dim:#4F5B50;
+  --accent-ink:#A33E18;   /* 纸面上的朱砂，对纸 5.32:1 */
+
+  --hdr:64px;
+  --pad:clamp(18px,4.4vw,64px);
+  --maxw:1320px;
+  --r:2px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font-display:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  --font-sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-mono:"SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+  background:var(--ground);
+  -webkit-text-size-adjust:100%;
+  overflow-x:clip;          /* 不用 hidden：不给 body 造滚动容器 */
+}
+body{
+  margin:0;
+  background:transparent;   /* 关键：body 一旦有底色，负 z-index 的舞台会被盖住 */
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:16px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+::selection{background:var(--accent);color:var(--ground)}
+
+.skip{
+  position:fixed;left:12px;top:-60px;z-index:200;
+  padding:10px 14px;background:var(--paper);color:var(--paper-ink);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;
+  transition:top .2s var(--ease);
+}
+.skip:focus{top:12px}
+
+/* ---------- 2. 活的场地：固定舞台 ----------
+   一整幅画在内容后面。CSS 渐变负责“纸不是一种黑”，
+   canvas 负责等高线与剖面线，两层合起来才是背景读数。
+   `--bgonly` 量的是这一层，所以它必须自己站得住。 */
+.stage{
+  position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(125% 100% at 80% 8%, #4E6A54 0%, #2A4030 30%, #14231A 62%, #070C08 100%),
+    linear-gradient(180deg,#0A120C 0%,#122018 46%,#070C08 100%);
+}
+.stage canvas{
+  position:absolute;inset:-3%;width:106%;height:106%;display:block;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+.stage__fallback{
+  position:absolute;inset:0;width:100%;height:100%;opacity:.55;
+}
+html.js .stage__fallback{display:none}
+.stage__grain{
+  position:absolute;inset:0;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size:220px 220px;
+  mix-blend-mode:soft-light;
+}
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg, rgba(7,12,8,.84) 0%, rgba(7,12,8,.58) 34%, rgba(7,12,8,.18) 62%, rgba(7,12,8,0) 84%),
+    linear-gradient(180deg, rgba(7,12,8,.74) 0%, rgba(7,12,8,0) 20%, rgba(7,12,8,0) 78%, rgba(7,12,8,.74) 100%);
+}
+@media (max-width:860px){
+  .stage::after{
+    background:
+      linear-gradient(180deg, rgba(7,12,8,.72) 0%, rgba(7,12,8,.46) 34%, rgba(7,12,8,.58) 72%, rgba(7,12,8,.76) 100%);
+  }
+}
+
+/* ---------- 3. 页头 ---------- */
+.hdr{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  height:var(--hdr);display:flex;align-items:center;
+  border-bottom:1px solid transparent;
+  transition:background .35s var(--ease),border-color .35s var(--ease);
+}
+.hdr.is-on{
+  background:rgba(8,13,9,.76);
+  border-bottom-color:var(--hair);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+.hdr__in{
+  width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);
+  display:flex;align-items:center;gap:clamp(16px,3vw,48px);
+}
+.brand{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-width:0}
+.brand__mk{width:30px;height:30px;color:var(--accent);flex:0 0 auto}
+.brand__cn{
+  display:block;font-family:var(--font-display);font-size:17px;
+  letter-spacing:.14em;line-height:1.1;white-space:nowrap;
+}
+.brand__en{
+  display:block;font-family:var(--font-mono);font-size:8px;
+  letter-spacing:.2em;color:var(--dim);margin-top:5px;white-space:nowrap;
+}
+.nav{display:flex;gap:clamp(10px,2vw,28px);margin-left:auto}
+.nav a{
+  position:relative;padding:6px 0;font-size:12px;letter-spacing:.1em;
+  color:var(--ink-2);white-space:nowrap;
+}
+.nav a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;
+  transition:transform .3s var(--ease);
+}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--ink)}
+.nav a:hover::after,.nav a[aria-current="page"]::after{transform:scaleX(1)}
+.tel{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.05em;
+  color:var(--ink);white-space:nowrap;
+}
+.mnav{display:none;position:relative;margin-left:auto}
+.mnav summary{
+  list-style:none;cursor:pointer;padding:10px 0;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;color:var(--ink);
+}
+.mnav summary::-webkit-details-marker{display:none}
+.mnav summary::after{content:" ＋"}
+.mnav[open] summary::after{content:" −"}
+.mnav__list{
+  position:absolute;right:0;top:calc(100% + 2px);min-width:190px;
+  background:#0B130E;border:1px solid var(--hair-2);
+  padding:8px;display:grid;gap:2px;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+}
+.mnav__list a{padding:10px 12px;font-size:13px;color:var(--ink-2)}
+.mnav__list a:hover{color:var(--ink);background:rgba(241,236,222,.05)}
+
+/* 进度线：只写 transform，不触发布局 */
+.progress{
+  position:fixed;left:0;right:0;top:0;z-index:60;height:2px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;
+  pointer-events:none;
+}
+
+/* ---------- 4. 首屏 ---------- */
+.hero{
+  position:relative;min-height:100svh;display:flex;flex-direction:column;
+  padding-top:calc(var(--hdr) + clamp(20px,4vh,48px));
+  overflow:clip;
+}
+.hero__in{
+  width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);
+  display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+  gap:clamp(18px,4vw,56px);align-items:end;flex:1 1 auto;
+}
+.hero__copy{min-width:0;padding-bottom:clamp(24px,5vh,64px)}
+.micro{
+  font-family:var(--font-mono);font-size:10px;line-height:1.5;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+}
+.micro--accent{color:var(--accent)}
+.hero__title{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(3.4rem,10.6vw,9.6rem);line-height:.9;
+  letter-spacing:-.045em;margin:clamp(18px,3.5vh,40px) 0 0;
+}
+.hero__title span{display:block}
+.hero__title .t2{
+  color:#BEBBaf;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:1px currentColor;
+  line-height:1.1;
+  margin-left:.26em;
+}
+.hero__title .t3{margin-left:.52em;color:var(--accent)}
+.hero__lead{
+  max-width:40ch;margin-top:clamp(20px,3.5vh,36px);
+  font-size:clamp(15px,1.25vw,18px);line-height:1.85;color:var(--ink-2);
+}
+.hero__lead b{color:var(--ink);font-weight:600}
+.hero__tags{
+  display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--dim);
+}
+.hero__tags span{display:inline-flex;align-items:center;gap:8px}
+.hero__tags span::before{
+  content:"";width:5px;height:5px;background:var(--accent);display:inline-block;
+}
+.hero__fig{min-width:0;align-self:end;padding-bottom:clamp(12px,3vh,36px)}
+.hero__fig svg{width:100%;height:auto;overflow:visible}
+.hero__fig figcaption{
+  display:flex;justify-content:space-between;gap:12px;margin-top:12px;
+  padding-top:8px;border-top:1px solid var(--hair);
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:var(--dim);
+}
+.s-line{fill:none;stroke:rgba(241,236,222,.82);stroke-width:1.25}
+.s-thin{fill:none;stroke:rgba(241,236,222,.46);stroke-width:.9}
+.s-accent{fill:none;stroke:var(--accent);stroke-width:1.35}
+.s-text{
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;
+  fill:rgba(241,236,222,.74);
+}
+.s-fill{fill:rgba(241,236,222,.035)}
+.hero__foot{
+  width:100%;max-width:var(--maxw);margin:0 auto;padding:18px var(--pad) 22px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;
+  border-top:1px solid var(--hair-2);
+}
+.hero__facts{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;
+}
+.hero__facts .k{
+  display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;
+  color:var(--dim);margin-bottom:4px;
+}
+.hero__facts .v{display:block;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.hero__facts a.v{color:var(--ink);font-family:var(--font-mono);letter-spacing:.03em}
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:12px;padding:14px 22px;border:1px solid var(--accent);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;
+  color:var(--ink);overflow:hidden;isolation:isolate;white-space:nowrap;
+  transition:color .3s var(--ease);
+}
+.btn::before{
+  content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);
+  transform:translateY(101%);transition:transform .35s var(--ease);
+}
+.btn:hover,.btn:focus-visible{color:var(--ground)}
+.btn:hover::before,.btn:focus-visible::before{transform:translateY(0)}
+.btn__ar{font-family:var(--font-sans);font-size:14px;line-height:1}
+
+/* ---------- 5. 通用板块 ---------- */
+.sec{
+  position:relative;padding:clamp(66px,10vh,124px) 0;
+  border-top:1px solid var(--hair);
+  scroll-margin-top:calc(var(--hdr) + 18px);
+}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.sec__hd{
+  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(190px,300px);
+  gap:clamp(16px,3vw,44px);align-items:end;
+  margin-bottom:clamp(34px,6vw,68px);
+}
+.sec__no{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;
+  color:var(--accent);white-space:nowrap;line-height:1.2;
+}
+.sec__no b{
+  display:block;font-family:var(--font-mono);font-weight:400;
+  font-size:clamp(2.1rem,4.2vw,3.8rem);letter-spacing:-.06em;
+  color:var(--ink);margin-bottom:8px;
+}
+.sec__h2{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.9rem,4.3vw,4rem);line-height:1.08;letter-spacing:-.02em;
+}
+.sec__note{
+  justify-self:end;max-width:32ch;font-size:12.5px;line-height:1.8;color:var(--dim);
+}
+.cap{
+  margin-top:26px;padding-left:12px;border-left:1px solid var(--accent);
+  font-size:11px;line-height:1.8;color:var(--dim);
+}
+.rv{will-change:transform,opacity}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none;transition:none}
+}
+
+/* ---------- 6. 关于 ---------- */
+.about{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,84px);align-items:start}
+.core{min-width:0;max-width:270px}
+.core__bar{
+  display:flex;flex-direction:column;height:clamp(280px,36vw,430px);
+  border:1px solid var(--hair-2);background:rgba(7,12,8,.35);
+}
+.core__layer{
+  position:relative;flex:0 0 var(--h);display:flex;align-items:center;
+  justify-content:space-between;gap:8px;padding:0 10px;
+  border-bottom:1px solid rgba(241,236,222,.1);
+  background:var(--c);
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.05em;
+  color:rgba(241,236,222,.7);overflow:hidden;
+}
+.core__layer:last-child{border-bottom:0}
+.core__layer::before{
+  content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background-image:repeating-linear-gradient(118deg,rgba(241,236,222,.1) 0 1px,transparent 1px 7px);
+}
+.core__layer span,.core__layer b{position:relative;z-index:1}
+.core__layer b{font-weight:400;color:#FFC9B8;font-size:8px;letter-spacing:.1em}
+.core figcaption{
+  display:flex;justify-content:space-between;gap:10px;margin-top:10px;
+  font-family:var(--font-mono);font-size:8.5px;letter-spacing:.08em;color:var(--dim);
+}
+.about__copy{min-width:0;max-width:640px}
+.about__copy p{font-size:clamp(15px,1.2vw,17px);line-height:1.95;color:var(--ink-2)}
+.about__copy p + p{margin-top:18px}
+.about__copy b{color:var(--ink);font-weight:600}
+.quote{
+  margin:clamp(26px,4vw,40px) 0 0;padding:4px 0 4px 20px;
+  border-left:2px solid var(--accent);
+  font-family:var(--font-display);font-size:clamp(1.3rem,2.2vw,1.9rem);
+  line-height:1.55;color:var(--ink);
+}
+.quote cite{
+  display:block;margin-top:8px;font-family:var(--font-mono);font-style:normal;
+  font-size:9px;letter-spacing:.14em;color:var(--dim);
+}
+.facts{
+  position:relative;isolation:isolate;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  margin-top:clamp(28px,4vw,44px);border-top:1px solid var(--hair-2);
+}
+.facts::before{
+  content:"";position:absolute;inset:-6px -10px;z-index:-1;pointer-events:none;
+  background:rgba(7,12,8,.68);filter:blur(18px);
+}
+.facts li{padding:16px 12px 0 0;border-right:1px solid var(--hair);min-width:0}
+.facts li:last-child{border-right:0;padding-right:0}
+.facts b{
+  display:block;font-family:var(--font-mono);font-weight:400;
+  font-size:clamp(1.55rem,2.8vw,2.5rem);line-height:1;letter-spacing:-.04em;color:var(--ink);
+}
+.facts span{display:block;margin-top:8px;font-size:10px;line-height:1.5;color:var(--ink-2)}
+
+/* ---------- 7. 业务：横向断面清单 ---------- */
+.svc{border-top:1px solid var(--hair-2)}
+.svc__row{
+  position:relative;display:grid;
+  grid-template-columns:54px 50px minmax(0,.9fr) minmax(0,1.35fr) auto;
+  gap:clamp(12px,2.2vw,30px);align-items:start;
+  padding:clamp(22px,3.2vw,36px) 0;
+  border-bottom:1px solid var(--hair);
+}
+.svc__row::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);
+  transform:scaleY(0);transform-origin:top;transition:transform .45s var(--ease);
+}
+.svc__row:hover::before,.svc__row:focus-within::before{transform:scaleY(1)}
+.svc__no{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;
+  color:var(--accent);padding-top:6px;
+}
+.svc__ico{width:40px;height:40px;color:var(--ink-2);margin-top:2px}
+.svc__h3{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.25;
+}
+.svc__p{margin-top:8px;font-size:13px;line-height:1.8;color:var(--dim);max-width:46ch}
+.svc__price{
+  font-family:var(--font-mono);font-size:11px;line-height:2;color:var(--ink-2);
+  text-align:right;white-space:nowrap;
+}
+.svc__price b{font-weight:400;color:var(--accent-txt)}
+
+/* ---------- 8. 项目 ---------- */
+.proj{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.pcard{
+  position:relative;min-width:0;padding:clamp(12px,1.5vw,18px);
+  border:1px solid var(--hair);background:rgba(8,13,9,.62);
+  display:flex;flex-direction:column;gap:16px;
+  transition:border-color .4s var(--ease),background .4s var(--ease),transform .4s var(--ease);
+}
+.pcard:hover{border-color:var(--hair-2);background:rgba(12,20,15,.78);transform:translateY(-4px)}
+.pcard:nth-child(1){grid-column:1 / 8;grid-row:1}
+.pcard:nth-child(2){grid-column:8 / 13;grid-row:1;margin-top:clamp(24px,5vw,70px)}
+.pcard:nth-child(3){grid-column:3 / 10;grid-row:2;margin-top:clamp(8px,2vw,24px)}
+.pcard__plan{border:1px solid var(--hair);background:rgba(7,12,8,.55);overflow:hidden}
+.pcard__plan svg{width:100%;height:auto}
+.pcard__bd{display:grid;gap:12px;padding:0 2px 2px}
+.pcard__bd .micro{color:var(--accent)}
+.pcard h3{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.2rem,1.9vw,1.65rem);line-height:1.3;
+}
+.pmeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--hair);padding-top:10px}
+.pmeta dt{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.12em;color:var(--dim)}
+.pmeta dd{font-family:var(--font-mono);font-size:12px;color:var(--ink-2);margin-top:3px}
+
+/* ---------- 9. 流程：工序剖面 ---------- */
+.process{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,80px);align-items:start}
+.process__aside{position:sticky;top:calc(var(--hdr) + 26px);min-width:0}
+.strata{
+  display:flex;flex-direction:column;height:clamp(300px,36vw,440px);
+  margin-top:16px;border:1px solid var(--hair-2);background:rgba(7,12,8,.3);
+}
+.strata__layer{
+  position:relative;flex:1 1 0;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:10px;padding:10px 12px;
+  border-bottom:1px solid rgba(241,236,222,.11);
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;
+  color:var(--dim);transition:background .4s var(--ease),color .4s var(--ease);
+}
+.strata__layer:last-child{border-bottom:0}
+.strata__layer:nth-child(1){background:rgba(241,236,222,.035)}
+.strata__layer:nth-child(2){background:rgba(169,192,138,.055)}
+.strata__layer:nth-child(3){background:rgba(241,236,222,.05)}
+.strata__layer:nth-child(4){background:rgba(242,107,67,.05)}
+.strata__layer:nth-child(5){background:rgba(241,236,222,.02)}
+.strata__layer.is-on{background:rgba(242,107,67,.13);color:var(--ink)}
+.strata__layer b{font-weight:400;color:var(--accent);font-size:8.5px;letter-spacing:.1em}
+.process__note{margin-top:12px;font-size:10.5px;line-height:1.7;color:var(--dim)}
+.steps{border-top:1px solid var(--hair-2)}
+.step{
+  display:grid;grid-template-columns:48px minmax(0,1fr) auto;
+  gap:clamp(12px,2vw,24px);align-items:start;
+  padding:clamp(20px,3vw,32px) 0;border-bottom:1px solid var(--hair);
+}
+.step__no{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--accent-txt);padding-top:4px}
+.step h3{font-family:var(--font-display);font-weight:600;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.35}
+.step p{margin-top:6px;font-size:13px;line-height:1.8;color:var(--dim);max-width:52ch}
+.step__dur{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;
+  color:var(--ink-2);white-space:nowrap;padding-top:5px;
+}
+
+/* ---------- 10. 报价 ---------- */
+.price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
+.ledger{min-width:0}
+.ledger h3{
+  font-family:var(--font-display);font-weight:600;font-size:clamp(1.25rem,1.8vw,1.55rem);
+  padding-bottom:12px;border-bottom:1px solid var(--hair-2);
+}
+.ledger__row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;
+  padding:14px 0;border-bottom:1px solid var(--hair);
+}
+.ledger__nm{font-size:13.5px;line-height:1.6;color:var(--ink)}
+.ledger__pv{
+  font-family:var(--font-mono);font-size:12px;line-height:1.6;
+  color:var(--accent-txt);text-align:right;white-space:nowrap;
+}
+.ledger__ds{grid-column:1 / -1;font-size:10.5px;line-height:1.65;color:var(--dim)}
+.calc{
+  margin-top:clamp(32px,5vw,56px);padding:clamp(20px,3.2vw,36px);
+  border:1px solid var(--hair-2);background:rgba(8,13,9,.58);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  gap:clamp(20px,4vw,48px);align-items:end;
+}
+.calc__h{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.25rem,2vw,1.7rem);line-height:1.3;margin-top:8px;
+}
+.calc__ctl{margin-top:20px}
+.calc__lab{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:var(--ink-2);
+}
+.calc__lab > span:last-child{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.calc__lab output{font-size:16px;color:var(--accent)}
+.calc input[type="range"]{
+  width:100%;margin-top:14px;accent-color:var(--accent);
+  background:transparent;cursor:pointer;
+}
+.calc__ticks{
+  display:flex;justify-content:space-between;margin-top:6px;
+  font-family:var(--font-mono);font-size:8.5px;letter-spacing:.08em;color:var(--dim);
+}
+.calc__out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.calc__out div{border-top:1px solid var(--hair-2);padding-top:10px;min-width:0}
+.calc__out span{display:block;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.1em;color:var(--dim)}
+.calc__out b{
+  display:block;margin-top:6px;font-family:var(--font-mono);font-weight:400;
+  font-size:clamp(13px,1.35vw,17px);line-height:1.45;color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.calc__out b.acc{color:var(--accent)}
+.calc__note{grid-column:1 / -1;margin-top:2px;font-size:10.5px;line-height:1.75;color:var(--dim);max-width:90ch}
+.note{
+  margin-top:clamp(22px,3vw,34px);padding:14px 16px;
+  border:1px solid var(--hair-2);font-size:11.5px;line-height:1.85;color:var(--ink-2);
+  background:rgba(8,13,9,.42);
+}
+.note b{color:var(--ink);font-weight:600}
+
+/* ---------- 11. 问答 ---------- */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);border-top:1px solid var(--hair-2)}
+.faq details{border-bottom:1px solid var(--hair);min-width:0}
+.faq summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;
+  gap:16px;padding:20px 0;font-size:14.5px;line-height:1.55;color:var(--ink);
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"+";flex:0 0 auto;font-family:var(--font-mono);font-size:18px;
+  line-height:1.2;color:var(--accent);
+}
+.faq details[open] summary::after{content:"−"}
+.faq .ans{padding:0 24px 22px 0;font-size:12.5px;line-height:1.9;color:var(--dim);max-width:52ch}
+.faq details:not([open]) .ans{display:none}
+#faq .sec__note{color:var(--ink-2)}
+
+/* ---------- 12. 到店：整页唯一反相纸面 ---------- */
+.contact{
+  position:relative;background:var(--paper);color:var(--paper-ink);
+  padding:clamp(60px,9vw,110px) 0;
+  scroll-margin-top:calc(var(--hdr) + 18px);
+}
+.contact__in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);align-items:start}
+.contact .micro{color:var(--paper-dim)}
+.contact .micro--accent{color:var(--accent-ink)}
+.contact h2{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(2.1rem,4.6vw,4.25rem);line-height:1.12;letter-spacing:-.02em;
+  margin-top:16px;
+}
+.contact__lead{margin-top:18px;max-width:46ch;font-size:14px;line-height:1.9;color:var(--paper-dim)}
+.clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:clamp(24px,4vw,40px)}
+.clist div{border-top:1px solid rgba(22,32,26,.22);padding:11px 0;min-width:0}
+.clist .k{display:block;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.14em;color:var(--paper-dim)}
+.clist .v{display:block;margin-top:3px;font-size:12.5px;line-height:1.65;color:var(--paper-ink);overflow-wrap:anywhere}
+.clist a.v:hover{color:var(--accent-ink)}
+.contact__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.btn--ink{border-color:var(--paper-ink);color:var(--paper-ink)}
+.btn--ink::before{background:var(--paper-ink)}
+.btn--ink:hover,.btn--ink:focus-visible{color:var(--paper)}
+.contact__tip{
+  margin-top:18px;padding-top:14px;border-top:1px solid rgba(22,32,26,.22);
+  font-size:11px;line-height:1.8;color:var(--paper-dim);max-width:52ch;
+}
+.contact__tip b{color:var(--paper-ink)}
+.map{min-width:0;border:1px solid rgba(22,32,26,.28);padding:clamp(10px,1.5vw,16px);background:rgba(255,255,255,.2)}
+.map svg{width:100%;height:auto}
+.map figcaption{
+  display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:8px;
+  border-top:1px solid rgba(22,32,26,.18);
+  font-family:var(--font-mono);font-size:8.5px;letter-spacing:.06em;color:var(--paper-dim);
+}
+
+/* ---------- 13. 页脚：图纸标题栏 ---------- */
+.foot{background:var(--ground);padding:clamp(36px,5vw,60px) 0 28px;border-top:1px solid var(--hair)}
+.foot__top{display:flex;justify-content:space-between;gap:18px;align-items:baseline;flex-wrap:wrap}
+.foot__brand{font-family:var(--font-display);font-size:17px;letter-spacing:.12em}
+.foot__brand span{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.18em;color:var(--dim);margin-left:10px}
+.titleblock{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  margin-top:22px;border:1px solid var(--hair-2);
+}
+.titleblock div{padding:10px 12px;border-right:1px solid var(--hair);min-width:0}
+.titleblock div:last-child{border-right:0}
+.titleblock span{display:block;font-family:var(--font-mono);font-size:8px;letter-spacing:.12em;color:var(--dim)}
+.titleblock b{display:block;margin-top:4px;font-family:var(--font-mono);font-weight:400;font-size:10.5px;line-height:1.5;color:var(--ink-2)}
+.foot__note{margin-top:16px;font-size:10px;line-height:1.8;color:var(--dim);max-width:78ch}
+.foot__end{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--hair);font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;color:var(--dim)}
+
+/* ---------- 14. 响应式 ---------- */
+@media (max-width:1080px){
+  .sec__hd{grid-template-columns:auto minmax(0,1fr);}
+  .sec__note{grid-column:2 / 3;justify-self:start;max-width:52ch}
+  .svc__row{grid-template-columns:44px 44px minmax(0,1fr) auto;grid-template-areas:"no ico h3 price" ". ico p price";}
+  .svc__no{grid-area:no}.svc__ico{grid-area:ico}.svc__h3{grid-area:h3}.svc__p{grid-area:p}.svc__price{grid-area:price}
+  .process{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+}
+@media (max-width:900px){
+  .nav{display:none}
+  .mnav{display:block}
+  .tel{margin-left:0}
+  .hero__in{grid-template-columns:1fr;}
+  .hero__fig{display:none}
+  .hero__copy{padding-bottom:0}
+  .hero__foot{grid-template-columns:1fr;gap:18px}
+  .about{grid-template-columns:1fr;gap:32px}
+  .core{max-width:100%}
+  .core__bar{height:230px}
+  .process{grid-template-columns:1fr;gap:34px}
+  .process__aside{position:static}
+  .strata{height:200px}
+  .contact__in{grid-template-columns:1fr}
+  .map{max-width:560px}
+  .price{grid-template-columns:1fr;gap:38px}
+  .calc{grid-template-columns:1fr}
+  .faq{grid-template-columns:1fr}
+  .pcard:nth-child(1),.pcard:nth-child(2),.pcard:nth-child(3){grid-column:1 / -1;grid-row:auto;margin-top:0}
+  .proj{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  :root{--hdr:58px}
+  .hdr__in{gap:10px}
+  .brand__en{display:none}
+  .brand__cn{font-size:15px}
+  .tel{font-size:11px}
+  .hero{padding-top:calc(var(--hdr) + 26px)}
+  .hero__title{font-size:clamp(3rem,15.2vw,4.5rem);line-height:.94}
+  .hero__title .t2{margin-left:.16em}
+  .hero__title .t3{margin-left:.32em}
+  .hero__lead{font-size:14.5px}
+  .hero__tags{gap:6px 12px}
+  .hero__facts{grid-template-columns:1fr 1fr}
+  .hero__facts > div:last-child{grid-column:1 / -1}
+  .sec__hd{grid-template-columns:1fr;gap:12px}
+  .sec__no b{font-size:2.2rem;display:inline-block;margin-right:10px;margin-bottom:0;vertical-align:middle}
+  .sec__note{grid-column:auto;justify-self:start}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts li:nth-child(2){border-right:0}
+  .facts li:nth-child(3),.facts li:nth-child(4){padding-top:14px;border-top:1px solid var(--hair)}
+  .svc__row{
+    grid-template-columns:38px minmax(0,1fr) auto;
+    grid-template-areas:"no h3 price" "ico p p";
+    row-gap:10px;
+  }
+  .svc__ico{width:32px;height:32px}
+  .svc__price{text-align:right;font-size:10px}
+  .step{grid-template-columns:34px minmax(0,1fr);}
+  .step__dur{grid-column:2;padding-top:0;color:var(--accent)}
+  .calc__out{grid-template-columns:1fr;gap:10px}
+  .clist{grid-template-columns:1fr}
+  .titleblock{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .titleblock div:nth-child(2n){border-right:0}
+  .titleblock div:nth-child(-n+4){border-bottom:1px solid var(--hair)}
+  .contact h2{font-size:clamp(2rem,10vw,3rem)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .js .rv{opacity:1 !important;transform:none !important}
+  .pcard:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<!-- 背景舞台：CSS 渐变 + canvas 等高线 + 静态回退 -->
+<div class="stage" aria-hidden="true">
+  <svg class="stage__fallback" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <g fill="none" stroke="#F1ECDE" stroke-opacity=".13" stroke-width="1">
+      <path d="M-40 690C180 560 300 600 470 500S760 380 980 440 1240 380 1480 250"/>
+      <path d="M-40 730C180 600 310 640 480 540S770 420 990 480 1250 420 1480 290"/>
+      <path d="M-40 770C180 640 320 680 490 580S780 460 1000 520 1260 460 1480 330"/>
+      <path d="M-40 810C180 680 330 720 500 620S790 500 1010 560 1270 500 1480 370"/>
+      <path d="M-40 850C180 720 340 760 510 660S800 540 1020 600 1280 540 1480 410"/>
+      <path d="M-40 890C180 760 350 800 520 700S810 580 1030 640 1290 580 1480 450"/>
+      <path d="M180 900C300 760 430 760 560 660S820 560 1040 620 1300 560 1480 490"/>
+      <path d="M420 900C520 780 620 760 740 680S940 580 1120 620 1340 580 1480 540"/>
+    </g>
+    <g fill="none" stroke="#F26B43" stroke-opacity=".2" stroke-width="1">
+      <path d="M-40 710C180 580 305 620 475 520S765 400 985 460 1245 400 1480 270"/>
+      <path d="M-40 870C180 740 345 780 515 680S805 560 1025 620 1285 560 1480 430"/>
+    </g>
+  </svg>
+  <canvas id="terrain"></canvas>
+  <div class="stage__grain"></div>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <div class="hdr__in">
+    <a class="brand" href="#main" aria-label="叠山造园 首页">
+      <svg class="brand__mk" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3 31l7-13 6 8 6-16 8 21"/>
+        <path fill="none" stroke="currentColor" stroke-width=".8" stroke-opacity=".55" d="M2 35h36"/>
+        <path fill="none" stroke="currentColor" stroke-width=".8" stroke-opacity=".55" d="M8 35v3M20 35v3M32 35v3"/>
+      </svg>
+      <span>
+        <span class="brand__cn">叠山造园</span>
+        <span class="brand__en">DIESHAN LANDSCAPE</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#about">关于</a>
+      <a href="#services">业务</a>
+      <a href="#projects">项目</a>
+      <a href="#process">流程</a>
+      <a href="#price">报价</a>
+      <a href="#faq">问答</a>
+      <a href="#contact">到店</a>
+    </nav>
+    <a class="tel" href="tel:057188027719">0571-8802 7719</a>
+    <details class="mnav">
+      <summary>目录</summary>
+      <div class="mnav__list">
+        <a href="#about">01 关于</a>
+        <a href="#services">02 业务</a>
+        <a href="#projects">03 项目</a>
+        <a href="#process">04 流程</a>
+        <a href="#price">05 报价</a>
+        <a href="#faq">06 问答</a>
+        <a href="#contact">07 到店</a>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="main">
+
+<!-- ① 首屏：一张剖面 + 一个会呼吸的地形场 -->
+<section class="hero" id="hero" data-station="0">
+  <div class="hero__in">
+    <div class="hero__copy">
+      <p class="micro micro--accent">DIESHAN LANDSCAPE / 杭州 · 2016</p>
+      <h1 class="hero__title">
+        <span>叠山</span>
+        <span class="t2">理水</span>
+        <span class="t3">成园</span>
+      </h1>
+      <p class="hero__lead">
+        先测坡向与日照，再定山的位置、水的去向、人走的路。
+        你看到的这一屏纵深，就是交付时院子该有的远近。
+      </p>
+      <p class="hero__tags" aria-label="业务范围">
+        <span>私家庭院 60–400㎡</span>
+        <span>屋顶与露台 20–120㎡</span>
+        <span>民宿与商业 300㎡ 以上</span>
+      </p>
+    </div>
+
+    <figure class="hero__fig" aria-hidden="true">
+      <svg viewBox="0 0 760 560" role="img" aria-label="庭院剖面示意：建筑、草坪、乔木、浅水池与地下土层">
+        <defs>
+          <pattern id="soilHatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <line x1="0" y1="0" x2="0" y2="11" stroke="rgba(241,236,222,.2)" stroke-width=".7"/>
+          </pattern>
+          <pattern id="sandDots" width="9" height="9" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r=".8" fill="rgba(241,236,222,.26)"/>
+          </pattern>
+        </defs>
+
+        <path class="s-thin" d="M40 24V520H720"/>
+        <path class="s-thin" d="M40 520H720"/>
+
+        <!-- 太阳轨迹 -->
+        <path class="s-thin" d="M92 336C158 120 606 120 668 336" stroke-dasharray="3 10"/>
+        <circle class="s-accent" cx="618" cy="174" r="13"/>
+        <path class="s-thin" d="M618 148v-13M618 213v-11M592 174h-13M657 174h-13M600 156l-9-9M636 192l-9-9"/>
+
+        <!-- 地面与建筑 -->
+        <path class="s-line" d="M40 380H720"/>
+        <path class="s-thin" d="M40 380c58-5 96-5 154 0s96 5 154 0 96-5 154 0 96 5 218 0"/>
+        <path d="M80 380V250l110-58 110 58v130z" fill="rgba(241,236,222,.035)"/>
+        <path class="s-line" d="M80 380V250l110-58 110 58v130"/>
+        <path class="s-thin" d="M80 300h220M145 380V312h52v68M270 300v80"/>
+        <path class="s-thin" d="M80 250h220"/>
+
+        <!-- 景墙 -->
+        <path class="s-line" d="M320 380V232h54v148"/>
+        <path class="s-thin" d="M320 250h54M320 270h54M320 290h54"/>
+
+        <!-- 乔木与灌木 -->
+        <path class="s-line" d="M470 380V300"/>
+        <path d="M470 330c-44-6-62-38-48-72 16-38 62-44 88-18 28 28 18 74-40 90z" fill="rgba(169,192,138,.075)"/>
+        <path class="s-line" d="M470 330c-44-6-62-38-48-72 16-38 62-44 88-18 28 28 18 74-40 90z"/>
+        <path class="s-thin" d="M470 300c-14-28-4-58 20-74M470 330c-26-4-42-16-50-36M470 330c22-6 36-18 44-38"/>
+        <path class="s-thin" d="M556 380c-20-14-16-38 6-44 6-22 38-26 50-8 20-4 32 10 30 26 14 8 10 24-4 26z"/>
+
+        <!-- 浅水池 -->
+        <rect x="570" y="380" width="110" height="15" fill="rgba(242,107,67,.08)"/>
+        <path class="s-line" d="M570 380h110v15H570z"/>
+        <path class="s-thin" d="M580 387h88M590 394h62"/>
+
+        <!-- 土层 -->
+        <rect x="40" y="380" width="680" height="140" fill="rgba(241,236,222,.022)"/>
+        <path class="s-thin" d="M40 410h680M40 440h680M40 476h680M40 512h680"/>
+        <rect x="40" y="410" width="680" height="30" fill="url(#soilHatch)" opacity=".7"/>
+        <rect x="40" y="440" width="680" height="36" fill="url(#sandDots)" opacity=".7"/>
+        <rect x="40" y="476" width="680" height="36" fill="url(#soilHatch)" opacity=".35"/>
+
+        <!-- 根系 -->
+        <path class="s-thin" d="M470 380c-4 20-18 30-34 38M470 380c6 18 20 28 34 36M470 380c-2 12 4 22 12 30"/>
+
+        <!-- 尺寸线 -->
+        <path class="s-thin" d="M700 380V250M694 380h12M694 250h12"/>
+        <text class="s-text" x="710" y="318">3.60</text>
+        <path class="s-thin" d="M40 540H320M40 534v12M320 534v12"/>
+        <text class="s-text" x="164" y="556">12.00 m</text>
+
+        <!-- 标高 -->
+        <text class="s-text" x="52" y="402">±0.00</text>
+        <text class="s-text" x="52" y="438">-0.60  种植土</text>
+        <text class="s-text" x="52" y="468">-1.20  砂砾排水</text>
+        <text class="s-text" x="52" y="500">-1.80  压实素土</text>
+      </svg>
+      <figcaption><span>剖面 A—A′ / 庭院与建筑关系</span><span>1:100 / 示意</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="hero__foot">
+    <div class="hero__facts">
+      <div><span class="k">设计咨询</span><a class="v" href="tel:057188027719">0571-8802 7719</a></div>
+      <div><span class="k">营业时间</span><span class="v">周二至周日 09:30–18:30</span></div>
+      <div><span class="k">事务所</span><span class="v">杭州市西湖区留和路 128 号 云栖小院 3 幢 1 层</span></div>
+    </div>
+    <a class="btn" href="#contact"><span>预约现场踏勘</span><span class="btn__ar" aria-hidden="true">↘</span></a>
+  </div>
+</section>
+
+<!-- ② 关于 -->
+<section class="sec" id="about" data-station="1">
+  <div class="wrap">
+    <div class="sec__hd rv">
+      <p class="sec__no"><b>01</b>关于 / ABOUT</p>
+      <h2 class="sec__h2">一支只做庭院的小事务所</h2>
+      <p class="sec__note">十个人，两位主创设计师，一支自己的施工班组。不接楼盘大区，不转包绿化工程。</p>
+    </div>
+
+    <div class="about">
+      <figure class="core rv">
+        <div class="core__bar" aria-hidden="true">
+          <div class="core__layer" style="--h:15%;--c:#1B2619"><span>0–30</span><b>表土</b></div>
+          <div class="core__layer" style="--h:25%;--c:#202A1D"><span>30–80</span><b>壤土</b></div>
+          <div class="core__layer" style="--h:27%;--c:#29301F"><span>80–140</span><b>砂砾</b></div>
+          <div class="core__layer" style="--h:21%;--c:#313326"><span>140–190</span><b>风化岩</b></div>
+          <div class="core__layer" style="--h:12%;--c:#3A3A2D"><span>190–220</span><b>基岩</b></div>
+        </div>
+        <figcaption><span>场地剖面 / 0–220cm</span><span>取样：北侧边界</span></figcaption>
+      </figure>
+
+      <div class="about__copy rv" style="--i:1">
+        <p>
+          2016 年我们在转塘做了第一个院子。那块地北高南低、西晒严重，我们花了三个下午
+          只量坡向和日照，方案改到第四版才动土。那一年只接了 6 个院子。
+        </p>
+        <p>
+          十年过去做法没变：<b>先看清场地，再谈风格</b>。庭院和室内最大的区别是它会生长 ——
+          今天种下的树五年后会把露台遮住，所以图纸上就画出了五年后的树冠。
+        </p>
+        <blockquote class="quote">
+          “先看清场地，再谈风格。”
+          <cite>叠山造园 / 设计原则 01</cite>
+        </blockquote>
+        <ul class="facts">
+          <li><b>2016</b><span>事务所成立</span></li>
+          <li><b>218</b><span>已交付庭院（个）</span></li>
+          <li><b>0</b><span>转包的施工环节</span></li>
+          <li><b>4</b><span>次交付后首年回访</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 业务 -->
+<section class="sec" id="services" data-station="2">
+  <div class="wrap">
+    <div class="sec__hd rv">
+      <p class="sec__no"><b>02</b>业务 / SERVICES</p>
+      <h2 class="sec__h2">四件事，做透为止</h2>
+      <p class="sec__note">从 60㎡ 的前院到 460㎡ 的民宿中庭，做法不同，顺序一样：先场地，后形式。</p>
+    </div>
+
+    <div class="svc">
+      <article class="svc__row rv">
+        <span class="svc__no">01</span>
+        <svg class="svc__ico" aria-hidden="true"><use href="#i-yard"/></svg>
+        <h3 class="svc__h3">私家庭院</h3>
+        <p class="svc__p">60–400㎡ 的独栋与排屋前后院。排水、铺装、乔木骨架、夜景照明一次做全。</p>
+        <p class="svc__price">设计 <b>180 元/㎡</b> 起<br>营造 <b>900–2200 元/㎡</b></p>
+      </article>
+
+      <article class="svc__row rv" style="--i:1">
+        <span class="svc__no">02</span>
+        <svg class="svc__ico" aria-hidden="true"><use href="#i-roof"/></svg>
+        <h3 class="svc__h3">屋顶与露台花园</h3>
+        <p class="svc__p">20–120㎡。含荷载复核、防水做法与阻根层，轻质基质，不增加结构负担。</p>
+        <p class="svc__price">设计 <b>220 元/㎡</b> 起<br>含结构复核</p>
+      </article>
+
+      <article class="svc__row rv" style="--i:2">
+        <span class="svc__no">03</span>
+        <svg class="svc__ico" aria-hidden="true"><use href="#i-inn"/></svg>
+        <h3 class="svc__h3">民宿与商业庭院</h3>
+        <p class="svc__p">300㎡ 以上。公共动线与私密区分离，兼顾拍照机位与实际使用强度。</p>
+        <p class="svc__price">设计 <b>150 元/㎡</b> 起<br>含施工图与驻场</p>
+      </article>
+
+      <article class="svc__row rv" style="--i:3">
+        <span class="svc__no">04</span>
+        <svg class="svc__ico" aria-hidden="true"><use href="#i-care"/></svg>
+        <h3 class="svc__h3">养护与改造</h3>
+        <p class="svc__p">修剪、施肥、病虫害、水景清淤、灯具检修，也做别家做的院子的返工改造。</p>
+        <p class="svc__price">年度养护 <b>11 元/㎡·月</b> 起</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 项目 -->
+<section class="sec" id="projects" data-station="3">
+  <div class="wrap">
+    <div class="sec__hd rv">
+      <p class="sec__no"><b>03</b>项目 / PROJECTS</p>
+      <h2 class="sec__h2">最近交付的三个院子</h2>
+      <p class="sec__note">图纸由程序生成，用于说明动线与种植关系；实景照片请预约到店翻看纸质相册。</p>
+    </div>
+
+    <div class="proj">
+      <figure class="pcard rv">
+        <div class="pcard__plan">
+          <svg viewBox="0 0 320 200" role="img" aria-label="云栖山居私院平面示意：北侧密林，南向开阔草坪与浅水池">
+            <defs>
+              <pattern id="pg1" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0H0V20" fill="none" stroke="rgba(241,236,222,.055)" stroke-width=".5"/>
+              </pattern>
+            </defs>
+            <rect width="320" height="200" fill="url(#pg1)"/>
+            <path d="M0 18c50 8 80-4 124 2s70 14 112 4 60-8 84-2" fill="none" stroke="rgba(241,236,222,.22)" stroke-width=".8"/>
+            <path d="M0 34c46 12 74-10 118-2s64 20 108 8 62-14 94-4" fill="none" stroke="rgba(241,236,222,.5)" stroke-width="1"/>
+            <path d="M0 174c44 8 80 4 118-4s74-8 112 0 66 10 90 4" fill="none" stroke="rgba(241,236,222,.24)" stroke-width=".8"/>
+            <path d="M0 188c54 4 92 0 132-6s82-6 120 0 52 4 68 2" fill="none" stroke="rgba(241,236,222,.18)" stroke-width=".8"/>
+            <rect x="112" y="76" width="112" height="76" fill="rgba(169,192,138,.12)" stroke="rgba(241,236,222,.7)" stroke-width="1.2"/>
+            <path d="M112 112h112M160 76v76" stroke="rgba(241,236,222,.38)" stroke-width="1"/>
+            <ellipse cx="168" cy="146" rx="42" ry="19" fill="rgba(242,107,67,.14)"/>
+            <path d="M126 146h84" stroke="rgba(242,107,67,.75)" stroke-width="1.2"/>
+            <circle cx="66" cy="126" r="17" fill="rgba(169,192,138,.18)" stroke="rgba(169,192,138,.38)" stroke-width=".8"/>
+            <circle cx="52" cy="170" r="12" fill="rgba(169,192,138,.14)" stroke="rgba(169,192,138,.3)" stroke-width=".8"/>
+            <circle cx="258" cy="112" r="14" fill="rgba(169,192,138,.16)" stroke="rgba(169,192,138,.34)" stroke-width=".8"/>
+            <circle cx="278" cy="158" r="19" fill="rgba(169,192,138,.18)" stroke="rgba(169,192,138,.36)" stroke-width=".8"/>
+            <path d="M112 66h112M112 62v8M224 62v8" fill="none" stroke="rgba(241,236,222,.3)" stroke-width=".7"/>
+            <text x="164" y="60" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7" letter-spacing=".5">7.2</text>
+            <text x="176" y="100" fill="rgba(241,236,222,.72)" font-family="monospace" font-size="7" letter-spacing="1">草坪</text>
+            <text x="176" y="136" fill="rgba(242,107,67,.85)" font-family="monospace" font-size="7" letter-spacing="1">浅水</text>
+            <text x="56" y="116" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7" letter-spacing="1">林下</text>
+            <text x="250" y="100" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7" letter-spacing="1">乔木</text>
+            <path d="M160 198v-12M160 186l-4 6M160 186l4 6" fill="none" stroke="rgba(242,107,67,.8)" stroke-width="1"/>
+            <g fill="none" stroke="rgba(241,236,222,.55)" stroke-width=".8">
+              <circle cx="292" cy="28" r="9"/>
+              <path d="M292 21v15M292 21l-3 5M292 21l3 5"/>
+            </g>
+            <text x="289" y="45" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7">N</text>
+            <path d="M14 184h44M14 180v8M36 180v8M58 180v8" fill="none" stroke="rgba(241,236,222,.4)" stroke-width=".7"/>
+            <text x="14" y="196" fill="rgba(241,236,222,.55)" font-family="monospace" font-size="6.5" letter-spacing=".5">0   10   20m</text>
+            <rect x=".5" y=".5" width="319" height="199" fill="none" stroke="rgba(241,236,222,.3)"/>
+          </svg>
+        </div>
+        <figcaption class="pcard__bd">
+          <p class="micro">01 / 私家庭院</p>
+          <h3>转塘 · 云栖山居私院</h3>
+          <dl class="pmeta">
+            <div><dt>面积</dt><dd>320㎡</dd></div>
+            <div><dt>服务</dt><dd>设计 + 营造</dd></div>
+            <div><dt>交付</dt><dd>2024.06</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+
+      <figure class="pcard rv" style="--i:1">
+        <div class="pcard__plan">
+          <svg viewBox="0 0 320 200" role="img" aria-label="竹里民宿中庭平面示意：回字动线，四组竹丛围合水院">
+            <defs>
+              <pattern id="pg2" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0H0V20" fill="none" stroke="rgba(241,236,222,.055)" stroke-width=".5"/>
+              </pattern>
+            </defs>
+            <rect width="320" height="200" fill="url(#pg2)"/>
+            <rect x="40" y="28" width="240" height="144" fill="rgba(169,192,138,.07)" stroke="rgba(241,236,222,.7)" stroke-width="1.2"/>
+            <rect x="76" y="56" width="168" height="88" fill="rgba(241,236,222,.035)" stroke="rgba(241,236,222,.42)" stroke-width="1.1" stroke-dasharray="5 4"/>
+            <ellipse cx="160" cy="100" rx="52" ry="26" fill="rgba(169,192,138,.16)" stroke="rgba(169,192,138,.35)" stroke-width=".8"/>
+            <path d="M108 100h104M160 74v52" stroke="rgba(242,107,67,.7)" stroke-width="1.1"/>
+            <path d="M160 28v28M160 144v28M40 100h36M244 100h36" stroke="rgba(241,236,222,.25)" stroke-width=".8" stroke-dasharray="4 4"/>
+            <circle cx="56" cy="44" r="13" fill="rgba(169,192,138,.22)" stroke="rgba(169,192,138,.4)" stroke-width=".8"/>
+            <circle cx="264" cy="44" r="13" fill="rgba(169,192,138,.22)" stroke="rgba(169,192,138,.4)" stroke-width=".8"/>
+            <circle cx="56" cy="156" r="13" fill="rgba(169,192,138,.22)" stroke="rgba(169,192,138,.4)" stroke-width=".8"/>
+            <circle cx="264" cy="156" r="13" fill="rgba(169,192,138,.22)" stroke="rgba(169,192,138,.4)" stroke-width=".8"/>
+            <path d="M24 100h16M280 100h16" stroke="rgba(242,107,67,.8)" stroke-width="2"/>
+            <text x="146" y="104" fill="rgba(241,236,222,.75)" font-family="monospace" font-size="7" letter-spacing="1">水院</text>
+            <text x="84" y="72" fill="rgba(241,236,222,.6)" font-family="monospace" font-size="7" letter-spacing="1">回廊</text>
+            <text x="244" y="40" fill="rgba(241,236,222,.6)" font-family="monospace" font-size="7" letter-spacing="1">竹</text>
+            <path d="M160 198v-12M160 186l-4 6M160 186l4 6" fill="none" stroke="rgba(242,107,67,.8)" stroke-width="1"/>
+            <g fill="none" stroke="rgba(241,236,222,.55)" stroke-width=".8">
+              <circle cx="292" cy="28" r="9"/>
+              <path d="M292 21v15M292 21l-3 5M292 21l3 5"/>
+            </g>
+            <text x="289" y="45" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7">N</text>
+            <path d="M14 184h44M14 180v8M36 180v8M58 180v8" fill="none" stroke="rgba(241,236,222,.4)" stroke-width=".7"/>
+            <text x="14" y="196" fill="rgba(241,236,222,.55)" font-family="monospace" font-size="6.5" letter-spacing=".5">0   10   20m</text>
+            <rect x=".5" y=".5" width="319" height="199" fill="none" stroke="rgba(241,236,222,.3)"/>
+          </svg>
+        </div>
+        <figcaption class="pcard__bd">
+          <p class="micro">02 / 民宿中庭</p>
+          <h3>良渚 · 竹里民宿中庭</h3>
+          <dl class="pmeta">
+            <div><dt>面积</dt><dd>460㎡</dd></div>
+            <div><dt>服务</dt><dd>设计 + 驻场</dd></div>
+            <div><dt>交付</dt><dd>2023.10</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+
+      <figure class="pcard rv" style="--i:2">
+        <div class="pcard__plan">
+          <svg viewBox="0 0 320 200" role="img" aria-label="桂语里屋顶花园平面示意：三段种植池与一条木平台长廊">
+            <defs>
+              <pattern id="pg3" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0H0V20" fill="none" stroke="rgba(241,236,222,.055)" stroke-width=".5"/>
+              </pattern>
+              <pattern id="pl3" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 8L8 0" fill="none" stroke="rgba(169,192,138,.28)" stroke-width=".6"/>
+              </pattern>
+            </defs>
+            <rect width="320" height="200" fill="url(#pg3)"/>
+            <rect x="24" y="24" width="272" height="152" fill="none" stroke="rgba(241,236,222,.42)" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <rect x="40" y="40" width="96" height="52" fill="rgba(169,192,138,.13)" stroke="rgba(169,192,138,.35)" stroke-width=".8"/>
+            <rect x="40" y="108" width="96" height="52" fill="rgba(169,192,138,.13)" stroke="rgba(169,192,138,.35)" stroke-width=".8"/>
+            <rect x="40" y="40" width="96" height="52" fill="url(#pl3)"/>
+            <rect x="40" y="108" width="96" height="52" fill="url(#pl3)"/>
+            <rect x="152" y="40" width="128" height="120" fill="rgba(241,236,222,.035)" stroke="rgba(241,236,222,.7)" stroke-width="1.1"/>
+            <path d="M152 80h128M152 120h128" stroke="rgba(241,236,222,.4)" stroke-width="1"/>
+            <path d="M152 40l128 120M280 40L152 160" stroke="rgba(241,236,222,.1)" stroke-width=".7"/>
+            <circle cx="196" cy="60" r="9" fill="rgba(169,192,138,.22)" stroke="rgba(169,192,138,.4)" stroke-width=".8"/>
+            <circle cx="240" cy="140" r="11" fill="rgba(169,192,138,.22)" stroke="rgba(169,192,138,.4)" stroke-width=".8"/>
+            <text x="52" y="66" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7" letter-spacing="1">种植池</text>
+            <text x="206" y="96" fill="rgba(241,236,222,.7)" font-family="monospace" font-size="7" letter-spacing="1">木平台</text>
+            <text x="158" y="146" fill="rgba(241,236,222,.55)" font-family="monospace" font-size="6.5" letter-spacing="1">屋面</text>
+            <path d="M24 186h272" stroke="rgba(242,107,67,.8)" stroke-width="2"/>
+            <path d="M24 176v20M296 176v20" stroke="rgba(242,107,67,.5)" stroke-width=".8"/>
+            <text x="248" y="198" fill="rgba(242,107,67,.8)" font-family="monospace" font-size="6.5" letter-spacing="1">剖面</text>
+            <g fill="none" stroke="rgba(241,236,222,.55)" stroke-width=".8">
+              <circle cx="292" cy="28" r="9"/>
+              <path d="M292 21v15M292 21l-3 5M292 21l3 5"/>
+            </g>
+            <text x="289" y="45" fill="rgba(241,236,222,.62)" font-family="monospace" font-size="7">N</text>
+            <path d="M14 184h44M14 180v8M36 180v8M58 180v8" fill="none" stroke="rgba(241,236,222,.4)" stroke-width=".7"/>
+            <text x="14" y="196" fill="rgba(241,236,222,.55)" font-family="monospace" font-size="6.5" letter-spacing=".5">0   10   20m</text>
+            <rect x=".5" y=".5" width="319" height="199" fill="none" stroke="rgba(241,236,222,.3)"/>
+          </svg>
+        </div>
+        <figcaption class="pcard__bd">
+          <p class="micro">03 / 屋顶花园</p>
+          <h3>西湖 · 桂语里屋顶花园</h3>
+          <dl class="pmeta">
+            <div><dt>面积</dt><dd>96㎡</dd></div>
+            <div><dt>服务</dt><dd>设计 + 营造</dd></div>
+            <div><dt>交付</dt><dd>2025.04</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+    </div>
+    <p class="cap rv">以上平面为程序生成的示意版，说明动线与种植关系，不作为施工依据。</p>
+  </div>
+</section>
+
+<!-- ⑤ 流程 -->
+<section class="sec" id="process" data-station="4">
+  <div class="wrap">
+    <div class="sec__hd rv">
+      <p class="sec__no"><b>04</b>流程 / PROCESS</p>
+      <h2 class="sec__h2">从量坡向到交钥匙</h2>
+      <p class="sec__note">每一步都有交付物与确认节点，不确认不进入下一步。周期按 100㎡ 院子估算。</p>
+    </div>
+
+    <div class="process">
+      <aside class="process__aside rv">
+        <p class="micro">工序剖面 / 05 层</p>
+        <div class="strata" aria-hidden="true">
+          <div class="strata__layer" data-step="0"><span>01 / 踏勘</span><b>1–2 周</b></div>
+          <div class="strata__layer" data-step="1"><span>02 / 概念</span><b>2–3 周</b></div>
+          <div class="strata__layer" data-step="2"><span>03 / 施工图</span><b>3–4 周</b></div>
+          <div class="strata__layer" data-step="3"><span>04 / 营造</span><b>45–90 天</b></div>
+          <div class="strata__layer" data-step="4"><span>05 / 交付</span><b>12 个月</b></div>
+        </div>
+        <p class="process__note">顺着往下：每一层都要在前一层验收后覆盖。剖面为工序示意，不是地质剖面。</p>
+      </aside>
+
+      <ol class="steps">
+        <li class="step rv" data-step="0">
+          <span class="step__no">01</span>
+          <div>
+            <h3>现场踏勘与需求梳理</h3>
+            <p>测坡向、日照轨迹、土质与地下管线，和住户一起把「谁在院子里做什么」列清楚。</p>
+          </div>
+          <span class="step__dur">1–2 周</span>
+        </li>
+        <li class="step rv" style="--i:1" data-step="1">
+          <span class="step__no">02</span>
+          <div>
+            <h3>概念方案与效果推演</h3>
+            <p>两到三版平面与效果，含五年后树冠的尺寸预判；带你看一次同类型的建成院子。</p>
+          </div>
+          <span class="step__dur">2–3 周</span>
+        </li>
+        <li class="step rv" style="--i:2" data-step="2">
+          <span class="step__no">03</span>
+          <div>
+            <h3>施工图与材料封样</h3>
+            <p>铺装排版、水电点位、结构节点全出图；石材、木料、灯具实物封样，锁死型号。</p>
+          </div>
+          <span class="step__dur">3–4 周</span>
+        </li>
+        <li class="step rv" style="--i:3" data-step="3">
+          <span class="step__no">04</span>
+          <div>
+            <h3>进场营造与节点验收</h3>
+            <p>自有班组施工，主创每两周到场一次；隐蔽工程拍照留档，验收通过才进入下道工序。</p>
+          </div>
+          <span class="step__dur">45–90 天</span>
+        </li>
+        <li class="step rv" style="--i:4" data-step="4">
+          <span class="step__no">05</span>
+          <div>
+            <h3>交付与首年养护回访</h3>
+            <p>交付含植物养护手册与全套隐蔽工程图；首年四次上门回访，含在合同价里。</p>
+          </div>
+          <span class="step__dur">12 个月</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ 报价 -->
+<section class="sec" id="price" data-station="5">
+  <div class="wrap">
+    <div class="sec__hd rv">
+      <p class="sec__no"><b>05</b>报价 / PRICE</p>
+      <h2 class="sec__h2">钱花在哪里，写清楚</h2>
+      <p class="sec__note">下面是常规区间。土方量和地下管线只有开挖才知道，所以我们按实测结算、单价在合同里写死。</p>
+    </div>
+
+    <div class="price">
+      <div class="ledger rv">
+        <h3>设计费 · 按庭院面积</h3>
+        <div class="ledger__row">
+          <span class="ledger__nm">现场测量与放线图</span><span class="ledger__pv">免费</span>
+          <span class="ledger__ds">含坡向与日照分析，签约营造可全额抵扣</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">概念方案</span><span class="ledger__pv">60 元/㎡</span>
+          <span class="ledger__ds">两到三版平面与效果，含一次改版</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">全套施工图</span><span class="ledger__pv">120 元/㎡</span>
+          <span class="ledger__ds">铺装排版、水电点位、结构节点、苗木表</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">驻场配合</span><span class="ledger__pv">800 元/次</span>
+          <span class="ledger__ds">含往返；杭州主城区当日往返不加价</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">屋顶 / 露台结构复核</span><span class="ledger__pv">2400 元/项</span>
+          <span class="ledger__ds">荷载与防水做法，出第三方可读的计算说明</span>
+        </div>
+      </div>
+
+      <div class="ledger rv" style="--i:1">
+        <h3>营造工程 · 按展开面积</h3>
+        <div class="ledger__row">
+          <span class="ledger__nm">基础园</span><span class="ledger__pv">900–1300 元/㎡</span>
+          <span class="ledger__ds">铺装、排水、基础乔木与草坪，可分期加建</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">标准园</span><span class="ledger__pv">1600–2200 元/㎡</span>
+          <span class="ledger__ds">基础园 + 水景 + 夜景照明 + 自动灌溉</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">定制园</span><span class="ledger__pv">2800 元/㎡ 起</span>
+          <span class="ledger__ds">含构筑物、假山叠石、名贵苗木，按图报价</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">年度养护</span><span class="ledger__pv">11 元/㎡·月</span>
+          <span class="ledger__ds">年度一次付清；季度 15、单月 22</span>
+        </div>
+        <div class="ledger__row">
+          <span class="ledger__nm">旧院改造</span><span class="ledger__pv">55 元/㎡</span>
+          <span class="ledger__ds">拆除与清运单独计价，按实际车次结算</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc rv">
+      <div>
+        <p class="micro">估算器 / 私家庭院</p>
+        <h3 class="calc__h">拖动面积，先看一个量级</h3>
+        <div class="calc__ctl">
+          <label class="calc__lab" for="area"><span>庭院面积</span><span><output id="areaOut" for="area">120</output> ㎡</span></label>
+          <input id="area" type="range" min="60" max="400" step="10" value="120" aria-describedby="calcNote">
+          <div class="calc__ticks" aria-hidden="true"><span>60</span><span>120</span><span>240</span><span>400㎡</span></div>
+        </div>
+      </div>
+      <div class="calc__out" aria-live="polite">
+        <div><span>设计费 / 起</span><b class="acc" id="feeDesign">¥21,600</b></div>
+        <div><span>基础园 / 约</span><b id="feeBase">¥108,000–¥156,000</b></div>
+        <div><span>标准园 / 约</span><b id="feeStd">¥192,000–¥264,000</b></div>
+      </div>
+      <p class="calc__note" id="calcNote">
+        按 180 元/㎡ 设计费、900–1300 元/㎡ 基础园、1600–2200 元/㎡ 标准园估算；
+        设计费签约营造可全额抵扣。不含土方、结构加固、名贵苗木与市政管线改移，最终按实测与合同单价结算。
+      </p>
+    </div>
+
+    <p class="note rv">
+      <b>报价含：</b>设计、主材、苗木、人工、机械、垃圾清运（市区 3 车以内）、成品保护、竣工保洁。
+      <b>不含：</b>结构加固、燃气与市政管线改移、名贵苗木保活增补。
+      合同附《变更单价表》，变更按表结算，不接受口头加价。
+    </p>
+  </div>
+</section>
+
+<!-- ⑦ 问答 -->
+<section class="sec" id="faq" data-station="6">
+  <div class="wrap">
+    <div class="sec__hd rv">
+      <p class="sec__no"><b>06</b>问答 / FAQ</p>
+      <h2 class="sec__h2">客户最常问的六件事</h2>
+      <p class="sec__note">没找到答案直接打电话问，我们不用话术接电话。</p>
+    </div>
+
+    <div class="faq">
+      <details class="rv" open>
+        <summary>设计费能不能抵工程款？</summary>
+        <p class="ans">签约营造的，设计费全额抵扣工程款（含概念方案与施工图两项）。只出图不施工的，设计费按表收取，图纸交付后即归你所有。</p>
+      </details>
+      <details class="rv" style="--i:1">
+        <summary>我不在杭州，能远程做吗？</summary>
+        <p class="ans">能。方案阶段全部线上，但现场踏勘必须由我们到场一次 —— 坡向和土质拍照片看不出来。业主到不到场都行。</p>
+      </details>
+      <details class="rv" style="--i:2">
+        <summary>为什么报价是区间，不是一口价？</summary>
+        <p class="ans">因为土方量和地下管线只有开挖才知道。做法是：合同写明每一项的单价与计量方式，开工前按图算一次预算，竣工按实测结算，差额逐项列给你看。</p>
+      </details>
+      <details class="rv" style="--i:3">
+        <summary>工期要多久？会不会拖？</summary>
+        <p class="ans">60㎡ 以内约 45 天，300㎡ 以上 80–120 天；梅雨和高温季顺延不计违约。合同里写明节点日期与延期赔付比例，每两周给你一份带照片的进度记录。</p>
+      </details>
+      <details class="rv" style="--i:4">
+        <summary>养护管多久？植物死了算谁的？</summary>
+        <p class="ans">交付后首年四次回访含在合同价里。首年内因施工或苗木本身原因死亡的免费补种同规格苗木；因断水、积水、人为损伤的按成本价补种。</p>
+      </details>
+      <details class="rv" style="--i:5">
+        <summary>能不能只出图，我自己找人做？</summary>
+        <p class="ans">可以。但只出图不含驻场配合，施工方理解偏差造成的返工不在我们责任范围内，苗木成活也不进质保。建议至少买两次驻场。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ⑧ 到店 -->
+<section class="contact" id="contact" data-station="7">
+  <div class="wrap contact__in">
+    <div>
+      <p class="micro micro--accent">07 / 到店 / VISIT</p>
+      <h2>来院子坐一会儿，<br>比看一百张图有用</h2>
+      <p class="contact__lead">
+        地址在西湖区留和路，进门是一段窄巷，走到尽头才是院子。
+        周末上午 10 点与下午 3 点各有一场集中带看，约 40 分钟。
+      </p>
+
+      <div class="clist">
+        <div><span class="k">事务所地址</span><span class="v">杭州市西湖区留和路 128 号<br>云栖小院 3 幢 1 层</span></div>
+        <div><span class="k">设计咨询</span><a class="v" href="tel:057188027719">0571-8802 7719</a></div>
+        <div><span class="k">手机 / 微信</span><span class="v">138 5712 0046</span></div>
+        <div><span class="k">邮箱</span><a class="v" href="mailto:hello@dieshan-garden.cn">hello@dieshan-garden.cn</a></div>
+        <div><span class="k">营业时间</span><span class="v">周二至周日 09:30–18:30<br>周一闭馆</span></div>
+        <div><span class="k">停车与导航</span><span class="v">院内可停 3 辆<br>导航搜「云栖小院东门」</span></div>
+      </div>
+
+      <div class="contact__cta">
+        <a class="btn btn--ink" href="tel:057188027719"><span>打电话预约</span><span class="btn__ar" aria-hidden="true">↘</span></a>
+        <a class="btn btn--ink" href="mailto:hello@dieshan-garden.cn"><span>写邮件</span></a>
+      </div>
+      <p class="contact__tip">
+        <b>到访提示：</b>院子和样板工地都需有人带看，请提前一天电话或微信预约；
+        周末集中带看名额有限，建议先确认时间。
+      </p>
+    </div>
+
+    <figure class="map">
+      <svg viewBox="0 0 640 480" role="img" aria-label="云栖小院区位示意：留和路、东门入口、3 幢与停车位">
+        <defs>
+          <pattern id="mapDot" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r=".8" fill="rgba(22,32,26,.2)"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="480" fill="url(#mapDot)" opacity=".7"/>
+
+        <!-- 留和路 -->
+        <path d="M-20 356C120 326 212 306 360 316s230 18 300 2" fill="none" stroke="rgba(22,32,26,.28)" stroke-width="28"/>
+        <path d="M-20 356C120 326 212 306 360 316s230 18 300 2" fill="none" stroke="rgba(239,233,218,.9)" stroke-width="2" stroke-dasharray="10 9"/>
+        <text x="34" y="336" fill="#2C352D" font-family="monospace" font-size="10" letter-spacing="2">留和路</text>
+
+        <!-- 支路 -->
+        <path d="M520 -20v520" fill="none" stroke="rgba(22,32,26,.16)" stroke-width="18"/>
+        <path d="M520 -20v520" fill="none" stroke="rgba(239,233,218,.9)" stroke-width="1.5" stroke-dasharray="8 8"/>
+
+        <!-- 场地边界 -->
+        <rect x="150" y="70" width="330" height="212" fill="rgba(22,32,26,.035)" stroke="rgba(22,32,26,.4)" stroke-width="1.2" stroke-dasharray="6 5"/>
+
+        <!-- 建筑 -->
+        <rect x="190" y="112" width="118" height="68" fill="rgba(22,32,26,.07)" stroke="rgba(22,32,26,.55)" stroke-width="1"/>
+        <rect x="330" y="112" width="112" height="68" fill="rgba(22,32,26,.07)" stroke="rgba(22,32,26,.55)" stroke-width="1"/>
+        <rect x="190" y="202" width="252" height="44" fill="rgba(22,32,26,.04)" stroke="rgba(22,32,26,.4)" stroke-width="1"/>
+        <text x="204" y="150" fill="#4F5B50" font-family="monospace" font-size="9" letter-spacing="1">1 幢</text>
+        <text x="344" y="150" fill="#4F5B50" font-family="monospace" font-size="9" letter-spacing="1">2 幢</text>
+        <text x="204" y="228" fill="#4F5B50" font-family="monospace" font-size="9" letter-spacing="1">3 幢 / 事务所</text>
+
+        <!-- 院子里的树 -->
+        <circle cx="270" cy="196" r="14" fill="none" stroke="rgba(22,32,26,.4)" stroke-width="1"/>
+        <circle cx="270" cy="196" r="6" fill="rgba(22,32,26,.08)"/>
+        <circle cx="350" cy="196" r="11" fill="none" stroke="rgba(22,32,26,.36)" stroke-width="1"/>
+        <circle cx="400" cy="264" r="17" fill="none" stroke="rgba(22,32,26,.34)" stroke-width="1"/>
+        <circle cx="400" cy="264" r="7" fill="rgba(22,32,26,.06)"/>
+        <circle cx="176" cy="258" r="10" fill="none" stroke="rgba(22,32,26,.3)" stroke-width="1"/>
+
+        <!-- 东门与入口 -->
+        <path d="M480 300H402" fill="none" stroke="#B84A22" stroke-width="2"/>
+        <path d="M402 300l10-5v10z" fill="#B84A22"/>
+        <circle cx="480" cy="300" r="4.5" fill="#B84A22"/>
+        <text x="490" y="296" fill="#A33E18" font-family="monospace" font-size="10" letter-spacing="1">东门</text>
+
+        <!-- 停车位 -->
+        <g fill="none" stroke="rgba(22,32,26,.35)" stroke-width="1">
+          <path d="M508 112h64M508 136h64M508 160h64M508 184h64"/>
+        </g>
+        <text x="512" y="106" fill="#4F5B50" font-family="monospace" font-size="8" letter-spacing="1">停车 3 辆</text>
+
+        <!-- 指北针 -->
+        <circle cx="580" cy="56" r="17" fill="none" stroke="rgba(22,32,26,.4)" stroke-width="1"/>
+        <path d="M580 42v25M580 42l-5 9M580 42l5 9" fill="none" stroke="rgba(22,32,26,.7)" stroke-width="1.1"/>
+        <text x="576" y="88" fill="#4F5B50" font-family="monospace" font-size="9">N</text>
+
+        <!-- 比例尺 -->
+        <path d="M62 430h84M62 425v10M104 425v10M146 425v10" fill="none" stroke="rgba(22,32,26,.5)" stroke-width="1"/>
+        <text x="62" y="452" fill="#4F5B50" font-family="monospace" font-size="8" letter-spacing="1">0      10      20m</text>
+      </svg>
+      <figcaption><span>云栖小院 · 东门进入</span><span>示意 / 非测绘</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <p class="foot__brand">叠山造园 <span>DIESHAN LANDSCAPE</span></p>
+      <p class="micro">© 2016–2026 / 杭州</p>
+    </div>
+
+    <div class="titleblock" aria-label="图纸标题栏">
+      <div><span>图名</span><b>叠山造园 · 单页官网</b></div>
+      <div><span>图号</span><b>DS-2026-11</b></div>
+      <div><span>比例</span><b>1:200（示意）</b></div>
+      <div><span>日期</span><b>2026.11</b></div>
+      <div><span>版本</span><b>Edition 02</b></div>
+      <div><span>制图</span><b>程序生成</b></div>
+    </div>
+
+    <p class="foot__note">
+      本页地形、等高线与项目平面均为程序生成的示意图形，用于说明空间关系，不作为施工依据。
+      业务数据来自事务所公开资料；价格以合同与实测结算为准。
+    </p>
+    <div class="foot__end">
+      <span>叠山造园 · 景观设计事务所</span>
+      <span>先看清场地，再谈风格。</span>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<!-- 内联图标基元：随 currentColor 换色，零外部图片 -->
+<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-yard" viewBox="0 0 48 48">
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M4 38h40M9 38l5-13 5 13M27 38l6-17 6 17"/>
+    <circle cx="12" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="i-roof" viewBox="0 0 48 48">
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M4 40h40M8 40V22h32v18M14 40V30h8v10"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12v-4M28 12v-4M24 10v-2"/>
+  </symbol>
+  <symbol id="i-inn" viewBox="0 0 48 48">
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M3 39h42M7 39l6-12 6 12M29 39l6-12 6 12"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.2" d="M6 14h18v8H6z"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.2" d="M6 18h18"/>
+  </symbol>
+  <symbol id="i-care" viewBox="0 0 48 48">
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M24 40V17"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.2" d="M24 26c-8 0-12-4-12-11 8 0 12 4 12 11zM24 22c8 0 12-4 12-11-8 0-12 4-12 11z"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M14 40h20"/>
+  </symbol>
+</svg>
+
+<script>
+(function(){
+  "use strict";
+  var doc = document.documentElement;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 页头、进度线 ---------- */
+  var hdr = document.getElementById('hdr');
+  var bar = document.getElementById('progress');
+  function onScroll(){
+    var y = window.pageYOffset || doc.scrollTop || 0;
+    if (hdr) hdr.classList.toggle('is-on', y > 30);
+    if (bar) {
+      var max = Math.max(0, doc.scrollHeight - window.innerHeight);
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* ---------- 揭示：无 JS 可见，减动效直接可见 ---------- */
+  var rvs = [].slice.call(document.querySelectorAll('.rv'));
+  if (reduced || !('IntersectionObserver' in window)) {
+    rvs.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0});
+    rvs.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ---------- 当前板块：导航高亮 ---------- */
+  var navLinks = [].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var navSecs = navLinks.map(function(a){
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+  var clearNav = function(){
+    navLinks.forEach(function(a){ a.removeAttribute('aria-current'); });
+  };
+  if (navSecs.length && 'IntersectionObserver' in window) {
+    var nio = new IntersectionObserver(function(entries){
+      if ((window.pageYOffset || 0) < 80) { clearNav(); return; }
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        clearNav();
+        var link = navLinks.filter(function(a){
+          return a.getAttribute('href') === '#' + e.target.id;
+        })[0];
+        if (link) link.setAttribute('aria-current', 'page');
+      });
+    }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+    navSecs.forEach(function(s){ nio.observe(s); });
+    window.addEventListener('scroll', function(){
+      if ((window.pageYOffset || 0) < 80) clearNav();
+    }, {passive:true});
+  }
+
+  /* ---------- 工序剖面：滚动到哪一步，哪一层亮 ---------- */
+  var steps = [].slice.call(document.querySelectorAll('.step[data-step]'));
+  var layers = [].slice.call(document.querySelectorAll('.strata__layer'));
+  if (steps.length && layers.length) {
+    if (reduced || !('IntersectionObserver' in window)) {
+      layers[0].classList.add('is-on');
+    } else {
+      var pio = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (!e.isIntersecting) return;
+          var i = e.target.getAttribute('data-step');
+          layers.forEach(function(l){
+            l.classList.toggle('is-on', l.getAttribute('data-step') === i);
+          });
+        });
+      }, {rootMargin:'-38% 0px -45% 0px', threshold:0});
+      steps.forEach(function(s){ pio.observe(s); });
+    }
+  }
+
+  /* ---------- 估算器：只用页面已公开的单价 ---------- */
+  var area = document.getElementById('area');
+  if (area) {
+    var areaOut = document.getElementById('areaOut');
+    var feeDesign = document.getElementById('feeDesign');
+    var feeBase = document.getElementById('feeBase');
+    var feeStd = document.getElementById('feeStd');
+    var fmt = function(n){ return '¥' + Math.round(n).toLocaleString('zh-CN'); };
+    var update = function(){
+      var a = parseInt(area.value, 10) || 120;
+      if (areaOut) areaOut.value = a;
+      if (feeDesign) feeDesign.textContent = fmt(a * 180);
+      if (feeBase) feeBase.textContent = fmt(a * 900) + '–' + fmt(a * 1300);
+      if (feeStd) feeStd.textContent = fmt(a * 1600) + '–' + fmt(a * 2200);
+    };
+    area.addEventListener('input', update);
+    area.addEventListener('change', update);
+    update();
+  }
+
+  /* ---------- 移动端目录：点链接后收起 ---------- */
+  var mnav = document.querySelector('.mnav');
+  if (mnav) {
+    mnav.addEventListener('click', function(e){
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (a) mnav.removeAttribute('open');
+    });
+  }
+
+  /* ---------- 地形仪器 ----------
+     八个站点共享一套高度场，滚动只改参数；不是八张图。
+     每帧在网格上跑 marching squares，画出等高线。
+     减动效：只画一帧，站点切换时离散重画。 */
+  var cvs = document.getElementById('terrain');
+  if (cvs && cvs.getContext) {
+    var ctx = cvs.getContext('2d');
+    var W = 0, H = 0, DPR = 1;
+    var cur = 0, target = 0, t = 0, last = 0, raf = 0;
+    var ptrX = 0, ptrY = 0;
+    var grid = null, gcols = 0, grows = 0;
+    var MS = [[], [3,2], [2,1], [3,1], [1,0], [0,3,1,2], [0,2], [0,3],
+              [0,3], [0,2], [0,1,2,3], [0,1], [3,1], [1,2], [3,2], []];
+    var stages = [
+      {a:1.00,b:.72,c:.55,d:.90,p:0.0,fx:.78,fy:.18,accent:0},
+      {a:1.25,b:.85,c:.62,d:1.10,p:1.2,fx:.66,fy:.30,accent:1},
+      {a:1.55,b:.70,c:.48,d:1.30,p:2.1,fx:.84,fy:.42,accent:0},
+      {a:1.15,b:1.05,c:.70,d:.80,p:3.4,fx:.62,fy:.55,accent:1},
+      {a:1.40,b:.92,c:.58,d:1.20,p:4.2,fx:.74,fy:.66,accent:0},
+      {a:1.70,b:.78,c:.66,d:1.00,p:5.1,fx:.58,fy:.24,accent:1},
+      {a:1.30,b:1.12,c:.52,d:1.40,p:6.0,fx:.80,fy:.70,accent:0},
+      {a:1.52,b:.88,c:.74,d:.95,p:7.2,fx:.68,fy:.48,accent:1}
+    ];
+
+    function ensure(c, r){
+      if (!grid || gcols !== c || grows !== r) {
+        grid = new Float32Array(c * r);
+        gcols = c; grows = r;
+      }
+      return grid;
+    }
+    function field(nx, ny, s){
+      return Math.sin(nx * 6.1 * s.a + ny * 2.2 + t * 0.00035 + s.p)
+        + 0.64 * Math.cos(ny * 7.4 * s.b - nx * 1.6 + t * 0.00028)
+        + 0.36 * Math.sin((nx + ny) * 10.8 * s.c + s.p * 1.6 - t * 0.0002)
+        + 0.24 * Math.cos(Math.sqrt((nx-.5)*(nx-.5) + (ny-.54)*(ny-.54)) * 15 * s.d - t * 0.0004);
+    }
+    var epx = 0, epy = 0;
+    function edgePoint(e, x0, y0, x1, y1, a, b, c, d, lev){
+      if (e === 0) {
+        epx = x0 + (x1 - x0) * ((lev - a) / ((b - a) || 1e-9)); epy = y0;
+      } else if (e === 1) {
+        epx = x1; epy = y0 + (y1 - y0) * ((lev - b) / ((c - b) || 1e-9));
+      } else if (e === 2) {
+        epx = x0 + (x1 - x0) * ((lev - d) / ((c - d) || 1e-9)); epy = y1;
+      } else {
+        epx = x0; epy = y0 + (y1 - y0) * ((lev - a) / ((d - a) || 1e-9));
+      }
+    }
+
+    function draw(){
+      if (!W || !H) return;
+      ctx.clearRect(0, 0, W, H);
+
+      var i0 = Math.floor(cur);
+      var i1 = Math.min(stages.length - 1, i0 + 1);
+      var f = cur - i0;
+      var s = {};
+      for (var key in stages[0]) {
+        if (key === 'accent') s[key] = f < .5 ? stages[i0][key] : stages[i1][key];
+        else s[key] = stages[i0][key] + (stages[i1][key] - stages[i0][key]) * f;
+      }
+
+      /* 站点光：随板块移动，给地形一点温度 */
+      var gx = (s.fx + ptrX * .015) * W;
+      var gy = (s.fy + ptrY * .012) * H;
+      var rad = Math.max(W, H) * .68;
+      var g = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad);
+      if (s.accent > .5) {
+        g.addColorStop(0, 'rgba(242,107,67,.17)');
+        g.addColorStop(.42, 'rgba(242,107,67,.055)');
+      } else {
+        g.addColorStop(0, 'rgba(169,192,138,.17)');
+        g.addColorStop(.42, 'rgba(169,192,138,.052)');
+      }
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      /* 等高线 */
+      var cols = Math.max(72, Math.round(W / 13));
+      var rows = Math.max(48, Math.round(H / 13));
+      var vals = ensure(cols, rows);
+      var dx = W / (cols - 1);
+      var dy = H / (rows - 1);
+      for (var j = 0; j < rows; j++) {
+        for (var i = 0; i < cols; i++) {
+          vals[j * cols + i] = field(i / (cols - 1), j / (rows - 1), s);
+        }
+      }
+
+      var LEV = 18, LO = -2.0, HI = 2.0;
+      for (var li = 0; li < LEV; li++) {
+        var lev = LO + (HI - LO) * (li / (LEV - 1));
+        var major = (li % 4 === 0);
+        var acc = (s.accent > .5 && li % 6 === 3);
+        ctx.beginPath();
+        for (j = 0; j < rows - 1; j++) {
+          for (i = 0; i < cols - 1; i++) {
+            var a = vals[j * cols + i];
+            var b = vals[j * cols + i + 1];
+            var c = vals[(j + 1) * cols + i + 1];
+            var d = vals[(j + 1) * cols + i];
+            var idx = 0;
+            if (a > lev) idx |= 8;
+            if (b > lev) idx |= 4;
+            if (c > lev) idx |= 2;
+            if (d > lev) idx |= 1;
+            if (idx === 0 || idx === 15) continue;
+            var pairs = MS[idx];
+            var x0 = i * dx, y0 = j * dy, x1 = x0 + dx, y1 = y0 + dy;
+            for (var pi = 0; pi < pairs.length; pi += 2) {
+              edgePoint(pairs[pi], x0, y0, x1, y1, a, b, c, d, lev);
+              var px1 = epx, py1 = epy;
+              edgePoint(pairs[pi + 1], x0, y0, x1, y1, a, b, c, d, lev);
+              ctx.moveTo(px1, py1);
+              ctx.lineTo(epx, epy);
+            }
+          }
+        }
+        if (major) {
+          ctx.strokeStyle = 'rgba(169,192,138,.05)';
+          ctx.lineWidth = 10;
+          ctx.stroke();
+        }
+        if (acc) {
+          ctx.strokeStyle = 'rgba(242,107,67,.5)';
+          ctx.lineWidth = 1.35;
+        } else if (major) {
+          ctx.strokeStyle = 'rgba(241,236,222,.3)';
+          ctx.lineWidth = 1.05;
+        } else {
+          ctx.strokeStyle = 'rgba(241,236,222,.14)';
+          ctx.lineWidth = .75;
+        }
+        ctx.stroke();
+      }
+
+      /* 底部剖面线：一条会缓慢起伏的地平线 */
+      var base = H * .83;
+      ctx.beginPath();
+      for (var x = 0; x <= W; x += 8) {
+        var yy = base
+          + Math.sin(x / W * 6.4 + s.p + t * 0.00018) * H * .02
+          + Math.sin(x / W * 12.7 + s.p * 1.7) * H * .008;
+        if (x === 0) ctx.moveTo(x, yy);
+        else ctx.lineTo(x, yy);
+      }
+      ctx.strokeStyle = 'rgba(241,236,222,.15)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(241,236,222,.018)';
+      ctx.fill();
+
+      /* 剖面刻度 */
+      ctx.beginPath();
+      for (x = 30; x < W; x += 54) {
+        var ty = base
+          + Math.sin(x / W * 6.4 + s.p + t * 0.00018) * H * .02
+          + Math.sin(x / W * 12.7 + s.p * 1.7) * H * .008;
+        ctx.moveTo(x, ty);
+        ctx.lineTo(x, ty + 5);
+      }
+      ctx.strokeStyle = 'rgba(241,236,222,.11)';
+      ctx.lineWidth = .6;
+      ctx.stroke();
+
+      /* 测量十字：确定性散点，不抢正文 */
+      ctx.beginPath();
+      for (var n = 0; n < 12; n++) {
+        var hx = (Math.sin(n * 12.9898 + 3.1) * 43758.5453) % 1;
+        var hy = (Math.sin(n * 78.233 + 1.7) * 12345.6789) % 1;
+        hx = hx < 0 ? hx + 1 : hx;
+        hy = hy < 0 ? hy + 1 : hy;
+        var cx = hx * W;
+        var cy = hy * H * .68 + H * .08;
+        ctx.moveTo(cx - 3, cy);
+        ctx.lineTo(cx + 3, cy);
+        ctx.moveTo(cx, cy - 3);
+        ctx.lineTo(cx, cy + 3);
+      }
+      ctx.strokeStyle = 'rgba(241,236,222,.13)';
+      ctx.lineWidth = .7;
+      ctx.stroke();
+    }
+
+    function loop(now){
+      if (!last) last = now;
+      var dt = now - last;
+      if (dt >= 33) {
+        t += dt;
+        last = now;
+        if (Math.abs(target - cur) > .001) cur += (target - cur) * .06;
+        else cur = target;
+        draw();
+      }
+      raf = requestAnimationFrame(loop);
+    }
+
+    function resize(){
+      W = Math.max(320, window.innerWidth || 1440);
+      H = Math.max(480, window.innerHeight || 900);
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      cvs.width = Math.floor(W * DPR);
+      cvs.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (reduced) { cur = target; t = 0; draw(); }
+    }
+
+    resize();
+    if (reduced) {
+      draw();
+    } else {
+      raf = requestAnimationFrame(loop);
+    }
+    window.addEventListener('resize', resize, {passive:true});
+
+    if (!reduced && window.matchMedia && window.matchMedia('(pointer:fine)').matches) {
+      window.addEventListener('pointermove', function(e){
+        ptrX = (e.clientX / W - .5);
+        ptrY = (e.clientY / H - .5);
+        cvs.style.transform = 'translate3d(' + (ptrX * 10).toFixed(2) + 'px,' + (ptrY * 8).toFixed(2) + 'px,0) scale(1.015)';
+      }, {passive:true});
+    }
+
+    document.addEventListener('visibilitychange', function(){
+      if (reduced) return;
+      if (document.hidden) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      } else if (!raf) {
+        last = 0;
+        raf = requestAnimationFrame(loop);
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      var sio = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (!e.isIntersecting) return;
+          var idx = parseInt(e.target.getAttribute('data-station'), 10);
+          if (!isNaN(idx)) target = Math.max(0, Math.min(stages.length - 1, idx));
+          if (reduced) { cur = target; draw(); }
+        });
+      }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+      [].slice.call(document.querySelectorAll('[data-station]')).forEach(function(s){
+        sio.observe(s);
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>

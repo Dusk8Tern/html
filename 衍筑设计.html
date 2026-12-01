@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>衍筑设计 · 全屋定制与室内设计工作室 | 上海徐汇</title>
+<meta name="description" content="衍筑设计：只做全屋定制与室内改造的工作室。现场复尺到安装交付全流程自有团队，不转包、不卖打包套餐、不藏增项。">
+<style>
+:root{
+  --ground:#090C0F;
+  --ink:#EEF2F5;
+  --dim:#93A1AA;
+  --hair:#1B262E;
+  --accent:#D8F25A;
+
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",system-ui,sans-serif;
+  --serif:"Times New Roman","Songti SC","Noto Serif CJK SC",serif;
+  --mono:"Consolas","SFMono-Regular",ui-monospace,Menlo,monospace;
+
+  --pad:max(20px,5vw);
+  --frame:clamp(10px,2vw,24px);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ground);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:transparent;color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.8;letter-spacing:.01em;
+  overflow-wrap:break-word;
+}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hair)}
+a:hover,a:focus-visible{border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+em,i{font-style:normal}
+
+/* ---------- 图纸层：只有轴网、楼层线和左缘刻度 ---------- */
+.sheet{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sheet__svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sheet__svg .axis{stroke:var(--hair);stroke-width:1;stroke-dasharray:2 8;opacity:.8}
+.sheet__svg .level{stroke:var(--hair);stroke-width:1;opacity:.5}
+.sheet__svg .tick{stroke:var(--dim);stroke-width:1;opacity:.28}
+.sheet__scrim{
+  position:absolute;inset:0;
+  background:radial-gradient(122% 92% at 50% 38%,rgba(9,12,15,0) 38%,rgba(9,12,15,.55) 100%);
+}
+.sheet__frame{position:absolute;inset:var(--frame);border:1px solid var(--hair)}
+.sheet__frame::before,.sheet__frame::after{content:"";position:absolute;width:9px;height:9px}
+.sheet__frame::before{left:-1px;top:-1px;border-left:1px solid var(--dim);border-top:1px solid var(--dim)}
+.sheet__frame::after{right:-1px;bottom:-1px;border-right:1px solid var(--dim);border-bottom:1px solid var(--dim)}
+
+/* 图号索引 */
+.idx{
+  position:fixed;right:calc(var(--frame) + 8px);top:50%;transform:translateY(-50%);
+  z-index:2;
+}
+.idx a{display:block;border:0;padding:7px 0;line-height:1}
+.idx a i{display:block;width:9px;height:1px;background:var(--hair);transition:width .2s var(--ease),background .2s var(--ease)}
+.idx a.is-on i{background:var(--accent);width:18px}
+.idx a:hover i,.idx a:focus-visible i{background:var(--ink);width:14px}
+.idx a.is-on:hover i{background:var(--accent);width:18px}
+
+/* ---------- 栅格显形 ---------- */
+.gridover{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}
+.gridover.is-on{display:block}
+.gridover .cols{position:absolute;inset:0;padding:0 var(--pad);display:grid;gap:12px}
+.gridover .cols span{background:rgba(216,242,90,.05);border-left:1px solid rgba(216,242,90,.2);border-right:1px solid rgba(216,242,90,.2)}
+
+/* ---------- 版面 ---------- */
+.page{position:relative}
+.wrap{padding-left:var(--pad);padding-right:var(--pad)}
+
+/* 首屏 */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--frame) + 28px);padding-bottom:calc(var(--frame) + 26px)}
+.hero__reg{
+  display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);
+  border-bottom:1px solid var(--hair);padding-bottom:12px;
+}
+.hero__reg b{color:var(--ink);font-weight:400}
+.hero__reg p:nth-of-type(2){margin-left:auto}
+.regbtn{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);
+  border:1px solid var(--hair);padding:4px 9px;transition:color .18s var(--ease),border-color .18s var(--ease);
+}
+.regbtn:hover,.regbtn:focus-visible{color:var(--ink);border-color:var(--dim)}
+.regbtn b{color:var(--accent);font-weight:400}
+
+.hero__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(30px,4.4vw,56px);align-items:center;padding:clamp(26px,5vh,60px) 0 clamp(22px,4vh,48px)}
+.hero__kick{font-family:var(--mono);font-size:11px;letter-spacing:.34em;color:var(--accent);text-transform:uppercase}
+.hero h1{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(2.5rem,4.9vw,4.7rem);line-height:1.08;letter-spacing:-.02em;
+  margin-top:14px;
+}
+.hero h1 em{color:var(--accent)}
+.hero__lede{max-width:34em;margin-top:clamp(16px,2.6vh,26px);color:var(--dim);font-size:clamp(15px,1.3vw,17px)}
+.hero__meta{display:flex;gap:10px clamp(16px,2.6vw,38px);flex-wrap:wrap;margin-top:20px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim)}
+.hero__meta b{color:var(--ink);font-weight:400}
+
+/* 尺寸线 */
+.dimline{display:flex;align-items:center;gap:12px;color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.dimline > i{flex:1;height:1px;background:var(--hair);position:relative}
+.dimline > i::before,.dimline > i::after{content:"";position:absolute;top:-4px;width:1px;height:9px;background:var(--dim);opacity:.7}
+.dimline > i::before{left:0}
+.dimline > i::after{right:0}
+.dimline em{white-space:nowrap}
+
+/* 首屏平面图 */
+.hero__plan{position:relative}
+.hero__plan svg{display:block;width:100%;height:auto;overflow:visible}
+.hero__plan figcaption{margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim);line-height:1.7}
+.pl-wall{stroke:var(--ink);stroke-width:1.5;fill:none;opacity:.92}
+.pl-in{stroke:var(--dim);stroke-width:1.1;fill:none;opacity:.62}
+.pl-dim{stroke:var(--dim);stroke-width:.8;fill:none;opacity:.55}
+.pl-win{stroke:var(--dim);stroke-width:2.2;opacity:.7}
+.pl-t{fill:var(--dim);font-family:"Consolas",monospace;font-size:10px;letter-spacing:.06em}
+.pl-room{fill:var(--ink);font-family:"Consolas",monospace;font-size:12px;letter-spacing:.12em;opacity:.86}
+.pl-n{fill:var(--accent);font-family:"Consolas",monospace;font-size:10px;letter-spacing:.1em}
+@media (prefers-reduced-motion: no-preference){
+  .pl-anim{stroke-dasharray:1;stroke-dashoffset:1;animation:pline 1.7s cubic-bezier(.35,0,.2,1) forwards}
+  .pl-anim.d2{animation-delay:.18s}
+  @keyframes pline{to{stroke-dashoffset:0}}
+  .pl-fade{animation:plfade .9s ease .1s both}
+  @keyframes plfade{from{opacity:0}to{opacity:1}}
+}
+
+.hero__foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+.stat{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:16px 14px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(20px,2.4vw,30px);font-weight:400;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.stat b em{color:var(--accent)}
+.stat span{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:var(--dim)}
+
+/* ---------- 小节 ---------- */
+main{padding:0 var(--pad)}
+.sec{padding:clamp(64px,8.6vw,124px) 0;border-top:1px solid var(--hair);position:relative}
+.sec__k{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--dim);margin-bottom:clamp(14px,2vw,22px)}
+.sec__k b{color:var(--accent);font-weight:400}
+.sec__k i{flex:0 0 clamp(22px,6vw,64px);height:1px;background:var(--hair)}
+.sec__k span{white-space:nowrap}
+.sec__t{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.5vw,48px);line-height:1.18;letter-spacing:-.01em;max-width:16em}
+.sec__lead{max-width:40em;color:var(--dim);font-size:15px;line-height:1.9;margin-top:clamp(14px,2vw,20px);margin-bottom:clamp(26px,3.6vw,44px)}
+
+/* 01 服务 */
+.svc{display:grid;grid-template-columns:1fr;border-left:1px solid var(--hair);border-top:1px solid var(--hair)}
+.svc__i{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:12px}
+.svc__n{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--accent)}
+.svc__t{font-size:clamp(18px,1.9vw,22px);line-height:1.35;font-weight:700}
+.svc__b{font-size:14px;line-height:1.85;color:var(--dim)}
+.svc__d{margin-top:auto;border-top:1px solid var(--hair);padding-top:10px;font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--dim)}
+.svc__d b{display:block;color:var(--ink);font-weight:400;letter-spacing:.08em;margin-bottom:2px}
+@media (min-width:860px){ .svc{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* 02 流程 */
+.steps{border-top:1px solid var(--hair)}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:clamp(16px,2vw,24px) 0;border-bottom:1px solid var(--hair)}
+.step__n{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--accent);padding-top:4px}
+.step__t{font-size:clamp(16px,1.7vw,19px);line-height:1.4}
+.step__m{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim);margin-top:3px;line-height:1.7}
+.step__b{font-size:14px;line-height:1.85;color:var(--dim);margin-top:8px;max-width:44em}
+.step__d{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em;margin-top:6px}
+@media (min-width:760px){
+  .step{grid-template-columns:48px minmax(0,1fr) 132px;align-items:start}
+  .step__d{text-align:right;margin-top:5px}
+}
+
+/* 立场 */
+.pos{border-left:2px solid var(--accent);padding:clamp(4px,1vw,10px) 0 clamp(4px,1vw,10px) clamp(16px,2.4vw,30px);max-width:60em;margin-top:clamp(28px,4vw,48px)}
+.pos__k{font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--accent);margin-bottom:10px}
+.pos p{font-family:var(--serif);font-size:clamp(19px,2.2vw,28px);line-height:1.62;letter-spacing:-.005em}
+.pos p + p{font-family:var(--sans);font-size:15px;line-height:1.9;color:var(--dim);margin-top:14px}
+
+/* 03 报价 */
+.price{border-top:1px solid var(--hair)}
+.prow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 16px;padding:clamp(16px,2vw,24px) 0;border-bottom:1px solid var(--hair)}
+.prow__n{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em;padding-top:5px}
+.prow__t{font-size:clamp(16px,1.7vw,19px);line-height:1.4}
+.prow__b{font-size:14px;color:var(--dim);line-height:1.8;margin-top:4px;max-width:40em}
+.prow__v{font-family:var(--mono);font-size:clamp(18px,2.1vw,24px);color:var(--accent);letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.prow__u{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em;line-height:1.6;margin-top:4px}
+@media (min-width:760px){
+  .prow{grid-template-columns:36px minmax(0,1fr) 190px;align-items:start}
+  .prow__n{grid-row:1 / span 2}
+  .prow__t{grid-column:2;grid-row:1}
+  .prow__b{grid-column:2;grid-row:2}
+  .prow__v{grid-column:3;grid-row:1;text-align:right}
+  .prow__u{grid-column:3;grid-row:2;text-align:right}
+}
+.notes{margin-top:clamp(22px,3vw,34px);border:1px solid var(--hair)}
+.note{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:13px 16px;border-bottom:1px solid var(--hair);font-size:13px;line-height:1.8;color:var(--dim)}
+.note:last-child{border-bottom:0}
+.note b{font-family:var(--mono);font-weight:400;color:var(--accent);letter-spacing:.1em}
+
+/* 04 案例 */
+.works{display:grid;grid-template-columns:1fr;border-left:1px solid var(--hair);border-top:1px solid var(--hair)}
+.work{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);display:flex;flex-direction:column}
+.work__plan{display:block;width:100%;height:auto;border-bottom:1px solid var(--hair);padding:6px 0}
+.work__plan rect{stroke:var(--dim);stroke-width:1;fill:none;opacity:.55}
+.work__plan rect.is-fill{fill:rgba(216,242,90,.08);stroke:var(--accent);opacity:.6}
+.work__plan text{fill:var(--dim);font-family:"Consolas",monospace;font-size:9px;letter-spacing:.08em}
+.work__plan .dt{stroke:var(--dim);stroke-width:1;opacity:.4;stroke-dasharray:3 4}
+.work__in{padding:clamp(16px,2vw,22px)}
+.work__t{font-size:clamp(16px,1.7vw,19px);line-height:1.4}
+.work__m{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;margin-top:8px;line-height:1.9}
+.work__m b{color:var(--ink);font-weight:400}
+@media (min-width:820px){ .works{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* 05 问答 */
+.faq{border-top:1px solid var(--hair);max-width:64em}
+.faq details{border-bottom:1px solid var(--hair)}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:42px minmax(0,1fr) 22px;gap:14px;align-items:center;padding:clamp(14px,1.8vw,20px) 2px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:rgba(238,242,245,.03)}
+.faq .q-n{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.12em}
+.faq .q-t{font-size:clamp(15px,1.55vw,18px);line-height:1.5}
+.faq .q-i{width:18px;height:18px;border:1px solid var(--hair);color:var(--accent);font-family:var(--mono);font-size:13px;line-height:1;display:grid;place-items:center;justify-self:end}
+.faq details[open] .q-i::before{content:"−"}
+.faq details:not([open]) .q-i::before{content:"+"}
+.faq details[open] .q-t{color:var(--accent)}
+.faq .a{padding:0 2px 20px 56px;color:var(--dim);font-size:14px;line-height:1.9;max-width:52em}
+
+/* 06 到店 */
+.visit{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--hair);border-right:0;border-bottom:0;margin-top:clamp(18px,2.6vw,28px)}
+.visit > div{padding:18px 16px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.visit dt{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--accent);margin-bottom:6px}
+.visit dd{margin:0;font-size:14px;line-height:1.8;color:var(--dim)}
+.visit dd b{color:var(--ink);font-weight:400}
+.visit--wide > div{grid-column:1 / -1}
+@media (min-width:720px){ .visit{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1120px){ .visit{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+.siteplan{border:1px solid var(--hair);margin-top:clamp(18px,2.6vw,28px)}
+.siteplan svg{display:block;width:100%;height:auto}
+.siteplan__cap{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;padding:10px 12px;border-top:1px solid var(--hair)}
+
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:clamp(24px,3.2vw,38px)}
+.btn{
+  display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.12em;
+  border:1px solid var(--accent);color:var(--accent);padding:11px 18px;
+  transition:background .18s var(--ease),color .18s var(--ease);
+}
+.btn:hover,.btn:focus-visible{background:var(--accent);color:#090C0F;border-bottom-color:var(--accent)}
+.btn--ghost{border-color:var(--hair);color:var(--ink);border-bottom-color:var(--hair)}
+.btn--ghost:hover,.btn--ghost:focus-visible{background:var(--ink);color:#090C0F;border-bottom-color:var(--ink)}
+
+/* 页脚 */
+.foot{padding:clamp(44px,6.4vw,88px) var(--pad) calc(var(--frame) + 56px);border-top:1px solid var(--hair);margin-top:clamp(44px,6.4vw,88px)}
+.foot__top{display:grid;grid-template-columns:1fr;gap:28px}
+.foot__brand{font-family:var(--serif);font-size:clamp(24px,2.8vw,36px);line-height:1.2}
+.foot__brand span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--dim);margin-top:8px}
+.foot__legal{font-size:12px;line-height:2;color:var(--dim);font-family:var(--mono);letter-spacing:.03em}
+.foot__tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--hair);margin-top:clamp(30px,4vw,54px);font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--dim)}
+.foot__tb span{padding:8px 10px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.foot__tb span:nth-child(2n){border-right:0}
+.foot__tb span:nth-last-child(-n+2){border-bottom:0}
+.foot__tb b{display:block;color:var(--ink);font-weight:400;margin-top:4px;letter-spacing:.06em}
+@media (min-width:860px){
+  .foot__top{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+  .foot__tb{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .foot__tb span:nth-child(2n){border-right:1px solid var(--hair)}
+  .foot__tb span:last-child{border-right:0}
+  .foot__tb span{border-bottom:0}
+}
+
+/* 断点 */
+@media (min-width:1080px){
+  .hero__grid{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr)}
+  .hero__plan{margin-right:calc(-1 * var(--pad))}
+}
+@media (max-width:1099px){
+  .idx{display:none}
+}
+@media (max-width:759px){
+  .hero__foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero h1{font-size:clamp(2.2rem,10.4vw,3.2rem)}
+  .hero__reg{font-size:10px;gap:8px 14px}
+  .hero__reg p:nth-of-type(2){margin-left:0}
+  /* 窄屏一律显式定格子项：只改列数不定位置，自动排布会把正文塞进编号那一列 */
+  .step{grid-template-columns:32px minmax(0,1fr);gap:10px}
+  .step__n{grid-column:1;grid-row:1}
+  .step > div{grid-column:2;grid-row:1}
+  .step__d{grid-column:2;grid-row:2;margin-top:4px;text-align:left}
+  .prow{grid-template-columns:26px minmax(0,1fr)}
+  .prow__n{grid-column:1;grid-row:1}
+  .prow__t{grid-column:2;grid-row:1}
+  .prow__v{grid-column:2;grid-row:2;text-align:left;margin-top:8px}
+  .prow__b{grid-column:2;grid-row:3;margin-top:6px}
+  .prow__u{grid-column:2;grid-row:4;text-align:left;margin-top:2px}
+  /* 图缩到 350px 宽后，图内 12px 的字只剩 7px：窄屏把图内字号抬上去 */
+  .hero__plan .pl-room{font-size:19px}
+  .hero__plan .pl-t,.hero__plan .pl-n{font-size:16px}
+  .faq summary{grid-template-columns:32px minmax(0,1fr) 22px;gap:9px}
+  .faq .a{padding-left:41px}
+  .note{grid-template-columns:24px minmax(0,1fr);gap:10px}
+  .visit{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="sheet" aria-hidden="true">
+  <svg class="sheet__svg" id="sheetSvg" preserveAspectRatio="none"><g id="pan"></g></svg>
+  <div class="sheet__scrim"></div>
+  <div class="sheet__frame"></div>
+</div>
+
+<nav class="idx" aria-label="图纸索引">
+  <a href="#s01" data-idx="s01" title="01 服务" aria-label="01 服务"><i></i></a>
+  <a href="#s02" data-idx="s02" title="02 流程" aria-label="02 流程"><i></i></a>
+  <a href="#s03" data-idx="s03" title="03 报价" aria-label="03 报价"><i></i></a>
+  <a href="#s04" data-idx="s04" title="04 案例" aria-label="04 案例"><i></i></a>
+  <a href="#s05" data-idx="s05" title="05 问答" aria-label="05 问答"><i></i></a>
+  <a href="#s06" data-idx="s06" title="06 到店" aria-label="06 到店"><i></i></a>
+</nav>
+
+<div class="gridover" id="gridover" aria-hidden="true"><div class="cols" id="gridcols"></div></div>
+
+<div class="page">
+
+<header class="hero wrap">
+  <div class="hero__reg">
+    <p><b>衍筑设计</b> YANZHU DESIGN</p>
+    <p>全屋定制 · 室内设计 · 上海徐汇</p>
+    <button class="regbtn" id="gridbtn" type="button" aria-pressed="false">栅格 <b id="gridtag">关</b> · G</button>
+  </div>
+
+  <div class="hero__grid">
+    <div class="hero__left">
+      <p class="hero__kick">全屋定制 · 室内设计 · 自有团队</p>
+      <h1>每一厘米<em>都有出处</em></h1>
+      <div class="dimline" style="margin-top:clamp(18px,2.6vh,30px)">
+        <i></i><em>2013 —— 2026 · 十二年</em><i></i>
+      </div>
+      <p class="hero__lede">衍筑设计是一家只做全屋定制与室内改造的工作室。从现场复尺到安装交付，
+        全流程自有团队：不转包、不卖打包套餐、不藏增项。</p>
+      <div class="hero__meta">
+        <span>门店 <b>上海市徐汇区龙腾大道 2555 号 12 号楼 3F</b></span>
+        <span>电话 <b>021-6438 2200</b></span>
+        <span>营业 <b>周二至周日 10:00–19:00</b>（周一闭店）</span>
+      </div>
+    </div>
+
+    <figure class="hero__plan">
+      <svg viewBox="0 0 600 352" role="img" aria-label="云锦路 110 平方米三居的平面示意，标注开间与进深尺寸">
+        <g>
+          <rect class="pl-wall pl-anim" pathLength="1" x="50" y="40" width="480" height="267"/>
+          <line class="pl-in pl-anim d2" pathLength="1" x1="278.6" y1="40" x2="278.6" y2="307"/>
+          <line class="pl-in pl-anim d2" pathLength="1" x1="50" y1="215.2" x2="278.6" y2="215.2"/>
+          <line class="pl-in pl-anim d2" pathLength="1" x1="278.6" y1="184.8" x2="530" y2="184.8"/>
+          <line class="pl-in pl-anim d2" pathLength="1" x1="438.6" y1="40" x2="438.6" y2="307"/>
+          <line class="pl-in pl-anim d2" pathLength="1" x1="370" y1="184.8" x2="370" y2="307"/>
+          <line class="pl-in pl-anim d2" pathLength="1" x1="370" y1="261" x2="438.6" y2="261"/>
+
+          <line class="pl-win" x1="120" y1="40" x2="210" y2="40"/>
+          <line class="pl-win" x1="300" y1="40" x2="360" y2="40"/>
+          <line class="pl-win" x1="452" y1="40" x2="512" y2="40"/>
+          <line class="pl-win" x1="50" y1="120" x2="50" y2="190"/>
+          <line class="pl-win" x1="110" y1="307" x2="200" y2="307"/>
+          <line class="pl-win" x1="300" y1="307" x2="350" y2="307"/>
+
+          <text class="pl-room pl-fade" x="76" y="96">客餐厅</text>
+          <text class="pl-room pl-fade" x="300" y="96">主卧</text>
+          <text class="pl-room pl-fade" x="452" y="96">次卧</text>
+          <text class="pl-room pl-fade" x="290" y="240">厨房</text>
+          <text class="pl-room pl-fade" x="380" y="232">卫</text>
+          <text class="pl-room pl-fade" x="452" y="240">书房</text>
+          <text class="pl-room pl-fade" x="76" y="272">阳台</text>
+
+          <text class="pl-n pl-fade" x="76" y="118">全屋 42㎡ 柜体</text>
+
+          <line class="pl-dim" x1="50" y1="330" x2="530" y2="330"/>
+          <line class="pl-dim" x1="50" y1="324" x2="50" y2="336"/>
+          <line class="pl-dim" x1="278.6" y1="324" x2="278.6" y2="336"/>
+          <line class="pl-dim" x1="438.6" y1="324" x2="438.6" y2="336"/>
+          <line class="pl-dim" x1="530" y1="324" x2="530" y2="336"/>
+          <text class="pl-t pl-fade" x="164" y="326" text-anchor="middle">6 000</text>
+          <text class="pl-t pl-fade" x="358" y="326" text-anchor="middle">4 200</text>
+          <text class="pl-t pl-fade" x="484" y="326" text-anchor="middle">2 400</text>
+
+          <line class="pl-dim" x1="30" y1="40" x2="30" y2="307"/>
+          <line class="pl-dim" x1="24" y1="40" x2="36" y2="40"/>
+          <line class="pl-dim" x1="24" y1="215.2" x2="36" y2="215.2"/>
+          <line class="pl-dim" x1="24" y1="307" x2="36" y2="307"/>
+          <text class="pl-t pl-fade" x="24" y="128" text-anchor="middle" transform="rotate(-90 24 128)">4 600</text>
+          <text class="pl-t pl-fade" x="24" y="262" text-anchor="middle" transform="rotate(-90 24 262)">2 400</text>
+
+          <text class="pl-t pl-fade" x="556" y="52">N</text>
+          <path class="pl-dim" d="M556 58 L551 76 L556 71 L561 76 Z"/>
+        </g>
+      </svg>
+      <figcaption>示例平面 · 云锦路 110㎡ 三居（建筑面积）· 单位 mm · 尺寸为复尺外轮廓，非精确比例</figcaption>
+    </figure>
+  </div>
+
+  <div class="hero__foot">
+    <div class="stat"><b>12<em>年</em></b><span>设计施工一体，同一支团队从量房跟到验收</span></div>
+    <div class="stat"><b>372<em>户</em></b><span>已交付家庭，其中 41% 来自老客户介绍</span></div>
+    <div class="stat"><b>0.4<em>%</em></b><span>五年内返修率：交付 250 户，返工 1 户</span></div>
+    <div class="stat"><b>6<em>位</em></b><span>全职设计师 + 1 位驻场木作师傅，无外包</span></div>
+  </div>
+</header>
+
+<main>
+
+<section class="sec" id="s01">
+  <p class="sec__k"><b>01</b><i></i><span>服务 / SERVICES</span></p>
+  <h2 class="sec__t">我们只做四件事，<br>每一件都能写成尺寸</h2>
+  <p class="sec__lead">不接纯效果图、不做软装代购返点。签合同前你会拿到一份逐项列明的
+    《尺寸与工程量清单》，上面每一块板都有编号。</p>
+
+  <div class="svc">
+    <div class="svc__i">
+      <span class="svc__n">01</span>
+      <h3 class="svc__t">全屋定制柜体</h3>
+      <p class="svc__b">衣帽间、玄关柜、餐边柜、榻榻米、书墙、阳台柜。按投影面积计价，
+        板材品牌、五金型号、封边工艺全部写进合同附件。</p>
+      <p class="svc__d"><b>交付物</b>柜体尺寸图 · 板材与五金清单 · 安装排期表 · 两年质保卡</p>
+    </div>
+    <div class="svc__i">
+      <span class="svc__n">02</span>
+      <h3 class="svc__t">空间改造设计</h3>
+      <p class="svc__b">老房结构梳理、动线重排、采光改善、暗厨暗卫处理。开工前先出一套 1:1 的现场复尺图，
+        墙体能不能动，图上说得清。</p>
+      <p class="svc__d"><b>交付物</b>原始结构复核图 · 拆改方案 · 水电点位图 · 材料确认单</p>
+    </div>
+    <div class="svc__i">
+      <span class="svc__n">03</span>
+      <h3 class="svc__t">灯光与收纳配置</h3>
+      <p class="svc__b">无主灯方案、柜内灯带、感应灯、分层收纳规划。按你的实际衣物件数算格位，
+        而不是按模板配层板。</p>
+      <p class="svc__d"><b>交付物</b>照度点位图 · 灯具选型表 · 收纳分区图 · 使用说明一页纸</p>
+    </div>
+    <div class="svc__i">
+      <span class="svc__n">04</span>
+      <h3 class="svc__t">适老与儿童安全改造</h3>
+      <p class="svc__b">圆角处理、防滑坡道、可调高度台面、柜体防倾倒固定、无障碍通行宽度校准。
+        家里有老人或三岁以下小孩的，我们默认做这套。</p>
+      <p class="svc__d"><b>交付物</b>安全改造清单 · 五金防倾倒方案 · 验收自检表</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s02">
+  <p class="sec__k"><b>02</b><i></i><span>流程 / PROCESS</span></p>
+  <h2 class="sec__t">从量房到入住，六步</h2>
+  <p class="sec__lead">每一步都有交付物，每一步都可以叫停。第 5 步之前，你不会付超过三成的款。</p>
+
+  <div class="steps">
+    <div class="step">
+      <span class="step__n">01</span>
+      <div>
+        <h3 class="step__t">需求访谈</h3>
+        <p class="step__m">90 分钟 · 到店或上门</p>
+        <p class="step__b">问的不是风格，是习惯：几个人住、衣服多少件、谁做饭、早上几点出门。
+          访谈结束你会拿到一份手写的需求备忘。</p>
+      </div>
+      <span class="step__d">90 min</span>
+    </div>
+    <div class="step">
+      <span class="step__n">02</span>
+      <div>
+        <h3 class="step__t">现场复尺</h3>
+        <p class="step__m">毫米级 · 激光测距 + 人工校核</p>
+        <p class="step__b">量墙、量梁、量管道、量门洞。复尺单次收费 ¥600，签约后全额抵扣。</p>
+      </div>
+      <span class="step__d">¥600 可抵</span>
+    </div>
+    <div class="step">
+      <span class="step__n">03</span>
+      <div>
+        <h3 class="step__t">方案与 3D 预演</h3>
+        <p class="step__m">两轮免费修改</p>
+        <p class="step__b">方案里每一个柜体的内部格位都按你的物品清单排，不套模板。</p>
+      </div>
+      <span class="step__d">2 轮</span>
+    </div>
+    <div class="step">
+      <span class="step__n">04</span>
+      <div>
+        <h3 class="step__t">材料确认与报价锁定</h3>
+        <p class="step__m">看样 · 签字</p>
+        <p class="step__b">板材与五金品牌当场看样、签字确认。签字后的报价单不再变动，
+          增项需你书面同意才施工。</p>
+      </div>
+      <span class="step__d">锁定</span>
+    </div>
+    <div class="step">
+      <span class="step__n">05</span>
+      <div>
+        <h3 class="step__t">自有产线生产</h3>
+        <p class="step__m">上海青浦自有工厂 · 可预约看进度</p>
+        <p class="step__b">每一批板件出厂前做一次封边与孔位抽检。</p>
+      </div>
+      <span class="step__d">20–28 天</span>
+    </div>
+    <div class="step">
+      <span class="step__n">06</span>
+      <div>
+        <h3 class="step__t">安装与验收</h3>
+        <p class="step__m">自有安装师傅 · 含两年质保</p>
+        <p class="step__b">安装师傅是自有员工，不是临时拼的班组。验收当天给你一张自检表，逐项签字；
+          两年质保，五金终身调校。</p>
+      </div>
+      <span class="step__d">3–7 天</span>
+    </div>
+  </div>
+
+  <div class="pos">
+    <p class="pos__k">立场 / POSITION</p>
+    <p>定制不是把柜子填满墙，是把你的生活习惯翻译成一组成尺寸。</p>
+    <p>我们做过最小的一单是 42㎡ 的单身公寓，最大的一单是 220㎡ 的大平层。
+      两次都是同一套流程：先问你怎么生活，再决定柜子放在哪。</p>
+  </div>
+</section>
+
+<section class="sec" id="s03">
+  <p class="sec__k"><b>03</b><i></i><span>报价 / PRICING</span></p>
+  <h2 class="sec__t">报价逻辑，写在这一页上</h2>
+  <p class="sec__lead">下面是最常见的五类委托和它们的起点价。最终价格以复尺后的《报价明细表》为准，
+    明细会细到每一块板材与每一副五金。</p>
+
+  <div class="price">
+    <div class="prow">
+      <span class="prow__n">01</span>
+      <h3 class="prow__t">全屋定制柜体</h3>
+      <span class="prow__v">¥1,280 起</span>
+      <p class="prow__b">衣帽间、玄关柜、餐边柜、榻榻米。含基础五金与安装，不含台面。</p>
+      <span class="prow__u">按投影面积 / ㎡</span>
+    </div>
+    <div class="prow">
+      <span class="prow__n">02</span>
+      <h3 class="prow__t">局部柜体改造</h3>
+      <span class="prow__v">¥980 起</span>
+      <p class="prow__b">只换厨房柜、只做阳台柜、只加一组书墙。适合不想全屋动的人。</p>
+      <span class="prow__u">按延米</span>
+    </div>
+    <div class="prow">
+      <span class="prow__n">03</span>
+      <h3 class="prow__t">纯设计服务</h3>
+      <span class="prow__v">¥120</span>
+      <p class="prow__b">只出图、不施工。含平面方案、水电点位、材料清单，你自己找人做。</p>
+      <span class="prow__u">按建筑面积 / ㎡</span>
+    </div>
+    <div class="prow">
+      <span class="prow__n">04</span>
+      <h3 class="prow__t">全案设计 + 施工</h3>
+      <span class="prow__v">¥1,680 起</span>
+      <p class="prow__b">从拆改到软装落地，一个负责人跟到底。含四次现场验收。</p>
+      <span class="prow__u">按建筑面积 / ㎡</span>
+    </div>
+    <div class="prow">
+      <span class="prow__n">05</span>
+      <h3 class="prow__t">上门复尺 + 初步方案</h3>
+      <span class="prow__v">¥600</span>
+      <p class="prow__b">还没决定要不要做，先花这笔钱把家里的真实尺寸搞清楚。</p>
+      <span class="prow__u">单次 · 签约可抵</span>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><b>A</b><p>以上均为起点价，最终价格以复尺后的《报价明细表》为准。
+      明细精确到每一块板材的厚度与每一副五金的型号。</p></div>
+    <div class="note"><b>B</b><p>不含主材（瓷砖 / 地板 / 洁具 / 灯具）。可代购，我们不加价，
+      发票与物流单随货一起交给你。</p></div>
+    <div class="note"><b>C</b><p>签约后 7 天内可无理由退定金，只扣已实际发生的复尺费用 ¥600。</p></div>
+    <div class="note"><b>D</b><p>所有增项必须你签字确认后才施工，绝不先做后报。这是我们在合同里写得最重的一条。</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s04">
+  <p class="sec__k"><b>04</b><i></i><span>案例 / RECENT WORK</span></p>
+  <h2 class="sec__t">最近交付的四户</h2>
+  <p class="sec__lead">图版是按交付资料重绘的几何示意，不是照片。现场实拍可以到店看，
+    或者约一次在施工地参观。</p>
+
+  <div class="works">
+
+    <article class="work">
+      <svg class="work__plan" viewBox="0 0 340 200" role="img" aria-label="云锦路 110 平方米三居 平面示意">
+        <rect x="28" y="26" width="266" height="148"/>
+        <rect x="28" y="26" width="126.7" height="148"/>
+        <rect x="154.7" y="26" width="88.6" height="80.2" class="is-fill"/>
+        <rect x="243.3" y="26" width="50.7" height="80.2"/>
+        <rect x="154.7" y="106.2" width="50.6" height="67.8"/>
+        <rect x="205.3" y="106.2" width="38" height="42.2"/>
+        <rect x="243.3" y="106.2" width="50.7" height="67.8"/>
+        <rect x="28" y="123.1" width="126.7" height="50.9"/>
+        <text x="34" y="60">客餐厅</text>
+        <text x="160" y="52">主卧</text>
+        <text x="248" y="52">次卧</text>
+        <text x="160" y="126">厨房</text>
+        <text x="210" y="126">卫</text>
+        <text x="248" y="126">书房</text>
+        <text x="34" y="150">阳台</text>
+        <path class="dt" d="M28 184 L294 184"/>
+        <text x="28" y="196">110 ㎡ · 三居</text>
+      </svg>
+      <div class="work__in">
+        <h3 class="work__t">云锦路 · 110㎡ 三居</h3>
+        <p class="work__m"><b>全屋定制</b> 42㎡ 柜体 · 玄关 + 餐边 + 主卧衣帽间 · 2025.11 交付</p>
+      </div>
+    </article>
+
+    <article class="work">
+      <svg class="work__plan" viewBox="0 0 340 200" role="img" aria-label="愚园路 136 平方米老洋房 平面示意">
+        <rect x="24" y="26" width="292" height="148"/>
+        <rect x="24" y="26" width="96" height="70"/>
+        <rect x="120" y="26" width="104" height="70"/>
+        <rect x="224" y="26" width="92" height="70"/>
+        <rect x="24" y="96" width="152" height="78" class="is-fill"/>
+        <rect x="176" y="96" width="140" height="78"/>
+        <text x="30" y="44">暗厨改明厨</text>
+        <text x="126" y="44">客厅</text>
+        <text x="230" y="44">书房</text>
+        <text x="30" y="114">结构加固 · 动线重排</text>
+        <text x="182" y="114">卧室 ×3</text>
+        <path class="dt" d="M24 186 L316 186"/>
+        <text x="24" y="196">136 ㎡ · 老洋房 · 墙体倾斜最大 4cm</text>
+      </svg>
+      <div class="work__in">
+        <h3 class="work__t">愚园路 · 136㎡ 老洋房</h3>
+        <p class="work__m"><b>结构加固 + 动线重排 + 全屋定制</b> 暗厨改明厨 · 2025.08 交付</p>
+      </div>
+    </article>
+
+    <article class="work">
+      <svg class="work__plan" viewBox="0 0 340 200" role="img" aria-label="张江 42 平方米单身公寓 平面示意">
+        <rect x="24" y="26" width="292" height="148"/>
+        <rect x="24" y="26" width="176" height="148" class="is-fill"/>
+        <rect x="200" y="26" width="116" height="74"/>
+        <rect x="200" y="100" width="116" height="74"/>
+        <text x="30" y="44">地台床 + 整墙柜</text>
+        <text x="206" y="44">厨房</text>
+        <text x="206" y="118">卫生间</text>
+        <path class="dt" d="M24 186 L316 186"/>
+        <text x="24" y="196">42 ㎡ · 一室变两室</text>
+      </svg>
+      <div class="work__in">
+        <h3 class="work__t">张江 · 42㎡ 单身公寓</h3>
+        <p class="work__m"><b>极致收纳</b> 地台床 + 整墙柜 · 一室变两室 · 2025.06 交付</p>
+      </div>
+    </article>
+
+    <article class="work">
+      <svg class="work__plan" viewBox="0 0 340 200" role="img" aria-label="前滩 220 平方米大平层 平面示意">
+        <rect x="24" y="26" width="292" height="148"/>
+        <rect x="24" y="26" width="130" height="148"/>
+        <rect x="154" y="26" width="162" height="72"/>
+        <rect x="154" y="98" width="76" height="76" class="is-fill"/>
+        <rect x="230" y="98" width="86" height="76"/>
+        <text x="30" y="44">客厅 · 无主灯</text>
+        <text x="160" y="44">中西厨分离</text>
+        <text x="160" y="116">主卧套间</text>
+        <text x="236" y="116">次卧</text>
+        <path class="dt" d="M24 186 L316 186"/>
+        <text x="24" y="196">220 ㎡ · 大平层</text>
+      </svg>
+      <div class="work__in">
+        <h3 class="work__t">前滩 · 220㎡ 大平层</h3>
+        <p class="work__m"><b>全案设计 + 施工</b> 无主灯照明 · 中西厨分离 · 2025.03 交付</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="sec" id="s05">
+  <p class="sec__k"><b>05</b><i></i><span>问答 / FAQ</span></p>
+  <h2 class="sec__t">进店前，大家最常问的几个问题</h2>
+  <p class="sec__lead">点开就能看。答案都是实际执行的标准，不是场面话。</p>
+
+  <div class="faq">
+    <details>
+      <summary><span class="q-n">Q01</span><span class="q-t">从签约到入住要多久？</span><span class="q-i"></span></summary>
+      <p class="a">纯定制柜体一般 30–45 天：复尺与方案 7–10 天，生产 20–28 天，安装 3–7 天。
+        全案（含拆改与水电）通常 90–120 天。方案确认得越早，工期越短；拖最久的环节永远不是生产，是选材料。</p>
+    </details>
+    <details>
+      <summary><span class="q-n">Q02</span><span class="q-t">你们用的板材和五金是什么？</span><span class="q-i"></span></summary>
+      <p class="a">柜体默认用 ENF 级实木颗粒板或多层实木板，两种价格差写在报价单上，由你选。
+        五金默认国产一线品牌（东泰 / 欧派克），也可以换成进口（百隆 / 海蒂诗），差价按实际采购价加，不加服务费。
+        所有品牌型号写进合同附件。</p>
+    </details>
+    <details>
+      <summary><span class="q-n">Q03</span><span class="q-t">可以只做设计、不找你们施工吗？</span><span class="q-i"></span></summary>
+      <p class="a">可以。纯设计 ¥120/㎡，含平面方案、水电点位图、材料清单与两次现场交底。
+        你拿着图找任何施工队都能做。我们只提一个要求：图纸不要被改到失去逻辑，改图可以找我们，不额外收费。</p>
+    </details>
+    <details>
+      <summary><span class="q-n">Q04</span><span class="q-t">复尺为什么要收 ¥600？</span><span class="q-i"></span></summary>
+      <p class="a">因为复尺是一次真正的上门服务：两位同事、两小时、激光测距加人工校核，
+        量墙、梁、管道、门洞与地面平整度，回去还要出一套原始结构复核图。这笔钱在签约后全额抵扣。
+        我们不做「免费量房」，免费的量不出东西。</p>
+    </details>
+    <details>
+      <summary><span class="q-n">Q05</span><span class="q-t">老房子、格局奇怪的房子你们接吗？</span><span class="q-i"></span></summary>
+      <p class="a">接，而且这是我们的主力。愚园路那套 136㎡ 的老洋房，墙体倾斜最大处有 4cm，梁位也不规则。
+        这种房子不能套标准柜，必须现场复尺后一块板一块板地算。预算会比同面积新房高 8%–15%，我们在报价前会先讲清楚。</p>
+    </details>
+    <details>
+      <summary><span class="q-n">Q06</span><span class="q-t">售后怎么算？</span><span class="q-i"></span></summary>
+      <p class="a">柜体与安装两年质保，五金终身免费调校，板材质量问题只换不修。
+        报修走一个电话或微信，市区 48 小时内上门。2021 年至今我们一共收到 31 张售后工单，其中 26 张是五金调校。</p>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="s06">
+  <p class="sec__k"><b>06</b><i></i><span>到店 / VISIT</span></p>
+  <h2 class="sec__t">来店里坐坐，<br>带上你家的户型图</h2>
+  <p class="sec__lead">门店有一面 6 米长的实体样板墙：板材封边、五金手感、灯带色温，
+    都可以直接上手摸。不用预约，直接来。</p>
+
+  <dl class="visit">
+    <div>
+      <dt>地址</dt>
+      <dd><b>上海市徐汇区龙腾大道 2555 号 12 号楼 3F</b><br>
+        地铁 11 号线云锦路站 2 号口，步行 6 分钟。楼下有访客停车位，进门报「衍筑」。</dd>
+    </div>
+    <div>
+      <dt>电话与微信</dt>
+      <dd><b>021-6438 2200</b>（前台，工作日 10:00–19:00）<br>
+        微信 <b>yanzhu_design</b>，加的时候说一句「看了官网」，我们会优先安排设计师对接。</dd>
+    </div>
+    <div>
+      <dt>营业时间</dt>
+      <dd><b>周二 至 周日 10:00 – 19:00</b><br>
+        周一闭店（工厂日）。节假日客服在线，可正常预约量房。</dd>
+    </div>
+  </dl>
+
+  <figure class="siteplan">
+    <svg viewBox="0 0 1200 320" role="img" aria-label="门店位置示意：龙腾大道与云锦路站的关系">
+      <path d="M0 210 L1200 210" stroke="#1B262E" stroke-width="26"/>
+      <path d="M0 210 L1200 210" stroke="#93A1AA" stroke-width="1" stroke-dasharray="16 14" opacity=".5"/>
+      <path d="M760 0 L760 320" stroke="#1B262E" stroke-width="18"/>
+      <text x="560" y="196" fill="#93A1AA" font-family="Consolas,monospace" font-size="13" letter-spacing="2">龙腾大道</text>
+      <text x="772" y="30" fill="#93A1AA" font-family="Consolas,monospace" font-size="13" letter-spacing="2">云锦路</text>
+      <rect x="820" y="60" width="196" height="96" fill="rgba(216,242,90,.06)" stroke="#D8F25A" stroke-width="1"/>
+      <text x="832" y="88" fill="#EEF2F5" font-family="Consolas,monospace" font-size="14" letter-spacing="1">2555 号 12 号楼</text>
+      <text x="832" y="110" fill="#93A1AA" font-family="Consolas,monospace" font-size="12" letter-spacing="1">3F · 进门店</text>
+      <circle cx="600" cy="210" r="9" fill="#090C0F" stroke="#D8F25A" stroke-width="2"/>
+      <circle cx="600" cy="210" r="3" fill="#D8F25A"/>
+      <text x="600" y="252" fill="#EEF2F5" font-family="Consolas,monospace" font-size="14" text-anchor="middle" letter-spacing="1">云锦路站 2 号口</text>
+      <text x="600" y="274" fill="#93A1AA" font-family="Consolas,monospace" font-size="12" text-anchor="middle" letter-spacing="1">步行 420 米 · 约 6 分钟</text>
+      <path d="M600 210 L600 200 L820 200 L820 156" stroke="#D8F25A" stroke-width="1.5" fill="none" stroke-dasharray="8 6"/>
+      <text x="24" y="300" fill="#93A1AA" font-family="Consolas,monospace" font-size="11" letter-spacing="1.5">非精确比例 · 仅用于说明步行路线</text>
+    </svg>
+    <figcaption class="siteplan__cap">位置示意 · 制图 衍筑设计 · 非精确比例，仅用于说明步行路线</figcaption>
+  </figure>
+
+  <dl class="visit visit--wide" style="margin-top:0;border-top:0">
+    <div>
+      <dt>建议带上</dt>
+      <dd>① 户型图或购房时的平面图（没有也行，我们现场画）　② 家里常住人口与作息　③ 你现在的收纳痛点，越具体越好</dd>
+    </div>
+  </dl>
+
+  <div class="cta">
+    <a class="btn" href="tel:+862164382200">打电话预约复尺</a>
+    <a class="btn btn--ghost" href="#s03">先看报价逻辑</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__top">
+    <div>
+      <p class="foot__brand">衍筑设计<span>YANZHU DESIGN · 2013 年至今</span></p>
+    </div>
+    <div class="foot__legal">
+      全屋定制与室内设计工作室 · 上海徐汇<br>
+      © 2026 衍筑设计（上海）有限公司 · 沪 ICP 备 2013051628 号 · 沪公网安备 31010402006688 号<br>
+      广告 · 本页价格为 2026 年 1 月起执行的公开报价，如遇材料价格波动以门店当期报价单为准<br>
+      本页说明：单文件、零依赖、断网可用，没有外部字体或图片，图版都是页面内绘制的矢量图。
+      按 G（或点首屏右上角的「栅格」）可显形这一页的 4 / 8 / 12 栏栅格：每个元素都落在同一套列线上。
+    </div>
+  </div>
+
+  <div class="foot__tb">
+    <span>图名<b>衍筑设计 · 全页</b></span>
+    <span>图号<b>YZ-2026-10</b></span>
+    <span>比例<b>NTS · 非比例</b></span>
+    <span>出图<b>2026-10-28</b></span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
+  var pan = document.getElementById('pan');
+  var svg = document.getElementById('sheetSvg');
+  var W = 0, H = 0, spanH = 0;
+
+  function el(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  /* 轴网：定长循环生成，没有随机数——量出来的就是发出去的那一张。 */
+  function buildSheet(){
+    W = window.innerWidth; H = window.innerHeight;
+    var docH = Math.max(document.documentElement.scrollHeight - H, 1);
+    spanH = H + Math.min(docH * 0.18, 5200) + 120;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + spanH);
+    svg.setAttribute('width', W); svg.setAttribute('height', spanH);
+
+    while (pan.firstChild) pan.removeChild(pan.firstChild);
+    var g = el('g', {}), y, x;
+
+    for (x = 0; x <= W; x += 96) g.appendChild(el('line', {x1:x, y1:0, x2:x, y2:spanH, class:'axis'}));
+    for (y = 0; y <= spanH; y += 120) g.appendChild(el('line', {x1:0, y1:y, x2:W, y2:y, class:'level'}));
+    for (y = 0; y <= spanH; y += 40){
+      g.appendChild(el('line', {x1:0, y1:y, x2:(y % 200 === 0 ? 16 : 8), y2:y, class:'tick'}));
+    }
+    pan.appendChild(g);
+    applyPan();
+  }
+
+  var lastY = 0;
+  function applyPan(){
+    pan.setAttribute('transform', 'translate(0,' + (-(reduce ? 0 : Math.round(lastY * 0.18))) + ')');
+  }
+
+  var links = [].slice.call(document.querySelectorAll('.idx a'));
+  var secs = [].slice.call(document.querySelectorAll('section.sec'));
+  function update(){
+    var mid = lastY + window.innerHeight * 0.42, cur = null;
+    for (var i = 0; i < secs.length; i++){
+      var s = secs[i];
+      if (mid >= s.offsetTop && mid < s.offsetTop + s.offsetHeight) { cur = s; break; }
+    }
+    for (var j = 0; j < links.length; j++){
+      links[j].classList.toggle('is-on', !!cur && links[j].getAttribute('data-idx') === cur.id);
+    }
+  }
+
+  window.addEventListener('scroll', function(){
+    lastY = window.scrollY || document.documentElement.scrollTop;
+    applyPan();          /* 无 rAF 也要跟着滚动换画面 */
+    update();
+  }, {passive:true});
+
+  /* 位置图在手机上只留「站—店」这一段：整张 1200 宽的图缩到 350 会把标注压成 4px。 */
+  function fitSitePlan(){
+    var sp = document.querySelector('.siteplan svg');
+    if (!sp) return;
+    sp.setAttribute('viewBox', window.innerWidth < 760 ? '490 10 530 290' : '0 0 1200 320');
+  }
+
+  window.addEventListener('resize', function(){ buildSheet(); fitSitePlan(); update(); });
+
+  /* 栅格显形：4 / 8 / 12 / 关 */
+  var STEPS = [0, 4, 8, 12];
+  var gi = 0;
+  var over = document.getElementById('gridover');
+  var cols = document.getElementById('gridcols');
+  var tag = document.getElementById('gridtag');
+  var btn = document.getElementById('gridbtn');
+  function grid(n){
+    gi = STEPS.indexOf(n) >= 0 ? STEPS.indexOf(n) : 0;
+    var k = STEPS[gi];
+    while (cols.firstChild) cols.removeChild(cols.firstChild);
+    if (k){
+      cols.style.gridTemplateColumns = 'repeat(' + k + ', minmax(0,1fr))';
+      for (var i = 0; i < k; i++) cols.appendChild(document.createElement('span'));
+    }
+    over.classList.toggle('is-on', k > 0);
+    tag.textContent = k ? String(k) : '关';
+    btn.setAttribute('aria-pressed', k ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function(){ grid(STEPS[(gi + 1) % STEPS.length]); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'G' || e.key === 'g'){
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      grid(STEPS[(gi + 1) % STEPS.length]);
+    }
+  });
+
+  buildSheet();
+  fitSitePlan();
+  update();
+})();
+</script>
+</body>
+</html>

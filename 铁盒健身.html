@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>铁盒健身 IRONBOX · 拳击与力量训练馆 · 杭州拱墅绍兴路</title>
+<meta name="description" content="铁盒健身 IRONBOX：杭州拱墅 320㎡ 拳击与力量训练馆。6 台深蹲架、4 个硬拉台、12 人小班拳击课。价格全部上墙，不办卡推销。">
+<meta name="theme-color" content="#FFFFFF">
+<!-- JS 可用时才启用隐藏态：脚本被拦或断网时页面完整可读 -->
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   铁盒健身 IRONBOX —— 新粗野 Neubrutalism
+   规则：3px 直角黑框 / 0 圆角 / 0-blur 硬投影 / 四色 / 等宽承载标签
+   字号 12·14·16·20·28·32·40 + 两处超大（首屏标题 / 页脚字标）
+   间距 4·8·12·16·24·32·48·64
+   ------------------------------------------------------------
+   这一版补的是「纸底页没有暗部」：全页九成是白的时候，先给它黑 ——
+   顶栏反色、开馆信息走全幅黑带、黑带下沿溶解成半调网点；
+   每一幕起头一枚实心橙方块（幕次印），而不是又一圈发丝线。
+   ============================================================ */
+:root{
+  /* 颜色：四色。纯黑不解释，对比本身就是含义；灰色只给次级正文 */
+  --paper:#FFFFFF;
+  --ink:#000000;
+  --ink-soft:#5A5A5A;        /* 次级文字，深于 #767676，保证 4.5:1 以上 */
+  --accent:#FF3B00;          /* 全站唯一强调色，只做「色块底+黑字」「规则线」「套印错位」 */
+
+  /* 描边刻度：只允许 2px / 3px / 5px 三种 */
+  --b2:2px; --b3:3px; --b5:5px;
+  /* 间距刻度：4 的倍数 */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  /* 字号七档 + 两处超大：跨度靠「断裂」而不是靠多档。
+     这六个变量是骨架档；第七档 32px 是首屏副题自己那一条（.hero__sub），
+     刻意不抽成全局变量 —— 它只服务首屏，抽出来就成了「人人都能用的一档」。 */
+  --f1:12px; --f2:14px; --f3:16px; --f4:20px; --f5:28px; --f6:40px;
+  /* display：首屏标题。原先是 5rem(80px)，只比节标题(40px)大 2 倍 —— 那不算层级断裂。
+     1440 下这一档落到 132px，与最小的 12px 拉丁小标差 11 倍。 */
+  --f7:clamp(3rem,10.5vw,8.25rem);
+  --h2:clamp(1.75rem,4.6vw,2.5rem);           /* 节标题 */
+  --h3:clamp(1.25rem,3vw,1.75rem);
+
+  /* 零外链字体：这两行栈本身就是风格声明 */
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+
+  --wrap:1180px;
+  --pad:clamp(16px,4vw,40px);
+  --hard:6px;                 /* 硬阴影位移量，全站统一 */
+  --ease-write:cubic-bezier(.333,0,.667,1);   /* 舞台图版 900ms 交叉淡入的缓动，对称的「书写感」 */
+}
+*{box-sizing:border-box;border-radius:0}   /* 零圆角是第一原则 */
+/* ⚠️ 底色必须写在 html 上、body 必须透明：下面那层 z-index:-1 的纸纹是
+   画在 body 背景**之下**的，body 一旦带背景色，整层纸纹会被原地盖死。 */
+html{-webkit-text-size-adjust:100%;scroll-padding-top:88px;background:var(--paper)}  /* 锚点跳转时给粘性顶栏留位 */
+body{
+  margin:0;background:transparent;color:var(--ink);
+  font-family:var(--sans);font-size:var(--f3);line-height:1.8;
+  font-weight:400;
+}
+
+/* ---- 纸的材质：「白」不是一种白 ----
+   暗底页那句「黑不是一种颜色，是一间被照亮的屋子」翻到纸底页上，
+   对应的是这一层：两处暖光 + 一条自左上来的走向 + 一层网点肌理。
+   固定定位，所以它不随页面滚 —— 内容在一块「活的纸」上面走。
+   上限锁死：最暗处也只有强调色 7% + 黑 5.5% 的染，正文对比度仍 ≥5.5:1。 */
+.paper{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.paper::before{                     /* 两处暖光 + 一条走向 */
+  content:"";position:absolute;inset:-12%;
+  background:
+    radial-gradient(58% 46% at 100% 0%,   rgba(255,59,0,.07), transparent 62%),
+    radial-gradient(54% 44% at 0% 100%,   rgba(255,59,0,.05), transparent 66%),
+    linear-gradient(112deg, rgba(0,0,0,.035) 0 16%, rgba(0,0,0,0) 44% 100%);
+}
+.paper::after{                      /* 网点肌理：与三块图版里的半调同一套语汇 */
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle at 50% 50%, rgba(0,0,0,.055) 1.15px, transparent 1.25px);
+  background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(135% 105% at 92% 0%, #000 6%, rgba(0,0,0,.45) 44%, transparent 78%);
+          mask-image:radial-gradient(135% 105% at 92% 0%, #000 6%, rgba(0,0,0,.45) 44%, transparent 78%);
+}
+
+/* ---- 活的背景：七块整屏图版（stage + 薄纱，无 field） ----
+   内容后面始终铺着一整幅画，滚到每一幕换一块（逐幕交叉淡入，不是逐格）。
+   层次按 z-index 明排：html 画布底 → .stage(-2，图版+薄纱) → .paper(-1) → 正文。
+   图版必须夹在 .paper 之上、正文之下 —— 只留负 z-index 这一条路
+   （fixed 元素一旦给 z-index:0，绘制顺序就排到流内元素之后，图版会盖住字）。
+   ⚠️ 本页 .plate 已被三块 figure 图版占用（.plate{border:3px solid ink;background:#FFF}），
+      舞台图版一律用 .bgplate；本节绝不许出现对 .plate 的新规则 ——
+      撞名会给整屏套一层 3px 黑框白底。
+   ⚠️ .stage::after 那层薄纱不是装饰：它是**对比度地板**。次级灰 --ink-soft
+      （#5A5A5A）的地板是 209/255，图版画得再密再深，都由这层把地面兜回去。
+      三档全用纯白 #FFFFFF（P=255 恒定，全版一条红线），不掺暖色 ——
+      掺暖就等于给「颜色 4 色」的纪律加第五支颜料，别做。 */
+.stage{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.stage__plates{position:absolute;inset:0}
+.bgplate{position:absolute;inset:0;opacity:0;transition:opacity 900ms var(--ease-write)}
+.bgplate svg{width:100%;height:100%}
+.bgplate.is-on{opacity:1}
+/* 纸色薄纱：168deg —— 0% 端在画面上方，各幕标题所在的顶部拿到最厚的纱；
+   画面下端纱最薄、图看得最清。值照抄参照页（.64/.54/.46），一个不动。 */
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(168deg, rgba(255,255,255,.64) 0%, rgba(255,255,255,.54) 40%, rgba(255,255,255,.46) 100%);
+}
+/* 没 JS：交叉淡入不存在，就让第一块常显 —— 拦截/断网时背景照样是「活」的那一张 */
+html:not(.js) .bgplate:first-child{opacity:1}
+@media (prefers-reduced-motion:reduce){ .bgplate{transition:none} }
+
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul{padding:0;list-style:none}
+/* 展开指示器全站统一：先杀掉浏览器原生三角，再统一用 +/— 自绘 */
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+/* 粗方框既是可达性也是流派本身，不要删掉，要留着 */
+:focus-visible{outline:4px solid var(--accent);outline-offset:2px}
+
+/* ---- 通用容器与节 ---- */
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad)}
+.sec{padding-block:var(--s8)}
+/* 节与节之间：一条 3px 黑规则线，不是灰发丝线 */
+.rule{border:0;border-top:var(--b3) solid var(--ink);margin:0}
+
+/* ---- 等宽标签：本流派的「脊柱」 ---- */
+.tag{
+  display:inline-block;font-family:var(--mono);font-size:var(--f1);font-weight:700;
+  border:var(--b2) solid var(--ink);padding:3px 8px;line-height:1.6;
+  font-variant-numeric:tabular-nums;
+}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---- 节标题：静态套印错位，绝不动画（偏移锁在 4px） ---- */
+.h2{
+  font-size:var(--h2);font-weight:900;line-height:1.1;letter-spacing:0;
+  text-shadow:4px 4px 0 var(--accent);overflow-wrap:anywhere;
+}
+.h3{font-size:var(--h3);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.lead{font-size:var(--f3);line-height:1.85;color:var(--ink-soft);max-inline-size:34em}
+/* 节标题组：幕次橙印 + 标题。
+   每一幕都该有一个真焦点 —— 一枚**实心色块**，而不是又一圈发丝线。 */
+.sec__hd{display:grid;gap:var(--s4);margin-bottom:var(--s6)}
+@media (min-width:760px){
+  .sec__hd{grid-template-columns:auto minmax(0,1fr);gap:var(--s6);align-items:start}
+}
+.sec__hdtx{display:grid;gap:var(--s4);align-content:start}
+.sec__no{
+  display:grid;place-items:center;
+  inline-size:clamp(5rem,8vw,7.5rem);block-size:clamp(5rem,8vw,7.5rem);
+  background:var(--accent);color:var(--ink);
+  box-shadow:var(--hard) var(--hard) 0 var(--ink);   /* 与按钮同一套 0-blur 硬投影 */
+  font-family:var(--mono);font-size:var(--f6);font-weight:900;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+}
+
+/* ---- 硬阴影按钮：wrapper 是真黑块，面层只看按下位移 ----
+   阴影「消失」的错觉全程只动 transform，没有任何 box-shadow 动画 */
+.btn{
+  position:relative;display:inline-block;background:var(--ink);
+  text-decoration:none;vertical-align:top;
+}
+.btn__face{
+  display:block;background:var(--paper);border:var(--b3) solid var(--ink);
+  padding:14px 20px;font-weight:800;font-size:var(--f3);line-height:1.3;
+  min-height:44px;transform:translate(calc(var(--hard)*-1),calc(var(--hard)*-1));
+  transition:transform .12s ease-out;      /* 只动 transform */
+}
+.btn:active .btn__face{transform:translate(0,0)}
+.btn--accent .btn__face{background:var(--accent)}
+
+/* ---- 可见网格：分隔线就是容器的 gap（黑底 + 白格） ----
+   改一个数字就重排全页；不给单元格加边框，那会产生双线与不均角 */
+.lines{
+  display:grid;gap:var(--b2);background:var(--ink);border:var(--b3) solid var(--ink);
+  grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); /* 绝不写裸 1fr */
+}
+.lines>*{background:var(--paper);padding:var(--s5);min-width:0;overflow-wrap:anywhere}
+@media (min-width:640px){ .lines{--cols:2} }
+@media (min-width:960px){ .lines{--cols:3} }
+/* 教练那 4 张卡配 3 列会剩一个空格子 —— 那块空黑既不是内容也不是装饰，
+   在一屏 19.5% 的面积上看着像页面崩了。4 张卡配 2 列才是整的。
+   三段/两段选择器 (0,2,0) 稳压上面两条媒体查询里的 (0,1,0)；关进媒体查询是为了
+   不一路管到手机上（那里必须回到单列）。 */
+@media (min-width:640px){ .lines.lines--2{--cols:2} }
+
+/* ---- 斜纹危险条：全页 ≤2 处，角度与条纹宽度已改（不撞任何成衣商标） ---- */
+.hazard{
+  height:24px;border-block:var(--b3) solid var(--ink);
+  background-image:repeating-linear-gradient(30deg,var(--accent) 0 9px,transparent 9px 21px);
+}
+
+/* ---- 无缝跑马灯：内容复制两遍，位移 -50% ----
+   自动滚动 >5s，按 WCAG 2.2.2 页面须自带暂停入口：右端常驻一个
+   可 Tab 到的暂停按钮。2026-11-01：用户要求「开跑」——鼠标悬停不再停，
+   键盘焦点落在按钮上也不再自动停（否则按「继续」后焦点仍把动画按住）；
+   停/继续只由按钮的 .is-paused 决定。触屏同样滚动，按钮保留。 */
+.mq{
+  position:relative;
+  background:var(--accent);border-block:var(--b3) solid var(--ink);
+  overflow:hidden;padding-block:var(--s3);
+}
+.mq__track{
+  display:flex;width:max-content;
+  animation:mqMove 26s linear infinite;
+  will-change:transform;
+}
+/* 只有按钮的 .is-paused 能停；悬停 / 焦点不再自动停 */
+.mq.is-paused .mq__track{animation-play-state:paused}
+@keyframes mqMove{ to{ transform:translate3d(-50%,0,0) } }  /* 只有 transform */
+/* 暂停控件：白底黑字压在色带右端，焦点环（橙色）在白底上才看得见 */
+.mq__ctrl{
+  position:absolute;top:0;bottom:0;right:0;z-index:2;
+  display:flex;align-items:center;
+  background:var(--paper);border-left:var(--b3) solid var(--ink);
+}
+.mq__pause{
+  height:100%;min-height:44px;min-width:44px;   /* 触控目标 ≥44px */
+  border:0;background:transparent;color:var(--ink);cursor:pointer;
+  font-family:var(--mono);font-size:var(--f1);font-weight:700;
+  padding:0 var(--s3);
+}
+.mq__pause:hover{background:var(--accent)}
+/* 外描边会被 overflow:hidden 裁掉，焦点环改画在框内 */
+.mq__pause:focus-visible{outline-offset:-4px}
+.mq__seg{display:flex;align-items:center;white-space:nowrap}
+.mq__it{
+  font-family:var(--mono);font-size:var(--f2);font-weight:700;color:var(--ink);
+  padding-inline:var(--s5);
+}
+.mq__sep{font-family:var(--mono);font-size:var(--f2);color:var(--ink)}
+/* 无 JS：按钮点了也不会动，就不让内容自动跑；退回换行静态版，文字全在 */
+html:not(.js) .mq__track{animation:none;width:auto;flex-wrap:wrap;white-space:normal}
+html:not(.js) .mq__seg{flex-wrap:wrap;white-space:normal}
+html:not(.js) .mq__copy{display:none}
+html:not(.js) .mq__it{padding-inline:0 var(--s5)}
+html:not(.js) .mq__ctrl{display:none}
+
+/* ---- 顶部栏：反色。既是白纸的上边框，也是全页第一块实心黑 ----
+   白底页缺的「压得住版面的深色」从这里开始，到页脚收口。 */
+.top{
+  position:sticky;top:0;z-index:50;background:var(--ink);
+  border-bottom:var(--b3) solid var(--accent);
+}
+.top__in{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4);
+  padding-block:var(--s3);
+}
+/* flex:none 不能省：默认 flex:0 1 auto 会让站名被右侧导航挤窄，
+   中文于是在字与字之间断行（「铁盒健 / 身」）。导航本来就是「可横滚的单行」，
+   该退让的是它，不是字标。 */
+.brand{display:flex;align-items:center;gap:var(--s3);text-decoration:none;margin-right:auto;flex:none}
+.brand__mk{width:34px;height:34px;border:var(--b3) solid var(--paper);background:var(--accent);flex:none}
+.brand__tx{font-weight:900;font-size:var(--f4);line-height:1.2;color:var(--paper)}
+.brand__tx small{display:block;font-family:var(--mono);font-size:var(--f1);font-weight:700;line-height:1.5;color:rgba(255,255,255,.72)}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.nav a{
+  font-family:var(--mono);font-size:var(--f2);font-weight:700;text-decoration:none;
+  border:var(--b2) solid var(--paper);padding:10px 12px;display:block;color:var(--paper);
+}
+/* 悬停反白：橙底上必须是黑字（白字在 #FF3B00 上只有 3.57:1，过不了 AA） */
+.nav a:hover,.nav a:focus-visible{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+
+/* 中屏以下：导航收成一条横向可滚的单行，顶栏不再折成三行 */
+@media (max-width:899px){
+  .top__in{flex-wrap:nowrap;padding-block:var(--s2)}
+  .nav{
+    flex:0 1 auto;flex-wrap:nowrap;min-width:0;overflow-x:auto;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .nav::-webkit-scrollbar{display:none}   /* 隐藏滚动条，但保留滚动 */
+  .nav a{
+    flex:none;white-space:nowrap;padding:9px 11px;line-height:1.4;
+    display:flex;align-items:center;min-height:44px;   /* 触控目标 ≥ 44px */
+  }
+  .nav a:focus-visible{outline-offset:-4px}   /* 同上：滚动容器内改画内描边 */
+}
+/* 小屏：顶栏不粘，永久占位与遮挡锚点标题的问题一并消失 */
+@media (max-width:639px){
+  html{scroll-padding-top:12px}
+  .top{position:static}            /* 整条约 55px，且不再常驻首屏 */
+  .top__in{padding-block:var(--s1)}
+  .brand__mk{width:28px;height:28px}
+  .brand__tx{font-size:var(--f3)}
+}
+
+/* ---- 首屏 ---- */
+.hero{padding-block:var(--s7) var(--s6)}
+.hero__grid{display:grid;gap:var(--s6);grid-template-columns:minmax(0,1fr)}
+/* 多列一律包 minmax(0,…)：裸 1fr 的隐式 min-content 下限会被长中文撑爆 */
+@media (min-width:900px){ .hero__grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start} }
+.hero__kicker{
+  font-family:var(--mono);font-size:var(--f1);font-weight:700;
+  border:var(--b2) solid var(--ink);display:inline-block;padding:4px 8px;margin-bottom:var(--s4);
+}
+.hero__title{
+  font-size:var(--f7);font-weight:900;line-height:1.05;
+  text-shadow:5px 5px 0 var(--accent);overflow-wrap:anywhere;
+}
+.hero__sub{
+  font-size:clamp(1.25rem,4.2vw,2rem);font-weight:800;line-height:1.2;margin-top:var(--s2);
+  overflow-wrap:anywhere;
+}
+.hero__p{margin-top:var(--s4);max-inline-size:32em;color:var(--ink-soft);line-height:1.85}
+.hero__cta{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
+
+/* ---- 开馆信息带：全幅实心黑 ----
+   原先这四条是白底上的一行小字，全页最大的空缺就是「没有一处深色压得住版面」。
+   搬出首屏网格、走全幅黑带之后，它同时是三件事：一块深色、一个衬线外的字号断层、
+   一处真焦点（28px 等宽数字站在纯黑上）。 */
+.band{background:var(--ink);color:var(--paper);padding-block:var(--s6)}
+.band__in{display:grid;gap:var(--s4) var(--s6);grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.band__k{display:block;font-family:var(--mono);font-size:var(--f1);font-weight:700;color:var(--accent);letter-spacing:.02em}
+.band__v{display:block;font-family:var(--mono);font-size:var(--f5);font-weight:900;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums}
+
+/* ---- 溶解带：黑 → 半调网点 → 白 ----
+   底是一条黑到白的线性走向，上面压一层被遮罩掉的黑网点。
+   全页唯一一处**中间调** —— 其余地方不是白就是黑，这就是「平」的来源。
+   只出现一次：装饰带按「处」计数，不是铺满。 */
+.dissolve{
+  position:relative;height:clamp(44px,6vw,72px);
+  background:linear-gradient(180deg,var(--ink) 0%,var(--ink-soft) 58%,var(--paper) 100%);
+}
+.dissolve::after{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle at 50% 50%, var(--ink) 2.2px, transparent 2.3px);
+  background-size:12px 12px;
+  -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.12) 0%, #000 46%, transparent 100%);
+          mask-image:linear-gradient(180deg, rgba(0,0,0,.12) 0%, #000 46%, transparent 100%);
+}
+
+/* 贴纸：全页带旋转的元素 ≤3 个，角度各不相同 */
+.sticker{
+  display:inline-block;background:var(--accent);border:var(--b3) solid var(--ink);
+  font-weight:900;font-size:var(--f2);padding:6px 10px;line-height:1.4;
+}
+.sticker--a{transform:rotate(-2deg)}
+.sticker--b{transform:rotate(1.5deg)}
+.plate{border:var(--b3) solid var(--ink);background:var(--paper)}
+.plate--key{border-width:var(--b5)}          /* 全站唯一一处 5px 描边：首屏主图版 */
+.plate__cap{
+  font-family:var(--mono);font-size:var(--f1);font-weight:700;
+  border-top:var(--b3) solid var(--ink);padding:6px 10px;color:var(--ink-soft);
+}
+/* 窄屏下宽 viewBox 图版横向可滚，标注不被缩到读不出来 */
+@media (max-width:640px){
+  .plate__scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .plate__scroll>svg{width:100%;max-width:none}
+  .plate--plan .plate__scroll>svg{min-width:600px}   /* 720 宽的平面图 */
+  .plate--map .plate__scroll>svg{min-width:400px}
+}
+
+/* ---- 价目表：等宽数字 + tabular-nums，右边缘像收据一样对齐 ---- */
+.ledger{display:grid;gap:var(--b2);background:var(--ink);border:var(--b3) solid var(--ink)}
+.ledger__row{
+  display:grid;grid-template-columns:minmax(0,1fr) 10ch;gap:var(--s4);
+  background:var(--paper);padding:14px var(--s4);align-items:baseline;
+}
+.ledger__row--hd{background:var(--accent);font-weight:900;font-size:var(--f2);font-family:var(--mono)}
+.ledger__n{font-weight:800;font-size:var(--f3);overflow-wrap:anywhere}
+.ledger__d{display:block;font-family:var(--mono);font-size:var(--f1);font-weight:400;color:var(--ink-soft);margin-top:2px;line-height:1.6}
+.ledger__p{font-family:var(--mono);font-size:var(--f4);font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:anywhere}
+.ledger__p small{display:block;font-size:var(--f1);font-weight:400;color:var(--ink-soft)}
+
+/* ---- 课表 ---- */
+.tt{display:grid;gap:var(--b2);background:var(--ink);border:var(--b3) solid var(--ink)}
+/* 等宽基准必须落在行元素上：ch 按元素自身字体解析，
+   表头与正文若字体不同，7.5ch 会算出两个宽度，第二列就会错位 */
+.tt__r{
+  display:grid;grid-template-columns:7.5ch minmax(0,1fr);gap:var(--s4);
+  background:var(--paper);padding:12px var(--s4);align-items:baseline;
+  font-family:var(--mono);font-size:var(--f2);
+}
+.tt__r--hd{background:var(--accent);font-weight:900}
+.tt__t{font-weight:700;font-variant-numeric:tabular-nums}
+.tt__b{font-family:var(--sans);font-size:var(--f3);overflow-wrap:anywhere}
+.tt__b em{font-style:normal;font-family:var(--mono);font-size:var(--f1);color:var(--ink-soft);display:block}
+
+/* ---- FAQ：原生 details，零 JS ---- */
+.faq{border-top:var(--b3) solid var(--ink)}
+.faq details{border-bottom:var(--b3) solid var(--ink)}
+.faq summary{
+  display:flex;gap:var(--s4);align-items:center;padding:var(--s4) 0;
+  font-weight:800;font-size:var(--f5);line-height:1.3;list-style:none;   /* 问题比答案大一档半 */
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--mono);margin-left:auto;font-weight:900;font-size:var(--f4)}
+.faq details[open] summary::after{content:"—"}
+.faq summary:hover{background:var(--accent)}
+/* 幕次印的小号版本：每一条问答起头一枚实心橙方块 */
+.faq__i{
+  font-family:var(--mono);font-size:var(--f1);font-weight:700;flex:none;
+  background:var(--accent);border:var(--b2) solid var(--ink);padding:3px 7px;
+}
+.faq__a{padding:0 0 var(--s5);max-inline-size:46em;color:var(--ink-soft);line-height:1.85;overflow-wrap:anywhere}
+
+/* ---- 页脚：全页唯一一块反色块 ---- */
+.foot{background:var(--ink);color:var(--paper);padding-block:var(--s7)}
+.foot a{color:var(--paper)}
+.foot__grid{display:grid;gap:var(--s6);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.foot h3{font-size:var(--f3);font-weight:900;margin-bottom:var(--s3)}
+.foot .mono{color:var(--paper)}
+.foot__r{font-family:var(--mono);font-size:var(--f2);line-height:2;font-variant-numeric:tabular-nums}
+.rules{margin-top:var(--s6);border:var(--b3) solid var(--paper)}
+.rules summary{
+  display:flex;align-items:baseline;gap:var(--s3);
+  padding:var(--s3) var(--s4);font-family:var(--mono);font-weight:700;font-size:var(--f2);
+}
+.rules summary::after{content:"+";margin-left:auto;font-weight:900;font-size:var(--f4)}  /* 与 FAQ 同一套语言 */
+.rules[open] summary::after{content:"—"}
+.rules summary:hover{background:var(--paper);color:var(--ink)}
+.rules__b{padding:0 var(--s4) var(--s4);font-family:var(--mono);font-size:var(--f1);line-height:2}
+.rules__b dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s4)}
+.rules__b dt{font-weight:700}
+.rules__b dd{margin:0;text-align:right}
+/* 页脚巨型字标：全页最大的东西放在最后收口。
+   橙色实心笔画压在纯黑上 —— 强调色挣面积只能靠实心块，这是它在这一页上最大的一块。 */
+.foot__mark{
+  font-family:var(--mono);font-weight:900;line-height:.86;letter-spacing:-.02em;
+  font-size:clamp(2.5rem,15vw,13.5rem);
+  color:var(--accent);margin-top:var(--s7);overflow-wrap:anywhere;
+}
+.copy{
+  margin-top:var(--s5);padding-top:var(--s4);border-top:var(--b2) solid var(--paper);
+  font-family:var(--mono);font-size:var(--f1);line-height:1.9;
+}
+
+/* ---- 揭示动效：只动 opacity / transform，隐藏态写在 html.js 之下 ---- */
+.js .rv{
+  opacity:0;transform:translateY(14px);
+  transition:opacity .45s cubic-bezier(.2,.7,.3,1),transform .45s cubic-bezier(.2,.7,.3,1);
+  transition-delay:calc(var(--i,0) * 70ms);
+}
+.js .rv.in{opacity:1;transform:none}
+
+/* ---- 减弱动效：直接覆盖成终态，不是把时长改成 0.01s ---- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .js .rv{opacity:1;transform:none}
+  .mq__track{animation:none;width:auto;flex-wrap:wrap;white-space:normal}
+  .mq__seg{flex-wrap:wrap;white-space:normal}
+  .mq__copy{display:none}          /* 复制体本来只为无缝，静止后没必要重复一遍 */
+  .mq__it{padding-inline:0 var(--s5)}
+  .mq__ctrl{display:none}          /* 已不滚动，暂停按钮失去意义 */
+  .btn__face{transform:translate(calc(var(--hard)*-1),calc(var(--hard)*-1))}
+}
+
+/* ---- 触屏（无 hover）：也保持滚动；暂停按钮保留（44px 触控目标） ----
+   2026-11-01：原来这里把跑马灯停住并换行；用户要求「开跑」，改为与桌面同一套滚动。 */
+
+/* ---- 跳到主内容 ---- */
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--ink);padding:12px 16px;font-weight:800;z-index:99}
+.skip:focus{left:0}
+</style>
+</head>
+<body>
+<div class="paper" aria-hidden="true"></div>
+
+<!-- ===== 活的背景：七块整屏图版，滚到每一幕换一块（交叉淡入，不是逐格） =====
+     全部内联 SVG，零外部请求。图版统一 viewBox 0 0 1440 900 + slice，
+     所以任何视口下都铺满、不留边。地面亮度由 .stage::after 那层纸色薄纱兜住。
+     ⚠️ 本页 .plate 已被三块 figure 图版占用 —— 舞台图版一律 .bgplate。
+     ⚠️ 这块本身是 aria-hidden 的纯装饰 —— 没有任何信息只存在于背景里。
+     ⚠️ 当前七块是**占位**（空 rect，只保证「换版」成立）；每块的母题、元素与
+        笔画深度红线见 D:/aijiaoben/_plates/铁盒健身/BRIEF.json 的 plates[]，
+        图版内 id 一律加 tbn- 前缀（n=1..7），绝不可写 ht1/ht2/ht3。 -->
+<div class="stage" aria-hidden="true">
+  <div class="stage__plates" id="stagePlates">
+    <div class="bgplate" data-plate="0">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <radialGradient id="p1-ground" cx=".5" cy=".5" r=".72">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".415" stop-color="#FFFFFF"/><stop offset=".52" stop-color="#F2F2F2"/><stop offset=".62" stop-color="#E2E2E2"/><stop offset=".76" stop-color="#D6D6D6"/><stop offset="1" stop-color="#D2D2D2"/>
+    </radialGradient>
+    <radialGradient id="p1-cg" cx=".5" cy=".5" r=".7">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="p1-cg2" cx=".5" cy=".5" r=".6">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
+    </radialGradient>
+    <mask id="p1-corner" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+    <rect width="1440" height="900" fill="url(#p1-cg)"/>
+    </mask>
+    <mask id="p1-corner2" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+    <rect width="1440" height="900" fill="url(#p1-cg2)"/>
+    </mask>
+    <pattern id="p1-d7" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.05" fill="#000"/></pattern>
+    <pattern id="p1-d8" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="#000"/></pattern>
+    <pattern id="p1-d12" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#000"/></pattern>
+    <pattern id="p1-d14" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#000"/></pattern>
+    <pattern id="p1-hatch" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" fill="none" stroke="#000" stroke-width=".7"/></pattern>
+    <pattern id="p1-rule" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 4.5h9" fill="none" stroke="#000" stroke-width=".6"/></pattern>
+    <radialGradient id="p1-recess" gradientUnits="userSpaceOnUse" cx="720" cy="450" r="108">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".55" stop-color="#000" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".06"/>
+    </radialGradient>
+    <mask id="p1-bandO" maskUnits="userSpaceOnUse" x="560" y="290" width="320" height="320">
+    <circle cx="720" cy="450" r="150" fill="#fff"/><circle cx="720" cy="450" r="128" fill="#000"/>
+    </mask>
+    <mask id="p1-bandI" maskUnits="userSpaceOnUse" x="560" y="290" width="320" height="320">
+    <circle cx="720" cy="450" r="128" fill="#fff"/><circle cx="720" cy="450" r="108" fill="#000"/>
+    </mask>
+    <mask id="p1-band2" maskUnits="userSpaceOnUse" x="520" y="250" width="400" height="400">
+    <circle cx="720" cy="450" r="188" fill="#fff"/><circle cx="720" cy="450" r="150" fill="#000"/>
+    </mask>
+    </defs>
+    <rect width="1440" height="900" fill="url(#p1-ground)"/>
+    <rect width="1440" height="900" fill="url(#p1-d7)" opacity=".07"/>
+    <rect width="1440" height="900" fill="url(#p1-d8)" opacity=".10" mask="url(#p1-corner)"/>
+    <rect width="1440" height="900" fill="url(#p1-d14)" opacity=".07" mask="url(#p1-corner2)"/>
+    <rect x="0" y="0" width="1440" height="30" fill="url(#p1-rule)" opacity=".16"/>
+    <rect x="0" y="870" width="1440" height="30" fill="url(#p1-d12)" opacity=".18"/>
+    <rect x="0" y="0" width="30" height="900" fill="url(#p1-hatch)" opacity=".12"/>
+    <rect x="1410" y="0" width="30" height="900" fill="url(#p1-hatch)" opacity=".12"/>
+    <rect x="560" y="290" width="320" height="320" fill="url(#p1-d12)" opacity=".28" mask="url(#p1-bandI)"/>
+    <rect x="560" y="290" width="320" height="320" fill="url(#p1-d14)" opacity=".22" mask="url(#p1-bandO)"/>
+    <rect x="520" y="250" width="400" height="400" fill="url(#p1-d12)" opacity=".12" mask="url(#p1-band2)"/>
+    <circle cx="720" cy="450" r="108" fill="url(#p1-recess)"/>
+    <circle cx="720" cy="450" r="150" fill="none" stroke="#000" stroke-width="1" opacity=".14"/>
+    <circle cx="720" cy="450" r="110" fill="none" stroke="#000" stroke-width="1" opacity=".16"/>
+    <circle cx="720" cy="450" r="190" fill="none" stroke="#000" stroke-width="1.5" opacity=".14"/>
+    <circle cx="720" cy="450" r="42" fill="none" stroke="#000" stroke-width="2.5" opacity=".24"/>
+    <circle cx="720" cy="450" r="8" fill="#FF3B00" opacity=".4"/>
+    <g transform="translate(720 450)" stroke="#000" stroke-width="1" opacity=".13">
+    <line x1="200" y1="0" x2="212" y2="0"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(30)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(60)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(90)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(120)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(150)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(180)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(210)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(240)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(270)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(300)"/>
+    <line x1="200" y1="0" x2="212" y2="0" transform="rotate(330)"/>
+    </g>
+    <line x1="60" y1="450" x2="530" y2="450" stroke="#000" stroke-width="1.5" opacity=".18"/>
+    <circle cx="480" cy="450" r="46" fill="none" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <circle cx="480" cy="450" r="28" fill="none" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <circle cx="480" cy="450" r="14" fill="none" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <line x1="910" y1="420" x2="1380" y2="420" stroke="#000" stroke-width="1.5" opacity=".18"/>
+    <circle cx="1330" cy="420" r="34" fill="none" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <circle cx="1330" cy="420" r="18" fill="none" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <circle cx="1330" cy="420" r="9" fill="none" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <line x1="310" y1="190" x2="1130" y2="190" stroke="#000" stroke-width="2.5" opacity=".18"/>
+    <line x1="270" y1="230" x2="270" y2="670" stroke="#000" stroke-width="2.5" opacity=".18"/>
+    <line x1="1170" y1="230" x2="1170" y2="670" stroke="#000" stroke-width="2.5" opacity=".18"/>
+    <line x1="310" y1="710" x2="1130" y2="710" stroke="#000" stroke-width="2.5" opacity=".18"/>
+    <line x1="310" y1="190" x2="450" y2="50" stroke="#000" stroke-width="2.5" opacity=".15"/>
+    <line x1="1130" y1="190" x2="990" y2="50" stroke="#000" stroke-width="2.5" opacity=".15"/>
+    <line x1="700" y1="300" x2="1050" y2="110" stroke="#000" stroke-width="1.5" opacity=".16"/>
+    <line x1="470" y1="762" x2="970" y2="762" stroke="#000" stroke-width="2.5" opacity=".22"/>
+    </svg>
+  </div>
+    <div class="bgplate" data-plate="1">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <pattern id="p2-b1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.9" fill="#000000" opacity=".08"/></pattern>
+    <pattern id="p2-b2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#000000" opacity=".10"/></pattern>
+    <pattern id="p2-b3" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.2" fill="#000000" opacity=".15"/></pattern>
+    <pattern id="p2-laid" width="8" height="7" patternUnits="userSpaceOnUse"><rect width="8" height="1" fill="#000000" opacity=".06"/></pattern>
+    <pattern id="p2-vg" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="1" height="11" fill="#000000" opacity=".05"/></pattern>
+    <pattern id="p2-d8" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.6" fill="#000000" opacity=".16"/></pattern>
+    <pattern id="p2-diag" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="1" height="9" fill="#000000" opacity=".16"/></pattern>
+    <pattern id="p2-vgr" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="1.5" height="14" fill="#000000" opacity=".16"/></pattern>
+    <pattern id="p2-hdl" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="1" fill="#000000" opacity=".16"/><rect y="3" width="10" height="1" fill="#000000" opacity=".16"/></pattern>
+    <pattern id="p2-d14" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.2" fill="#000000" opacity=".12"/></pattern>
+    <radialGradient id="p2-fade"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <mask id="p2-mTL"><rect x="200" y="140" width="260" height="260" fill="url(#p2-fade)"/></mask>
+    <mask id="p2-mBR"><rect x="980" y="520" width="260" height="260" fill="url(#p2-fade)"/></mask>
+    <g id="p2-fr" fill="none" stroke="#000000" stroke-width="1.5" opacity=".18"><rect width="260" height="180"/></g>
+    <g id="p2-dg" fill="#FF3B00" opacity=".40"><rect width="4" height="4"/><rect x="40" width="4" height="4"/><rect x="80" width="4" height="4"/><rect x="120" width="4" height="4"/><rect x="160" width="4" height="4"/><rect x="200" width="4" height="4"/></g>
+    </defs>
+    <rect width="1440" height="900" fill="url(#p2-b1)"/>
+    <rect width="1440" height="900" fill="url(#p2-laid)"/>
+    <rect width="1440" height="900" fill="url(#p2-b2)"/>
+    <rect width="1440" height="900" fill="url(#p2-b3)"/>
+    <rect width="1440" height="900" fill="url(#p2-vg)"/>
+    <g stroke="#000000" stroke-width="1" fill="none" opacity=".06"><path d="M0 150h1440M0 300h1440M0 600h1440M0 750h1440"/><path d="M150 0V900M1290 0V900"/></g>
+    <rect x="200" y="140" width="260" height="260" fill="url(#p2-d14)" mask="url(#p2-mTL)"/>
+    <rect x="980" y="520" width="260" height="260" fill="url(#p2-d14)" mask="url(#p2-mBR)"/>
+    <rect x="590" y="240" width="260" height="180" fill="url(#p2-diag)"/>
+    <rect x="850" y="240" width="260" height="180" fill="url(#p2-d8)"/>
+    <rect x="330" y="480" width="260" height="180" fill="url(#p2-vgr)"/>
+    <rect x="590" y="480" width="260" height="180" fill="url(#p2-hdl)"/>
+    <g fill="none" stroke="#000000"><circle cx="460" cy="330" r="70" stroke-width="1.5" opacity=".16"/><circle cx="460" cy="330" r="44" stroke-width="1.5" opacity=".12"/><circle cx="460" cy="330" r="7" fill="#000000" stroke="none" opacity=".20"/></g>
+    <use href="#p2-fr" x="330" y="240"/>
+    <use href="#p2-fr" x="590" y="240"/>
+    <use href="#p2-fr" x="850" y="240"/>
+    <use href="#p2-fr" x="330" y="480"/>
+    <use href="#p2-fr" x="590" y="480"/>
+    <use href="#p2-fr" x="850" y="480"/>
+    <g stroke="#000000" stroke-width="1" fill="none" opacity=".14"><path d="M588 240V660M592 240V660M848 240V660M852 240V660"/><path d="M330 446h780M330 454h780"/></g>
+    <path d="M130 450h1180" stroke="#000000" stroke-width="1" fill="none" opacity=".16"/>
+    <use href="#p2-dg" x="360" y="402"/>
+    <use href="#p2-dg" x="620" y="402"/>
+    <use href="#p2-dg" x="880" y="402"/>
+    <use href="#p2-dg" x="360" y="642"/>
+    <use href="#p2-dg" x="620" y="642"/>
+    <use href="#p2-dg" x="880" y="642"/>
+    </svg>
+  </div>
+    <div class="bgplate" data-plate="2">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <pattern id="p3-fa" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.6" fill="#000" opacity=".05"/></pattern>
+    <pattern id="p3-fb" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2" fill="#000" opacity=".05"/></pattern>
+    <pattern id="p3-fc" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3" fill="#000" opacity=".045"/></pattern>
+    <pattern id="p3-fd" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="#000" opacity=".045"/></pattern>
+    <pattern id="p3-c1" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="4.8" fill="#000" opacity=".075"/></pattern>
+    <pattern id="p3-w1" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="3" fill="#000" opacity=".05"/></pattern>
+    <pattern id="p3-c2" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="4.4" fill="#000" opacity=".16"/></pattern>
+    <radialGradient id="p3-g1" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="p3-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900"><rect width="1440" height="900" fill="url(#p3-g1)"/></mask>
+    <radialGradient id="p3-g2" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff" stop-opacity=".82"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="p3-m2" maskUnits="userSpaceOnUse" x="420" y="210" width="600" height="560"><rect x="420" y="210" width="600" height="560" fill="url(#p3-g2)"/></mask>
+    <pattern id="p3-lead" width="3" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#000" opacity=".13"/></pattern>
+    <pattern id="p3-fan" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#000" opacity=".06"/></pattern>
+    <radialGradient id="p3-fanm" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="p3-mFan" maskUnits="userSpaceOnUse" x="800" y="180" width="140" height="140"><rect x="800" y="180" width="140" height="140" fill="url(#p3-fanm)"/></mask>
+    <g id="p3-row">
+    <path d="M505 0H935" stroke="#000" stroke-opacity=".1" stroke-width="1" fill="none"/>
+    <rect x="514" y="-2" width="4" height="4" fill="#000" opacity=".18"/>
+    <rect x="920" y="-3" width="6" height="6" fill="#000" opacity=".24"/>
+    <rect x="545" y="-.5" width="350" height="1" fill="url(#p3-lead)"/>
+    </g>
+    <g id="p3-rowg">
+    <path d="M505 0H935" stroke="#000" stroke-opacity=".1" stroke-width="1" fill="none"/>
+    <rect x="514" y="-2" width="4" height="4" fill="#000" opacity=".18"/>
+    <rect x="920" y="-3" width="6" height="6" fill="#000" opacity=".24"/>
+    <rect x="545" y="-.5" width="338" height="1" fill="url(#p3-lead)"/>
+    </g>
+    </defs>
+    
+    <rect width="1440" height="900" fill="#FFFFFF"/>
+    <rect width="1440" height="900" fill="url(#p3-fa)"/>
+    <rect width="1440" height="900" fill="url(#p3-fb)"/>
+    <rect width="1440" height="900" fill="url(#p3-fc)"/>
+    <rect width="1440" height="900" fill="url(#p3-fd)"/>
+    <rect width="1440" height="900" fill="url(#p3-c1)" mask="url(#p3-m1)"/>
+    <rect x="420" y="210" width="600" height="560" fill="url(#p3-c2)" mask="url(#p3-m2)"/>
+    <rect x="0" y="0" width="472" height="900" fill="url(#p3-w1)"/>
+    <rect x="968" y="0" width="472" height="900" fill="url(#p3-w1)"/>
+    
+    <rect x="476" y="174" width="480" height="614" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="1.5"/>
+    <rect x="480" y="178" width="480" height="614" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="1.5"/>
+    
+    <path d="M505 196H640" stroke="#000" stroke-opacity=".12" stroke-width="2.5" fill="none"/>
+    <path d="M505 214H935" stroke="#000" stroke-opacity=".15" stroke-width="2.5" fill="none"/>
+    
+    <use href="#p3-row" y="250"/>
+    <use href="#p3-row" y="284"/>
+    <use href="#p3-row" y="318"/>
+    <use href="#p3-row" y="352"/>
+    <use href="#p3-row" y="386"/>
+    <use href="#p3-row" y="420"/>
+    <use href="#p3-row" y="454"/>
+    <use href="#p3-row" y="488"/>
+    <use href="#p3-row" y="522"/>
+    <use href="#p3-row" y="556"/>
+    <use href="#p3-row" y="590"/>
+    <use href="#p3-row" y="624"/>
+    <use href="#p3-row" y="658"/>
+    <use href="#p3-rowg" y="692"/>
+    <use href="#p3-rowg" y="726"/>
+    <use href="#p3-rowg" y="760"/>
+    
+    <path d="M505 776H935" stroke="#000" stroke-opacity=".15" stroke-width="2.5" fill="none"/>
+    
+    <rect x="822" y="196" width="116" height="116" fill="url(#p3-fan)" mask="url(#p3-mFan)"/>
+    </svg>
+  </div>
+    <div class="bgplate" data-plate="3">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <pattern id="p4-ht6" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#000000" opacity=".055"/></pattern>
+    <pattern id="p4-hd14" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#000000" opacity=".055"/></pattern>
+    <pattern id="p4-ht8" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#000000" opacity=".10"/></pattern>
+    <pattern id="p4-vb" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#000000" opacity=".08"/></pattern>
+    <pattern id="p4-h45" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="8" fill="#000000" opacity=".05"/></pattern>
+    <pattern id="p4-h13" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="13" fill="#000000" opacity=".11"/></pattern>
+    <pattern id="p4-hv" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="1" height="16" fill="#000000" opacity=".085"/></pattern>
+    <pattern id="p4-sh45" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="7" fill="#000000" opacity=".14"/></pattern>
+    <pattern id="p4-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0H12M0 0V12" fill="none" stroke="#000000" stroke-width="1" opacity=".18"/></pattern>
+    <radialGradient id="p4-vig" cx=".5" cy=".46" r=".74"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset=".34" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".095"/></radialGradient>
+    <radialGradient id="p4-shade" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#000000" stop-opacity=".05"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p4-halo" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p4-warm" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#FF3B00" stop-opacity=".07"/><stop offset="1" stop-color="#FF3B00" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p4-ml" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="p4-mr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <mask id="p4-maskl"><rect width="100" height="900" fill="url(#p4-ml)"/></mask>
+    <mask id="p4-maskr"><rect x="1340" width="100" height="900" fill="url(#p4-mr)"/></mask>
+    <rect id="p4-cf" width="135" height="420" fill="none" stroke="#000000" stroke-width="2.5" opacity=".21"/>
+    <rect id="p4-shd" width="60" height="40" fill="url(#p4-sh45)"/>
+    <rect id="p4-cl" width="110" height="110" fill="url(#p4-ht8)"/>
+    <rect id="p4-cl8" width="56" height="56" fill="url(#p4-ht8)"/>
+    </defs>
+    <rect width="1440" height="900" fill="#FFFFFF"/>
+    <rect width="1440" height="900" fill="url(#p4-vig)"/>
+    <ellipse cx="1372" cy="152" rx="620" ry="470" fill="url(#p4-shade)"/>
+    <ellipse cx="60" cy="812" rx="560" ry="440" fill="url(#p4-shade)"/>
+    <ellipse cx="720" cy="450" rx="700" ry="520" fill="url(#p4-halo)"/>
+    <ellipse cx="250" cy="130" rx="520" ry="400" fill="url(#p4-warm)"/>
+    <rect width="1440" height="900" fill="url(#p4-ht6)"/>
+    <rect width="1440" height="900" fill="url(#p4-h45)"/>
+    <rect width="1440" height="900" fill="url(#p4-h13)"/>
+    <rect width="1440" height="900" fill="url(#p4-hv)"/>
+    <rect width="1440" height="900" fill="url(#p4-hd14)"/>
+    <rect x="0" y="0" width="100" height="900" fill="url(#p4-vb)" mask="url(#p4-maskl)"/>
+    <rect x="1340" y="0" width="100" height="900" fill="url(#p4-vb)" mask="url(#p4-maskr)"/>
+    <use href="#p4-cl" x="10" y="10"/><use href="#p4-cl" x="1320" y="10"/><use href="#p4-cl" x="10" y="780"/><use href="#p4-cl" x="1320" y="780"/>
+    <use href="#p4-cl8" x="538" y="146"/><use href="#p4-cl8" x="683" y="146"/><use href="#p4-cl8" x="828" y="146"/>
+    <path d="M0 60H1440M0 840H1440M90 0V900M1350 0V900" fill="none" stroke="#000000" stroke-width="1" opacity=".08"/>
+    <path d="M60 430H1380" fill="none" stroke="#000000" stroke-width="1" opacity=".07"/>
+    <line x1="340" y1="640" x2="1100" y2="640" stroke="#000000" stroke-width="1.5" opacity=".21"/>
+    <g fill="none" stroke="#000000" stroke-width="1" opacity=".12">
+    <line x1="430" y1="643" x2="565" y2="643"/><line x1="430" y1="645" x2="565" y2="645"/>
+    <line x1="575" y1="643" x2="710" y2="643"/><line x1="575" y1="645" x2="710" y2="645"/>
+    <line x1="720" y1="643" x2="855" y2="643"/><line x1="720" y1="645" x2="855" y2="645"/>
+    <line x1="865" y1="643" x2="1000" y2="643"/><line x1="865" y1="645" x2="1000" y2="645"/>
+    </g>
+    <use href="#p4-shd" x="507" y="646"/><use href="#p4-shd" x="652" y="646"/><use href="#p4-shd" x="797" y="646"/><use href="#p4-shd" x="942" y="646"/>
+    <use href="#p4-cf" x="430" y="220"/><use href="#p4-cf" x="575" y="220"/><use href="#p4-cf" x="720" y="220"/><use href="#p4-cf" x="865" y="220"/>
+    <g fill="#FF3B00" opacity=".42"><rect x="440" y="230" width="10" height="10"/><rect x="585" y="230" width="10" height="10"/><rect x="730" y="230" width="10" height="10"/><rect x="875" y="230" width="10" height="10"/></g>
+    <g fill="none" stroke="#000000">
+    <circle cx="497.5" cy="420" r="50" stroke-width="1" opacity=".20"/>
+    <circle cx="497.5" cy="420" r="34" stroke-width="1" opacity=".16"/>
+    <circle cx="497.5" cy="420" r="18" stroke-width="1.5" opacity=".21"/>
+    </g>
+    <circle cx="497.5" cy="420" r="4" fill="#FF3B00" opacity=".42"/>
+    <path d="M615.5 360V470A27 27 0 0 0 669.5 470V360A27 27 0 0 0 615.5 360Z" fill="none" stroke="#000000" stroke-width="1" opacity=".20"/>
+    <path d="M631 250V345M654 250V345" fill="none" stroke="#000000" stroke-width="1" opacity=".16"/>
+    <path d="M740 560A75 140 0 0 0 835 300M740 300A75 140 0 0 0 835 560" fill="none" stroke="#000000" stroke-width="1.5" opacity=".18"/>
+    <rect x="884" y="300" width="96" height="240" fill="url(#p4-grid)"/>
+    </svg>
+  </div>
+    <div class="bgplate" data-plate="4">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+    <defs>
+    <pattern id="p5-d12" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#000" opacity=".06"/></pattern>
+    <pattern id="p5-ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#000" stroke-width="1" opacity=".07"/></pattern>
+    <radialGradient id="p5-fg" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="p5-fd"><rect width="1440" height="900" fill="url(#p5-fg)"/></mask>
+    <rect id="p5-rkw" width="70" height="70" fill="none" stroke="#fff" stroke-width="6"/>
+    <rect id="p5-rk" width="70" height="70" fill="none" stroke="#000" stroke-width="2.5" opacity=".16"/>
+    <g id="p5-bag" fill="none" stroke="#000" stroke-width="1.5" opacity=".12"><circle r="16"/><path d="M0 -16V-25"/></g>
+    <path id="p5-tk" d="M1033 240H1047" fill="none" stroke="#000" stroke-width="1" opacity=".12"/>
+    <rect id="p5-ps" x="-4" y="-4" width="8" height="8" fill="#000" opacity=".15"/>
+    <path id="p5-sl" d="M380 0H1040" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="10 8" opacity=".10"/>
+    </defs>
+    <!-- 台面：三级浅灰块阵（对齐平面网格，给覆盖率与层次打底） -->
+    <path d="M330 0h270v90h-270z M1110 0h330v90h-330z M600 90h240v240h-240z M0 330h330v240h-330z M840 330h270v240h-270z M330 570h270v240h-270z M1110 570h330v240h-330z M600 810h240v90h-240z" fill="#000" opacity=".02"/>
+    <path d="M600 0h240v90h-240z M0 90h330v240h-330z M840 90h270v240h-270z M330 330h270v240h-270z M1110 330h330v240h-330z M600 570h240v240h-240z M0 810h330v90h-330z M840 810h270v90h-270z" fill="#000" opacity=".07"/>
+    <path d="M0 0h330v90H0z M840 0h270v90H840z M330 90h270v240H330z M1110 90h330v240H1110z M600 330h240v240H600z M0 570h330v240H0z M840 570h270v240H840z M330 810h270v90H330z M1110 810h330v90H1110z" fill="#000" opacity=".14"/>
+    <!-- 12px 网点地坪（铺满外框内，向四角衰减） -->
+    <rect x="336" y="96" width="768" height="708" fill="url(#p5-d12)" mask="url(#p5-fd)"/>
+    <!-- 地坪分格线（室内结构，只在外框内） -->
+    <g fill="none" stroke="#000" stroke-width="1" opacity=".04">
+    <path d="M360 110V790M430 110V790M500 110V790M570 110V790M640 110V790M710 110V790M780 110V790M850 110V790M920 110V790M990 110V790M1060 110V790"/>
+    <path d="M350 150H1090M350 210H1090M350 270H1090M350 350H1090M350 430H1090M350 490H1090M350 620H1090M350 690H1090M350 760H1090"/>
+    </g>
+    <!-- 更衣淋浴格（D 区） -->
+    <g fill="none" stroke="#000" stroke-width="1" opacity=".075">
+    <rect x="905" y="112" width="175" height="150"/>
+    <path d="M940 112V262M975 112V262M1010 112V262M1045 112V262M905 200H1080M960 200V262M1020 200V262"/>
+    </g>
+    <!-- 私教评估区（C 区，斜纹） -->
+    <rect x="352" y="112" width="180" height="150" fill="url(#p5-ht)" stroke="#000" stroke-width="1" opacity=".10"/>
+    <!-- 白缝底衬：让大框落在纸上 -->
+    <rect x="330" y="90" width="780" height="720" fill="none" stroke="#fff" stroke-width="7"/>
+    <rect x="600" y="330" width="240" height="240" fill="none" stroke="#fff" stroke-width="7"/>
+    <!-- 外圈双线大框（B1 边界） -->
+    <rect x="330" y="90" width="780" height="720" fill="none" stroke="#000" stroke-width="2.5" opacity=".25"/>
+    <rect x="338" y="98" width="764" height="704" fill="none" stroke="#000" stroke-width="1" opacity=".10"/>
+    <!-- 拳击台：方框 + 四角柱 + 三道绳 -->
+    <rect x="600" y="330" width="240" height="240" fill="none" stroke="#000" stroke-width="2.5" opacity=".25"/>
+    <use href="#p5-ps" x="600" y="330"/><use href="#p5-ps" x="840" y="330"/><use href="#p5-ps" x="600" y="570"/><use href="#p5-ps" x="840" y="570"/>
+    <g fill="none" stroke="#000" stroke-width="1" opacity=".09">
+    <rect x="608" y="338" width="224" height="224"/><rect x="626" y="356" width="188" height="188"/><rect x="644" y="374" width="152" height="152"/>
+    </g>
+    <!-- 深蹲架阵列 2×3 -->
+    <use href="#p5-rkw" x="380" y="300"/><use href="#p5-rkw" x="490" y="300"/>
+    <use href="#p5-rkw" x="380" y="420"/><use href="#p5-rkw" x="490" y="420"/>
+    <use href="#p5-rkw" x="380" y="540"/><use href="#p5-rkw" x="490" y="540"/>
+    <use href="#p5-rk" x="380" y="300"/><use href="#p5-rk" x="490" y="300"/>
+    <use href="#p5-rk" x="380" y="420"/><use href="#p5-rk" x="490" y="420"/>
+    <use href="#p5-rk" x="380" y="540"/><use href="#p5-rk" x="490" y="540"/>
+    <!-- 沙袋挂点 6（两两错落）+ 吊线 -->
+    <use href="#p5-bag" x="890" y="300"/><use href="#p5-bag" x="890" y="420"/><use href="#p5-bag" x="890" y="540"/>
+    <use href="#p5-bag" x="960" y="360"/><use href="#p5-bag" x="960" y="480"/><use href="#p5-bag" x="960" y="600"/>
+    <!-- 时刻弧（r320，心 720/240）+ 每 15° 一枚刻度 -->
+    <path d="M400 240A320 320 0 0 1 1040 240" fill="none" stroke="#000" stroke-width="1.5" opacity=".11"/>
+    <use href="#p5-tk"/><use href="#p5-tk" transform="rotate(-15 720 240)"/><use href="#p5-tk" transform="rotate(-30 720 240)"/><use href="#p5-tk" transform="rotate(-45 720 240)"/><use href="#p5-tk" transform="rotate(-135 720 240)"/><use href="#p5-tk" transform="rotate(-150 720 240)"/><use href="#p5-tk" transform="rotate(-165 720 240)"/><use href="#p5-tk" transform="rotate(-180 720 240)"/>
+    <!-- 雪橇道：两条双虚线 -->
+    <use href="#p5-sl" y="706"/><use href="#p5-sl" y="718"/><use href="#p5-sl" y="736"/><use href="#p5-sl" y="748"/>
+    <!-- 入口 / 道路条（页脚黑带的纸面版） -->
+    <rect x="328" y="783" width="362" height="16" fill="#fff"/>
+    <rect x="710" y="783" width="402" height="16" fill="#fff"/>
+    <rect x="330" y="786" width="358" height="10" fill="#000" opacity=".24"/>
+    <rect x="712" y="786" width="398" height="10" fill="#000" opacity=".24"/>
+    <!-- 橙色锚点：入口 + 当前时刻 -->
+    <rect x="700" y="800" width="12" height="12" fill="#FF3B00" opacity=".40"/>
+    <circle cx="1040" cy="240" r="5" fill="#FF3B00" opacity=".42"/>
+    </svg>
+  </div>
+    <div class="bgplate" data-plate="5">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <radialGradient id="p6-ground" cx=".5" cy=".46" r=".8">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset=".4" stop-color="#FBFBFB"/><stop offset=".62" stop-color="#F5F5F5"/><stop offset=".8" stop-color="#EEEEEE"/><stop offset=".92" stop-color="#E6E6E6"/><stop offset="1" stop-color="#DEDEDE"/>
+    </radialGradient>
+    <pattern id="p6-n7" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.05" fill="#000"/></pattern>
+    <pattern id="p6-sa" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3.4" fill="#000"/></pattern>
+    <pattern id="p6-sb" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(6,6)"><circle cx="6" cy="6" r="3.4" fill="#000"/></pattern>
+    <pattern id="p6-n10" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.2" fill="#000"/></pattern>
+    <pattern id="p6-n12" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.5" fill="#000"/></pattern>
+    <pattern id="p6-n14" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.7" fill="#000"/></pattern>
+    <pattern id="p6-h45" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V13" stroke="#000" stroke-width=".6" fill="none"/></pattern>
+    <pattern id="p6-hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V18" stroke="#000" stroke-width="1" fill="none"/></pattern>
+    <pattern id="p6-hatch2" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#000" stroke-width=".7" fill="none"/></pattern>
+    <pattern id="p6-rule" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 4.5H9" stroke="#000" stroke-width=".6" fill="none"/></pattern>
+    <radialGradient id="p6-cTL" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <radialGradient id="p6-cTR" cx="1" cy="0" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <radialGradient id="p6-cBL" cx="0" cy="1" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <radialGradient id="p6-cBR" cx="1" cy="1" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <radialGradient id="p6-cM" cx=".5" cy=".5" r=".58"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="p6-mTL" maskContentUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1" fill="url(#p6-cTL)"/></mask>
+    <mask id="p6-mTR" maskContentUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1" fill="url(#p6-cTR)"/></mask>
+    <mask id="p6-mBL" maskContentUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1" fill="url(#p6-cBL)"/></mask>
+    <mask id="p6-mBR" maskContentUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1" fill="url(#p6-cBR)"/></mask>
+    <mask id="p6-mM" maskContentUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1" fill="url(#p6-cM)"/></mask>
+    <g id="p6-mk" fill="none" stroke="#000" stroke-width="2.5" stroke-opacity=".20"><path d="M-100 0H-3M3 0H100M0 -100V-3M0 3V100"/></g>
+    <g id="p6-mkO" fill="none" stroke="#000" stroke-width="2.5" stroke-opacity=".20"><path d="M-100 0H100"/><g fill="#000" stroke="none" opacity=".20"><circle cx="0" cy="-80" r="2.4"/><circle cx="0" cy="-40" r="2.4"/><circle cx="0" cy="0" r="2.4"/><circle cx="0" cy="40" r="2.4"/><circle cx="0" cy="80" r="2.4"/></g></g>
+    <g id="p6-ans" fill="none" stroke="#000" stroke-width="1" stroke-opacity=".17"><path d="M-100 106H20M-100 121H-10M-100 136H-30"/></g>
+    <g id="p6-cell"><use href="#p6-mk"/><use href="#p6-ans"/></g>
+    <g id="p6-cellO"><use href="#p6-mkO"/><use href="#p6-ans"/></g>
+    </defs>
+    
+    <rect width="1440" height="900" fill="url(#p6-ground)"/>
+    <rect width="1440" height="900" fill="url(#p6-sa)" opacity=".15"/>
+    <rect width="1440" height="900" fill="url(#p6-sb)" opacity=".11"/>
+    <rect width="1440" height="900" fill="url(#p6-rule)" opacity=".04"/>
+    
+    <rect x="0" y="0" width="380" height="380" fill="url(#p6-n12)" opacity=".07" mask="url(#p6-mTL)"/>
+    <rect x="1060" y="0" width="380" height="380" fill="url(#p6-n12)" opacity=".07" mask="url(#p6-mTR)"/>
+    <rect x="0" y="520" width="380" height="380" fill="url(#p6-n12)" opacity=".07" mask="url(#p6-mBL)"/>
+    <rect x="1060" y="520" width="380" height="380" fill="url(#p6-n12)" opacity=".07" mask="url(#p6-mBR)"/>
+    
+    <rect x="0" y="0" width="26" height="900" fill="url(#p6-hatch2)" opacity=".14"/>
+    <rect x="1414" y="0" width="26" height="900" fill="url(#p6-hatch2)" opacity=".14"/>
+    <rect x="0" y="0" width="1440" height="20" fill="url(#p6-rule)" opacity=".13"/>
+    <rect x="0" y="880" width="1440" height="20" fill="url(#p6-rule)" opacity=".13"/>
+    
+    <rect x="300" y="90" width="840" height="700" fill="url(#p6-n7)" opacity=".05" mask="url(#p6-mM)"/>
+    
+    <path d="M180 100H1260" stroke="#000" stroke-width="1" opacity=".12" fill="none"/>
+    <path d="M180 800H1260" stroke="#000" stroke-width="1" opacity=".12" fill="none"/>
+    
+    <use href="#p6-cellO" x="605" y="195"/>
+    <use href="#p6-cell" x="835" y="195"/>
+    <use href="#p6-cell" x="605" y="445"/>
+    <use href="#p6-cell" x="835" y="445"/>
+    <use href="#p6-cell" x="605" y="695"/>
+    <use href="#p6-cellO" x="835" y="695"/>
+    
+    <rect x="430" y="842" width="580" height="58" fill="url(#p6-hatch)" opacity=".20"/>
+    <path d="M430 842H1010" stroke="#000" stroke-width="1.5" opacity=".18" fill="none"/>
+    <path d="M430 900H1010" stroke="#000" stroke-width="1.5" opacity=".18" fill="none"/>
+    </svg>
+  </div>
+    <div class="bgplate" data-plate="6">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true" focusable="false">
+    <defs>
+    <pattern id="p7-h14" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#000"/></pattern>
+    <pattern id="p7-h8x" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="translate(4 4)"><circle cx="4" cy="4" r="2.2" fill="#000"/></pattern>
+    <pattern id="p7-h10" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#000"/></pattern>
+    <pattern id="p7-blend" width="12" height="12" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r="2.2" fill="#000" opacity=".17"/>
+    <circle cx="9" cy="3" r="2.1" fill="#000" opacity=".12"/>
+    <circle cx="3" cy="9" r="2.1" fill="#000" opacity=".08"/>
+    <circle cx="9" cy="9" r="2.2" fill="#000" opacity=".055"/>
+    </pattern>
+    <pattern id="p7-rd" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#000"/></pattern>
+    <pattern id="p7-h45" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V13" stroke="#000" stroke-width=".5"/></pattern>
+    <pattern id="p7-hm45" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V9" stroke="#000" stroke-width=".5"/></pattern>
+    <pattern id="p7-g24" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 .5H24M.5 0V24" stroke="#000" stroke-width="1"/></pattern>
+    <circle id="p7-dot" r="2.5" fill="#000"/>
+    <g id="p7-flag" stroke="#000" fill="#000"><path d="M0 0V-26" fill="none" stroke-width="1.5"/><path d="M0 -26L14 -26L0 -16Z" stroke-width="1"/></g>
+    </defs>
+    
+    <rect width="1440" height="900" fill="#FFF"/>
+    <rect width="1440" height="900" fill="url(#p7-blend)"/>
+    <rect width="1440" height="900" fill="url(#p7-h14)" opacity=".07"/>
+    <rect width="1440" height="900" fill="url(#p7-h45)" opacity=".12"/>
+    <rect width="1440" height="900" fill="url(#p7-hm45)" opacity=".08"/>
+    <rect width="1440" height="900" fill="url(#p7-g24)" opacity=".07"/>
+    
+    <g fill="url(#p7-blend)" opacity=".42">
+    <rect x="0" y="0" width="320" height="250"/>
+    <rect x="1120" y="0" width="320" height="250"/>
+    <rect x="0" y="650" width="320" height="250"/>
+    <rect x="1120" y="650" width="320" height="250"/>
+    </g>
+    <g fill="url(#p7-h8x)" opacity=".07">
+    <rect x="0" y="0" width="140" height="900"/>
+    <rect x="1300" y="0" width="140" height="900"/>
+    </g>
+    <g fill="url(#p7-h10)" opacity=".11">
+    <rect x="150" y="120" width="240" height="660"/>
+    <rect x="1050" y="120" width="240" height="660"/>
+    </g>
+    
+    <g fill="url(#p7-rd)" opacity=".15">
+    <rect x="300" y="430" width="840" height="34"/>
+    <rect x="690" y="80" width="34" height="740"/>
+    </g>
+    <g stroke="#000" fill="none">
+    <path d="M300 430H1140" stroke-width="1.5" opacity=".20"/>
+    <path d="M300 435H1140" stroke-width="1" opacity=".12"/>
+    <path d="M300 459H1140" stroke-width="1" opacity=".12"/>
+    <path d="M300 464H1140" stroke-width="1.5" opacity=".20"/>
+    <path d="M690 80V820" stroke-width="1.5" opacity=".20"/>
+    <path d="M695 80V820" stroke-width="1" opacity=".12"/>
+    <path d="M719 80V820" stroke-width="1" opacity=".12"/>
+    <path d="M724 80V820" stroke-width="1.5" opacity=".20"/>
+    </g>
+    
+    <g stroke="#000" fill="none" opacity=".08">
+    <circle cx="720" cy="452" r="300"/><circle cx="720" cy="452" r="352"/>
+    </g>
+    
+    <g stroke="#000" fill="none">
+    <circle cx="860" cy="560" r="44" stroke-width="2.5" opacity=".22"/>
+    <circle cx="860" cy="560" r="38" stroke-width="2.5" opacity=".22"/>
+    <circle cx="860" cy="560" r="58" stroke-width="1.5" opacity=".14" stroke-dasharray="6 6"/>
+    </g>
+    <circle cx="860" cy="560" r="6" fill="#FF3B00" opacity=".45"/>
+    
+    <rect x="430" y="150" width="250" height="220" fill="none" stroke="#000" stroke-width="3" opacity=".22"/>
+    <g stroke="#000" fill="none" opacity=".10">
+    <path d="M480 150V370M630 150V370"/>
+    <path d="M430 260H680"/>
+    </g>
+    <rect x="500" y="230" width="36" height="36" fill="#FF3B00" opacity=".45"/>
+    <rect x="504" y="234" width="36" height="36" fill="none" stroke="#000" stroke-width="1.5" opacity=".14"/>
+    
+    <g fill="#000" opacity=".22"><use href="#p7-dot" x="847.8" y="553.1"/><use href="#p7-dot" x="835.6" y="546.3"/><use href="#p7-dot" x="823.4" y="539.4"/><use href="#p7-dot" x="811.2" y="532.5"/><use href="#p7-dot" x="799" y="525.7"/><use href="#p7-dot" x="786.8" y="518.8"/><use href="#p7-dot" x="774.6" y="512"/><use href="#p7-dot" x="762.4" y="505.1"/><use href="#p7-dot" x="750.2" y="498.2"/><use href="#p7-dot" x="738" y="491.4"/><use href="#p7-dot" x="725.8" y="484.5"/><use href="#p7-dot" x="713.6" y="477.6"/><use href="#p7-dot" x="701.4" y="470.8"/><use href="#p7-dot" x="695.9" y="456.6"/><use href="#p7-dot" x="691.8" y="443.2"/><use href="#p7-dot" x="687.6" y="429.9"/><use href="#p7-dot" x="683.5" y="416.5"/><use href="#p7-dot" x="679.4" y="403.1"/><use href="#p7-dot" x="675.3" y="389.7"/><use href="#p7-dot" x="671.2" y="376.3"/><use href="#p7-dot" x="667.1" y="363"/><use href="#p7-dot" x="662.9" y="349.6"/></g>
+    <g opacity=".22">
+    <use href="#p7-flag" x="799" y="526"/>
+    <use href="#p7-flag" x="738" y="491"/>
+    <use href="#p7-flag" x="688" y="430"/>
+    </g>
+    
+    <path d="M940 640h4v4h-4zM968 640h4v4h-4zM996 640h4v4h-4zM1024 640h4v4h-4zM1052 640h4v4h-4zM1080 640h4v4h-4zM940 670h4v4h-4zM968 670h4v4h-4zM996 670h4v4h-4zM1024 670h4v4h-4zM1052 670h4v4h-4zM1080 670h4v4h-4zM940 700h4v4h-4zM968 700h4v4h-4zM996 700h4v4h-4zM1024 700h4v4h-4zM1052 700h4v4h-4zM1080 700h4v4h-4zM940 730h4v4h-4zM968 730h4v4h-4zM996 730h4v4h-4zM1024 730h4v4h-4zM1052 730h4v4h-4zM1080 730h4v4h-4zM940 760h4v4h-4zM968 760h4v4h-4zM996 760h4v4h-4zM1024 760h4v4h-4zM1052 760h4v4h-4zM1080 760h4v4h-4z" fill="#000" opacity=".22"/>
+    </svg>
+  </div>
+  </div>
+</div>
+
+<a class="skip" href="#main">跳到主内容</a>
+
+<!-- ===== 顶栏 ===== -->
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#top">
+      <span class="brand__mk" aria-hidden="true"></span>
+      <span class="brand__tx">铁盒健身<small>IRONBOX · HANGZHOU</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#service">01 练什么</a>
+      <a href="#price">02 价目</a>
+      <a href="#coach">03 教练</a>
+      <a href="#timetable">04 课表</a>
+      <a href="#faq">05 问答</a>
+      <a href="#visit">06 到店</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== 首屏 ===== -->
+<section class="hero" id="top">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="hero__kicker">【 杭州拱墅 · 绍兴路 168 号 3 号楼 B1 · 原杭钢仓库 】</p>
+      <h1 class="hero__title">铁盒健身</h1>
+      <p class="hero__sub">拳击 · 力量 · 体能</p>
+      <p class="hero__p">
+        320 平米无镜面训练场。6 台深蹲架、4 个硬拉台、2–60kg 整档哑铃、10 个沙袋、一座 12 人封顶的拳击台。
+        我们不卖年卡话术：价格贴在馆内的墙上，也贴在这一页。
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--accent" href="#price"><span class="btn__face">新人首次体验 ¥0 →</span></a>
+        <a class="btn" href="#visit"><span class="btn__face">看地址 · 今天就来</span></a>
+      </div>
+    </div>
+
+    <!-- 程序生成图版：内联 SVG，零外部图片。几何铁盒 + 半调网点 -->
+    <figure class="plate plate--key rv" style="--i:1">
+      <svg viewBox="0 0 420 300" role="img" aria-label="铁盒健身标识：杠铃、杠片与半调网点构成的几何图版">
+        <defs>
+          <pattern id="ht1" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.8" fill="#000000"/>
+          </pattern>
+          <pattern id="ht2" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.8" fill="#FFFFFF"/>
+          </pattern>
+        </defs>
+        <rect width="420" height="300" fill="#FFFFFF"/>
+        <rect x="0" y="0" width="420" height="60" fill="url(#ht1)"/>
+        <rect x="300" y="60" width="120" height="240" fill="#FF3B00"/>
+        <rect x="300" y="60" width="120" height="240" fill="url(#ht2)" opacity=".55"/>
+        <!-- 杠铃杆 -->
+        <rect x="16" y="150" width="388" height="18" fill="#000000"/>
+        <!-- 左杠片 -->
+        <circle cx="98" cy="159" r="74" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+        <circle cx="98" cy="159" r="46" fill="#000000"/>
+        <circle cx="98" cy="159" r="16" fill="#FFFFFF"/>
+        <!-- 右杠片 -->
+        <circle cx="282" cy="159" r="54" fill="#FF3B00" stroke="#000000" stroke-width="5"/>
+        <circle cx="282" cy="159" r="30" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+        <circle cx="282" cy="159" r="11" fill="#000000"/>
+        <rect x="0" y="272" width="420" height="28" fill="#000000"/>
+        <text x="14" y="291" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#FFFFFF">IRONBOX / 320 m² / 12-PERSON CAP</text>
+      </svg>
+      <figcaption class="plate__cap">[ 图版 · 程序生成 ] 铁盒 = 四面墙 + 一根杠铃</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 开馆信息带：全幅实心黑 + 下沿溶解出白（全页唯一一处中间调） ===== -->
+<div class="band">
+  <div class="wrap band__in">
+    <div><span class="band__k">营业 / 周一至周五</span><span class="band__v">06:30 – 23:00</span></div>
+    <div><span class="band__k">营业 / 周六周日</span><span class="band__v">08:00 – 22:00</span></div>
+    <div><span class="band__k">前台电话</span><span class="band__v">0571-8823 6688</span></div>
+    <div><span class="band__k">开业于</span><span class="band__v">2019 年 4 月</span></div>
+  </div>
+</div>
+<div class="dissolve" role="presentation"></div>
+
+<!-- ===== 危险条（第 1 处 / 共 2 处） ===== -->
+<div class="hazard" role="presentation"></div>
+
+<!-- ===== 跑马灯 ===== -->
+<div class="mq">
+  <div class="mq__track" role="marquee" aria-label="场馆公告，可用右侧按钮随时暂停或继续">
+    <span class="mq__seg">
+      <span class="mq__it">新人首次体验 ¥0</span><span class="mq__sep">◆</span>
+      <span class="mq__it">深蹲架 6 台 · 硬拉台 4 个</span><span class="mq__sep">◆</span>
+      <span class="mq__it">拳击小班 12 人封顶</span><span class="mq__sep">◆</span>
+      <span class="mq__it">私教 ¥380 / 节起</span><span class="mq__sep">◆</span>
+      <span class="mq__it">储物柜免费 · 带淋浴</span><span class="mq__sep">◆</span>
+      <span class="mq__it">周一至周五 06:30 开门</span><span class="mq__sep">◆</span>
+      <span class="mq__it">不办卡推销 · 价格上墙</span><span class="mq__sep">◆</span>
+    </span>
+    <span class="mq__seg mq__copy" aria-hidden="true">
+      <span class="mq__it">新人首次体验 ¥0</span><span class="mq__sep">◆</span>
+      <span class="mq__it">深蹲架 6 台 · 硬拉台 4 个</span><span class="mq__sep">◆</span>
+      <span class="mq__it">拳击小班 12 人封顶</span><span class="mq__sep">◆</span>
+      <span class="mq__it">私教 ¥380 / 节起</span><span class="mq__sep">◆</span>
+      <span class="mq__it">储物柜免费 · 带淋浴</span><span class="mq__sep">◆</span>
+      <span class="mq__it">周一至周五 06:30 开门</span><span class="mq__sep">◆</span>
+      <span class="mq__it">不办卡推销 · 价格上墙</span><span class="mq__sep">◆</span>
+    </span>
+  </div>
+  <!-- 暂停控件：自动滚动的内容必须由页面自身给出暂停入口（WCAG 2.2.2） -->
+  <div class="mq__ctrl">
+    <button class="mq__pause" type="button" aria-pressed="false">暂停滚动</button>
+  </div>
+</div>
+
+<!-- ===== 01 练什么 ===== -->
+<section class="sec wrap" id="service">
+  <div class="sec__hd">
+    <span class="sec__no" aria-hidden="true">01</span>
+    <div class="sec__hdtx">
+      <span class="tag">01 / 练什么</span>
+      <h2 class="h2">六块场地，六种练法</h2>
+      <p class="lead">下面这张表就是场馆的分区图。每个格子对应一块真实的地面，价格写在右边——不写「详询店员」。</p>
+    </div>
+  </div>
+  <div class="lines">
+    <div class="rv" style="--i:0">
+      <p class="tag">A 区</p>
+      <h3 class="h3" style="margin-top:12px">自由力量区</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">6 台深蹲架（含 2 台带安全杆）、4 个硬拉台、2–60kg 哑铃整档、3 条训练用雪橇道。全天开放，不预约。</p>
+      <p class="mono" style="font-weight:800;margin-top:12px">入场 ¥60 / 次 · 月卡 ¥399</p>
+    </div>
+    <div class="rv" style="--i:1">
+      <p class="tag">B 区</p>
+      <h3 class="h3" style="margin-top:12px">拳击团课</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">12 人封顶，60 分钟。跳绳热身 → 空击 → 沙袋轮转 → 手靶对练。零基础从第一节课就能上手靶。</p>
+      <p class="mono" style="font-weight:800;margin-top:12px">¥120 / 节 · 10 节 ¥1,000</p>
+    </div>
+    <div class="rv" style="--i:2">
+      <p class="tag">C 区</p>
+      <h3 class="h3" style="margin-top:12px">一对一私教</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">按你的目标排课：减脂、增肌、力量举备赛、术后康复返校。首次课含体态与活动度评估。</p>
+      <p class="mono" style="font-weight:800;margin-top:12px">¥380 / 节 · 10 节 ¥3,400</p>
+    </div>
+    <div class="rv" style="--i:3">
+      <p class="tag">D 区</p>
+      <h3 class="h3" style="margin-top:12px">新人启蒙营</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">4 周 12 节课，从「怎么握杠」教到能独立完成深蹲、卧推、硬拉、划船、推举五个动作。每班 8 人。</p>
+      <p class="mono" style="font-weight:800;margin-top:12px">整期 ¥899（含首次体测）</p>
+    </div>
+    <div class="rv" style="--i:4">
+      <p class="tag">E 区</p>
+      <h3 class="h3" style="margin-top:12px">女子力量小班</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">6 人封顶，女教练带课。重点在髋、背与核心的负重技术，不练「塑形操」。</p>
+      <p class="mono" style="font-weight:800;margin-top:12px">¥150 / 节 · 10 节 ¥1,300</p>
+    </div>
+    <div class="rv" style="--i:5">
+      <p class="tag">F 区</p>
+      <h3 class="h3" style="margin-top:12px">场地租用</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">拍摄、团建、赛事集训。含拳击台、沙袋、灯光与音响。两小时起租，可开发票。</p>
+      <p class="mono" style="font-weight:800;margin-top:12px">¥500 / 小时（2 小时起）</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ===== 02 价目 ===== -->
+<section class="sec wrap" id="price">
+  <div class="sec__hd">
+    <span class="sec__no" aria-hidden="true">02</span>
+    <div class="sec__hdtx">
+      <span class="tag">02 / 价目</span>
+      <h2 class="h2">价格表</h2>
+      <p class="lead">没有入会费，没有「请到店咨询」，没有办卡送鸡蛋。以下价格自 2026 年 1 月起执行，馆内墙上贴着同一张表。</p>
+      <p><span class="sticker sticker--a">最常买的两种：十次卡 / 拳击 10 节</span></p>
+    </div>
+  </div>
+
+  <div class="ledger">
+    <div class="ledger__row ledger__row--hd"><span>项目 / 说明</span><span class="ledger__p" style="font-size:var(--f2)">价格</span></div>
+
+    <div class="ledger__row">
+      <span class="ledger__n">单次入场<span class="ledger__d">A 区自由力量，不限时，含淋浴</span></span>
+      <span class="ledger__p">¥60</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">十次卡<span class="ledger__d">有效期 6 个月，可转赠 1 次</span></span>
+      <span class="ledger__p">¥480</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">月卡<span class="ledger__d">连续 30 天不限次，储物柜免费</span></span>
+      <span class="ledger__p">¥399</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">季卡<span class="ledger__d">90 天，含 1 节私教体验</span></span>
+      <span class="ledger__p">¥1,080</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">年卡<span class="ledger__d">365 天，含 3 节私教 + 1 次体测</span></span>
+      <span class="ledger__p">¥3,280</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">拳击团课 / 单节<span class="ledger__d">60 分钟，12 人封顶，需提前 2 小时约</span></span>
+      <span class="ledger__p">¥120</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">拳击团课 / 10 节<span class="ledger__d">3 个月有效，缺课不扣</span></span>
+      <span class="ledger__p">¥1,000</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">拳击团课 / 20 节<span class="ledger__d">6 个月有效，赠绑带一副</span></span>
+      <span class="ledger__p">¥1,800</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">私教 / 单节<span class="ledger__d">60 分钟，指定教练 +¥60</span></span>
+      <span class="ledger__p">¥380</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">私教 / 10 节<span class="ledger__d">4 个月有效</span></span>
+      <span class="ledger__p">¥3,400</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">私教 / 20 节<span class="ledger__d">8 个月有效，含每月一次复评</span></span>
+      <span class="ledger__p">¥6,200</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">新人启蒙营<span class="ledger__d">4 周 12 节，8 人封顶</span></span>
+      <span class="ledger__p">¥899</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">女子力量小班 / 10 节<span class="ledger__d">6 人封顶，女教练带课</span></span>
+      <span class="ledger__p">¥1,300</span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">场地租用<span class="ledger__d">含拳击台与灯光，2 小时起，可开票</span></span>
+      <span class="ledger__p">¥500<small>/ 小时</small></span>
+    </div>
+    <div class="ledger__row">
+      <span class="ledger__n">储物柜<span class="ledger__d">月卡及以上免费</span></span>
+      <span class="ledger__p">¥2<small>/ 天</small></span>
+    </div>
+  </div>
+
+  <p class="mono" style="margin-top:20px;font-size:var(--f1);color:var(--ink-soft)">
+    【 退费规则 】剩余次数按原价折算退还，扣 5% 手续费。开业七年，我们退过 11 次，没为难过任何人。
+  </p>
+</section>
+
+<hr class="rule">
+
+<!-- ===== 03 教练 ===== -->
+<section class="sec wrap" id="coach">
+  <div class="sec__hd">
+    <span class="sec__no" aria-hidden="true">03</span>
+    <div class="sec__hdtx">
+      <span class="tag">03 / 教练</span>
+      <h2 class="h2">四个常驻的人</h2>
+      <p class="lead">没有「明星教练墙」。馆里就这四位，课表上写着谁上哪一节，来了就能对上脸。</p>
+    </div>
+  </div>
+
+  <div class="lines lines--2">
+    <div class="rv" style="--i:0">
+      <p class="tag">主教练 / 力量举</p>
+      <h3 class="h3" style="margin-top:12px">陈默</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">
+        国家级运动健将，IPF 华东区 83kg 级亚军（2023）。带过 3 名省赛冠军。
+        执教 9 年，最擅长把「蹲不下去」的人教会怎么蹲。
+      </p>
+      <p class="mono" style="margin-top:12px;font-weight:700">周二 / 周四 19:00–21:00 力量举专项</p>
+    </div>
+    <div class="rv" style="--i:1">
+      <p class="tag">拳击主带</p>
+      <h3 class="h3" style="margin-top:12px">老潘</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">
+        前省队 60kg 级，13 年拳龄，AIBA 一级教练员。他的课不喊口号，
+        第一件事是让你把重心放低，第二件事是让你把下巴收回去。
+      </p>
+      <p class="mono" style="margin-top:12px;font-weight:700">周一 / 三 / 五 18:30 初级 · 19:45 进阶</p>
+    </div>
+    <div class="rv" style="--i:2">
+      <p class="tag">体能 / 康复</p>
+      <h3 class="h3" style="margin-top:12px">阿凯</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">
+        NSCA-CSCS，运动康复硕士。专治肩胛与髋部的老毛病——
+        那些让你卧推总是一边先起、深蹲总是往前趴的问题。
+      </p>
+      <p class="mono" style="margin-top:12px;font-weight:700">预约制 · 首次含活动度评估</p>
+    </div>
+    <div class="rv" style="--i:3">
+      <p class="tag">女子训练 / 启蒙</p>
+      <h3 class="h3" style="margin-top:12px">小雪</h3>
+      <p style="color:var(--ink-soft);margin-top:8px">
+        带过 400 多位零基础学员，其中一半从没进过健身房。
+        她的第一节课只有一件事：让你不害怕那根杠。
+      </p>
+      <p class="mono" style="margin-top:12px;font-weight:700">周六 10:30 女子小班 · 周日 09:00 启蒙营</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 危险条（第 2 处 / 共 2 处） ===== -->
+<div class="hazard" role="presentation"></div>
+
+<!-- ===== 04 课表 ===== -->
+<section class="sec wrap" id="timetable">
+  <div class="sec__hd">
+    <span class="sec__no" aria-hidden="true">04</span>
+    <div class="sec__hdtx">
+      <span class="tag">04 / 课表</span>
+      <h2 class="h2">一周课表</h2>
+      <p class="lead">团课需提前 2 小时在小程序或前台约位；约满即止，不临时加座。A 区自由力量区全天开放，无需预约。</p>
+      <p><span class="sticker sticker--b">每节课 12 人封顶 —— 多了教练看不见你</span></p>
+    </div>
+  </div>
+
+  <div class="tt">
+    <div class="tt__r tt__r--hd"><span>时间</span><span>课程 / 带课教练</span></div>
+    <div class="tt__r"><span class="tt__t">06:30</span><span class="tt__b">开门 · 自由力量区<em>周一至周五 · 无教练值守</em></span></div>
+    <div class="tt__r"><span class="tt__t">12:15</span><span class="tt__b">午间速练 · 拳击 45 分钟<em>周一 / 三 / 五 · 老潘</em></span></div>
+    <div class="tt__r"><span class="tt__t">18:30</span><span class="tt__b">拳击团课 · 初级<em>周一 / 三 / 五 · 老潘</em></span></div>
+    <div class="tt__r"><span class="tt__t">19:00</span><span class="tt__b">力量举专项（深蹲 / 卧推 / 硬拉）<em>周二 / 周四 · 陈默</em></span></div>
+    <div class="tt__r"><span class="tt__t">19:45</span><span class="tt__b">拳击团课 · 进阶（含对练）<em>周一 / 三 / 五 · 老潘</em></span></div>
+    <div class="tt__r"><span class="tt__t">20:00</span><span class="tt__b">体能小班 · 髋与核心<em>周二 · 阿凯</em></span></div>
+    <div class="tt__r"><span class="tt__t">09:00</span><span class="tt__b">新人启蒙营（第 1–4 周）<em>周六 · 小雪</em></span></div>
+    <div class="tt__r"><span class="tt__t">10:30</span><span class="tt__b">女子力量小班<em>周六 · 小雪</em></span></div>
+    <div class="tt__r"><span class="tt__t">14:00</span><span class="tt__b">公开课 · 每月最后一周末<em>主题月初公布，老会员免费</em></span></div>
+    <div class="tt__r"><span class="tt__t">22:00</span><span class="tt__b">周六日闭馆 / 工作日 23:00 闭馆<em>闭馆前 30 分钟停止入场</em></span></div>
+  </div>
+
+  <!-- 程序生成图版：场地平面，几何构成，零外部图片 -->
+  <figure class="plate plate--plan rv" style="--i:1;margin-top:32px">
+    <div class="plate__scroll">
+    <svg viewBox="0 0 720 300" role="img" aria-label="铁盒健身场地平面图：A 区自由力量、B 区拳击台、C 区私教、D 区更衣淋浴">
+      <defs>
+        <pattern id="ht3" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="2" fill="#000000"/>
+        </pattern>
+      </defs>
+      <rect width="720" height="300" fill="#FFFFFF"/>
+      <rect x="10" y="10" width="700" height="250" fill="none" stroke="#000000" stroke-width="5"/>
+      <!-- A 区自由力量 -->
+      <rect x="26" y="26" width="300" height="218" fill="url(#ht3)"/>
+      <rect x="42" y="42" width="60" height="60" fill="none" stroke="#000000" stroke-width="3"/>
+      <rect x="112" y="42" width="60" height="60" fill="none" stroke="#000000" stroke-width="3"/>
+      <rect x="182" y="42" width="60" height="60" fill="none" stroke="#000000" stroke-width="3"/>
+      <rect x="42" y="118" width="60" height="60" fill="none" stroke="#000000" stroke-width="3"/>
+      <rect x="112" y="118" width="60" height="60" fill="none" stroke="#000000" stroke-width="3"/>
+      <rect x="182" y="118" width="60" height="60" fill="none" stroke="#000000" stroke-width="3"/>
+      <text x="42" y="212" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="#000000">A 区 / 深蹲架 ×6</text>
+      <text x="42" y="232" font-family="Consolas,monospace" font-size="14" fill="#000000">DUMBBELL 2-60KG</text>
+      <!-- B 区拳击台 -->
+      <rect x="342" y="26" width="212" height="218" fill="#000000"/>
+      <rect x="366" y="60" width="164" height="150" fill="#FF3B00" stroke="#FFFFFF" stroke-width="5"/>
+      <circle cx="448" cy="135" r="34" fill="#FFFFFF"/>
+      <text x="366" y="230" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="#FFFFFF">B 区 / RING</text>
+      <!-- C/D 区 -->
+      <rect x="570" y="26" width="124" height="104" fill="none" stroke="#000000" stroke-width="3"/>
+      <text x="582" y="70" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#000000">C 区</text>
+      <text x="582" y="90" font-family="Consolas,monospace" font-size="14" fill="#000000">私教 / 评估</text>
+      <rect x="570" y="140" width="124" height="104" fill="url(#ht3)" stroke="#000000" stroke-width="3"/>
+      <text x="582" y="184" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#000000">D 区</text>
+      <text x="582" y="204" font-family="Consolas,monospace" font-size="14" fill="#000000">更衣 / 淋浴</text>
+      <rect x="10" y="272" width="700" height="18" fill="#000000"/>
+      <text x="26" y="286" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#FFFFFF">入口 / ENTRANCE ↓ · 层高 4.2m · 无镜面</text>
+    </svg>
+    </div>
+    <figcaption class="plate__cap">[ 图版 · 程序生成 ] 场地平面 720 × 300 · 层高 4.2m · 全场无镜面 · 入口在绍兴路一侧下 B1（窄屏下图可横向滚）</figcaption>
+  </figure>
+</section>
+
+<hr class="rule">
+
+<!-- ===== 05 问答 ===== -->
+<section class="sec wrap" id="faq">
+  <div class="sec__hd">
+    <span class="sec__no" aria-hidden="true">05</span>
+    <div class="sec__hdtx">
+      <span class="tag">05 / 问答</span>
+      <h2 class="h2">你大概想问的六件事</h2>
+      <p class="lead">点标题展开。这些问题我们每天在前台回答二十遍，索性写下来。</p>
+    </div>
+  </div>
+
+  <div class="faq">
+    <details open>
+      <summary><span class="faq__i">01</span>我完全没练过，能直接来吗？</summary>
+      <p class="faq__a">
+        能。工作日下午和周末上午人最少，前台会先带你走一圈，告诉你哪台器械在哪儿、水在哪儿接。
+        第一次来建议直接约「新人首次体验 ¥0」，由教练带 40 分钟，把五个基本动作过一遍，再决定要不要买卡。
+      </p>
+    </details>
+    <details>
+      <summary><span class="faq__i">02</span>会不会被推销年卡？我上次在别家被拦了半小时。</summary>
+      <p class="faq__a">
+        不会。我们前台没有销售岗，只有值班教练。你可以一次买一次、买十次卡、买月卡，
+        没人会跟着你走。价格表贴在 A 区墙上，跟这一页一模一样，做什么活动也会同时改这两处。
+      </p>
+    </details>
+    <details>
+      <summary><span class="faq__i">03</span>拳击课要自己买装备吗？</summary>
+      <p class="faq__a">
+        第一次来穿运动服和薄底运动鞋就行。拳套和绑带馆里可以借（免费，用完放回消毒柜）。
+        如果你打算长期练，建议自备一副 12oz 拳套和 3.5 米绑带，前台代购价 240 元一套，不赚差价。
+      </p>
+    </details>
+    <details>
+      <summary><span class="faq__i">04</span>有淋浴和储物柜吗？晚上下班直接过来方便吗？</summary>
+      <p class="faq__a">
+        有。更衣室 6 个淋浴间，24 小时热水，提供洗发水和沐浴露。储物柜扫码使用，2 元一天，
+        月卡及以上免费。工作日 23:00 闭馆，22:30 停止入场，下班过来练一小时完全来得及。
+      </p>
+    </details>
+    <details>
+      <summary><span class="faq__i">05</span>可以拍照、拍视频吗？做自媒体的。</summary>
+      <p class="faq__a">
+        可以拍自己，也可以拍场地，但请避开正在训练的其他会员的正脸（更衣室与淋浴间一律禁止拍摄）。
+        需要成片级别的场地，可以按 F 区价格租场，¥500 一小时，含灯光与音响，可开发票。
+      </p>
+    </details>
+    <details>
+      <summary><span class="faq__i">06</span>开车来停车怎么解决？</summary>
+      <p class="faq__a">
+        园区内有 30 个车位，训练时段凭前台盖章免 2 小时。车位满了可以停到对面绍兴路 176 号的地面停车场，
+        步行 3 分钟。地铁 5 号线大运河站 D 口出来步行 480 米，走过来的比开车快。
+      </p>
+    </details>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ===== 06 到店 ===== -->
+<section class="sec wrap" id="visit">
+  <div class="sec__hd">
+    <span class="sec__no" aria-hidden="true">06</span>
+    <div class="sec__hdtx">
+      <span class="tag">06 / 到店</span>
+      <h2 class="h2">地址 · 电话 · 营业时间</h2>
+      <p class="lead">第一次来不用打电话，直接上门就行。前台有人，门是开着的。</p>
+    </div>
+  </div>
+
+  <div class="hero__grid">
+    <div class="ledger">
+      <div class="ledger__row ledger__row--hd"><span>信息</span><span class="ledger__p" style="font-size:var(--f2)">内容</span></div>
+      <div class="ledger__row">
+        <span class="ledger__n">地址<span class="ledger__d">地铁 5 号线大运河站 D 口，步行 480 米</span></span>
+        <span class="ledger__p" style="font-size:var(--f2);white-space:normal">拱墅区绍兴路 168 号 3 号楼 B1</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__n">前台电话<span class="ledger__d">营业时间内有人接</span></span>
+        <span class="ledger__p" style="font-size:var(--f2)">0571-8823 6688</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__n">教练直线<span class="ledger__d">约课、改课、请假</span></span>
+        <span class="ledger__p" style="font-size:var(--f2)">138 5718 6620</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__n">周一至周五<span class="ledger__d">22:30 停止入场</span></span>
+        <span class="ledger__p" style="font-size:var(--f2)">06:30 – 23:00</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__n">周六周日<span class="ledger__d">21:30 停止入场</span></span>
+        <span class="ledger__p" style="font-size:var(--f2)">08:00 – 22:00</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__n">微信 / 小红书<span class="ledger__d">搜「铁盒健身 IRONBOX」</span></span>
+        <span class="ledger__p" style="font-size:var(--f2)">ironbox-hz</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__n">春节休馆<span class="ledger__d">每年除夕至初五，其余节假日照常</span></span>
+        <span class="ledger__p" style="font-size:var(--f2)">7 天</span>
+      </div>
+    </div>
+
+    <div>
+      <!-- 程序生成图版：几何路网小地图 -->
+      <figure class="plate plate--map rv" style="--i:1">
+        <div class="plate__scroll">
+        <svg viewBox="0 0 420 300" role="img" aria-label="铁盒健身位置示意图：绍兴路与上塘路交叉口，原杭钢仓库 3 号楼 B1">
+          <rect width="420" height="300" fill="#FFFFFF"/>
+          <rect x="0" y="0" width="420" height="300" fill="none" stroke="#000000" stroke-width="5"/>
+          <!-- 绍兴路（主路） -->
+          <rect x="0" y="168" width="420" height="34" fill="#000000"/>
+          <text x="12" y="191" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#FFFFFF">绍兴路 SHAOXING RD.</text>
+          <!-- 上塘路（竖路） -->
+          <rect x="258" y="0" width="28" height="300" fill="#000000"/>
+          <!-- 地铁站 -->
+          <circle cx="330" cy="185" r="17" fill="#FF3B00" stroke="#000000" stroke-width="3"/>
+          <text x="322" y="191" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#000000">M</text>
+          <!-- 标注贴走廊放：x=288 → 右端 288+127.4≈415.4，落在 5px 边框内沿 417.5 内；再左移会压到 258..286 的上塘路黑带 -->
+          <text x="288" y="226" font-family="Consolas,monospace" font-size="12" fill="#000000">5 号线 大运河站 D 口</text>
+          <!-- 园区 -->
+          <rect x="40" y="34" width="150" height="110" fill="#FFFFFF" stroke="#000000" stroke-width="3"/>
+          <rect x="40" y="34" width="150" height="110" fill="none" stroke="#000000" stroke-width="3"/>
+          <rect x="78" y="72" width="74" height="72" fill="#FF3B00" stroke="#000000" stroke-width="3"/>
+          <text x="86" y="112" font-family="Consolas,monospace" font-size="14" font-weight="700" fill="#000000">3 号楼</text>
+          <text x="86" y="130" font-family="Consolas,monospace" font-size="12" fill="#000000">B1</text>
+          <text x="40" y="164" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#000000">杭钢仓库园区（入口在绍兴路）</text>
+          <text x="40" y="246" font-family="Consolas,monospace" font-size="12" fill="#000000">园内 30 个车位 · 盖章免 2 小时</text>
+          <rect x="0" y="272" width="420" height="28" fill="#000000"/>
+          <text x="12" y="291" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#FFFFFF">@ 绍兴路 168 号 · 到店扫码开储物柜</text>
+        </svg>
+        </div>
+        <figcaption class="plate__cap">[ 图版 · 程序生成 ] 位置示意 · 非比例尺</figcaption>
+      </figure>
+
+      <div class="hero__cta" style="margin-top:24px">
+        <a class="btn btn--accent" href="#price"><span class="btn__face">约一节 ¥0 体验课</span></a>
+        <a class="btn" href="#faq"><span class="btn__face">再看一遍问答</span></a>
+      </div>
+      <p class="mono" style="margin-top:16px;font-size:var(--f1);color:var(--ink-soft)">
+        【 说明 】本页是静态演示页，电话与地址为示例信息，实际以店内公示为准。
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== 页脚：全页唯一一块反色块 ===== -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <h3>铁盒健身 IRONBOX</h3>
+        <p class="foot__r">
+          拱墅区绍兴路 168 号<br>
+          3 号楼 B1（原杭钢仓库）<br>
+          电话 0571-8823 6688
+        </p>
+      </div>
+      <div>
+        <h3>营业时间</h3>
+        <p class="foot__r">
+          周一至周五 06:30 – 23:00<br>
+          周六周日 08:00 – 22:00<br>
+          除夕至初五休馆
+        </p>
+      </div>
+      <div>
+        <h3>快速跳转</h3>
+        <p class="foot__r">
+          <a href="#service">01 练什么</a><br>
+          <a href="#price">02 价目</a><br>
+          <a href="#coach">03 教练</a><br>
+          <a href="#timetable">04 课表</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- 把规则印在页面上：让「丑」成为可被读懂的决策 -->
+    <details class="rules">
+      <summary>【 本页规则 】点开看这一页怎么做的</summary>
+      <div class="rules__b">
+        <dl>
+          <dt>网格</dt><dd>可变列 + 2px 黑缝当分隔线</dd>
+          <dt>基准单位</dt><dd>4px</dd>
+          <dt>描边</dt><dd>2 / 3 / 5px，全部 #000（图内线宽同此刻度）</dd>
+          <dt>圆角</dt><dd>0（全站零圆角）</dd>
+          <dt>投影</dt><dd>0 模糊硬阴影，6px 位移</dd>
+          <dt>颜色</dt><dd>4 色：#FFFFFF / #000000 / #5A5A5A / #FF3B00</dd>
+          <dt>纸面</dt><dd>不是一块平白：固定层铺橙 7%+5% 两团暖光、黑 3.5% 斜向影、黑 5.5% 网点（遮罩控密度）</dd>
+          <dt>暗部</dt><dd>白纸页最缺的一件：顶栏反色 + 全幅黑带 + 每幕一枚实心橙幕次印 + 页脚大色块</dd>
+          <dt>字号</dt><dd>七档 12 / 14 / 16 / 20 / 28 / 32 / 40，另有两处超大：首屏标题与页脚字标（12px → 216px）</dd>
+          <dt>字体</dt><dd>系统无衬线 + 系统等宽（零外链字体）</dd>
+          <dt>动效</dt><dd>只动 transform 与 opacity</dd>
+          <dt>依赖</dt><dd>单文件、离线可用、无外部依赖</dd>
+        </dl>
+        <p style="margin-top:12px">
+          做法说明：这套版式刻意选择「粗黑框 + 硬阴影 + 零圆角」，
+          用一条规则解释屏幕上每一块看起来粗暴的地方。
+          换客户时改店名、价格与地址即可，骨架不动。
+        </p>
+        <p style="margin-top:12px">
+          无障碍：所有关键信息（价格、电话、营业时间、地址）默认可见，
+          不藏在 hover 或折叠里；顶部公告有常驻的暂停按钮，键盘 Tab 过去即停，
+          触屏默认不滚；键盘 Tab 有 4px 橙色方框；
+          触控目标 ≥ 44px；系统开启「减弱动态效果」时，动画直接落回终态而不是停在半路。
+        </p>
+      </div>
+    </details>
+
+    <p class="foot__mark" aria-hidden="true">IRONBOX</p>
+
+    <p class="copy">
+      © 2019–2026 铁盒健身 IRONBOX · 杭州拱墅 · 本页为单文件演示页，双击即开，断网可用。
+    </p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   唯一的脚本：入场揭示。
+   只用 opacity + transform；隐藏态挂在 html.js 之下，
+   脚本被拦时页面完整可读；系统减弱动效时直接加 .in 落地。
+   ============================================================ */
+(function(){
+  var items = document.querySelectorAll('.rv');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- 活的背景：当前这一幕换哪一块图版 ----
+     观察集合与图版集合必须是**同一个集合的两种写法**，不能各写各的：
+     acts 选了 7 个（.hero#top + 6 个 .sec），图版正好 7 块，一一对应。
+     哪天有人加了一幕而没加图版，showPlate 里的钳位会让它落在最后一块上 ——
+     页面不会坏，只会少一次换图。
+     ⚠️ 本块插在下面「减弱动效早退」**之前**：reduce 只是关掉 900ms 淡入
+        （见 CSS），换版本身照常 —— 参照页在 reduce 下也一样在换。
+        但这里必须自带 IO 判断：本页有无 IO 兜底（就在下面），
+        不能让它炸在 IntersectionObserver 构造器上把揭示系统一起拖死。 */
+  var plates=[].slice.call(document.querySelectorAll('.stage__plates .bgplate'));
+  if(plates.length && 'IntersectionObserver' in window){
+    var acts=[].slice.call(document.querySelectorAll('.hero, .sec'));
+    var shown=-1;
+    var showPlate=function(n){
+      if(n<0) n=0;
+      if(n>plates.length-1) n=plates.length-1;
+      if(n===shown) return;                    /* 同一幕反复触发不重设，避免无谓的样式回写 */
+      shown=n;
+      for(var i=0;i<plates.length;i++) plates[i].classList.toggle('is-on', i===n);
+    };
+    var pIO=new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){
+        if(!es[i].isIntersecting) continue;
+        var k=acts.indexOf(es[i].target);
+        if(k>=0) showPlate(k);
+      }
+    },{threshold:0, rootMargin:'-45% 0px -45% 0px'});
+    for(var a=0;a<acts.length;a++) pIO.observe(acts[a]);
+    showPlate(0);                              /* 首屏先立第一块，别等 IO 第一次回调 */
+  }
+
+  // 减弱动效：不观察、不延迟，一次性落到终态
+  if (reduce || !('IntersectionObserver' in window)) {
+    for (var i = 0; i < items.length; i++) items[i].classList.add('in');
+    return;
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        io.unobserve(en.target);   // 揭示一次即卸载，避免反复触发
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  items.forEach(function(el){ io.observe(el); });
+})();
+
+/* ============================================================
+   跑马灯暂停控件（WCAG 2.2.2）
+   只切换一个类，动画本身仍由 CSS 的 animation-play-state 控制；
+   悬停 / 焦点不再自动暂停（2026-11-01），键盘用户按 Enter / Space 切 .is-paused。
+   ============================================================ */
+(function(){
+  var mq = document.querySelector('.mq');
+  var btn = document.querySelector('.mq__pause');
+  if (!mq || !btn) return;
+
+  btn.addEventListener('click', function(){
+    var paused = mq.classList.contains('is-paused');
+    if (paused) { mq.classList.remove('is-paused'); }
+    else { mq.classList.add('is-paused'); }
+    btn.setAttribute('aria-pressed', paused ? 'false' : 'true');
+    btn.textContent = paused ? '暂停滚动' : '继续滚动';
+  });
+})();
+</script>
+</body>
+</html>

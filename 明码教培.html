@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明诚职业技能培训学校 · 课程与价目一览（明码标价，可自行对账）</title>
+<meta name="description" content="成都明诚职业技能培训学校：12 门在招课程，课时、单价、总价、剩余名额全部公开，无报名费、无占座费、无退费手续费。">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   明码 · 第 9 轮整页重做（2026-10-28）
+   框架换了：不再是「八块图版 + 纸色薄纱」的浅纸骨架，
+   改成「深墨底 + 收据带 + 实时账本」的仪表式版面。
+
+   结构只有三层：
+     .stage  固定在最底层的一整片活场（canvas 绘制的价位字符带）
+     .page   全部内容，position:relative + z-index:1
+     .rail   左侧竖排索引；底部 .ledger 是随选随算的实时账本
+
+   颜色 5 个令牌（深底方案，对比度全部按 _txtbg 实测，不按眼睛）：
+     --ground #0B0C0D  场
+     --ink    #F4F2EC  主字（对 ground 17.5:1）
+     --dim    #B8B4A8  次字（6.63:1）
+     --hair   #2A2A2C  发丝线
+     --accent #FF6A38  信号橙（对 ground 5.89:1，可作正文色）
+   圆角 0、阴影 0、无外链、无图片、无第三方脚本。
+   ============================================================ */
+:root{
+  --ground:#0B0C0D;
+  --ink:#F4F2EC;
+  --dim:#B8B4A8;
+  --hair:#2A2A2C;
+  --accent:#FF6A38;
+
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",system-ui,sans-serif;
+  --serif:"Times New Roman","Songti SC","Noto Serif CJK SC",serif;
+  --mono:"Consolas","SFMono-Regular",ui-monospace,Menlo,monospace;
+
+  --rail:64px;
+  --pad:max(20px,5vw);
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ground);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:transparent;color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.8;
+  letter-spacing:.01em;overflow-wrap:break-word;
+}
+body{padding-bottom:72px}          /* 给底部账本条让位 */
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--accent);text-decoration:none}
+a:hover,a:focus{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* ---------- 底层活场 ---------- */
+.stage{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  /* 一条极缓的纵向明暗：既是画面的呼吸，也让「众数」不被一个平色垄断 */
+  background:linear-gradient(180deg,#101113 0%,#0B0C0D 46%,#08090A 100%);
+}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- 内容层 ---------- */
+.page{position:relative;z-index:1;padding-left:var(--rail)}
+@media (max-width:899px){ .page{padding-left:0} }
+
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:99;
+  background:var(--accent);color:#0B0C0D;padding:12px 18px;font-size:14px;
+}
+.skip:focus{left:12px;top:12px}
+
+/* ---------- 左轨 ---------- */
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:22px 0;border-right:1px solid var(--hair);
+  background:rgba(11,12,13,.72);
+}
+.rail__mark{
+  writing-mode:vertical-rl;font-size:15px;letter-spacing:.62em;
+  color:var(--ink);font-weight:700;
+}
+.rail__list{display:flex;flex-direction:column;align-items:center;gap:22px;margin:0}
+.rail__list a{
+  writing-mode:vertical-rl;color:var(--dim);font-size:11px;letter-spacing:.28em;
+  display:block;position:relative;padding-left:9px;
+}
+.rail__list a::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--hair);
+}
+.rail__list a.is-on{color:var(--ink)}
+.rail__list a.is-on::before{background:var(--accent);width:2px}
+.rail__list a:hover{text-decoration:none;color:var(--ink)}
+.rail__date{
+  writing-mode:vertical-rl;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.14em;
+}
+@media (max-width:899px){ .rail{display:none} }
+
+/* ---------- 首屏 ---------- */
+.hero{
+  position:relative;min-height:100svh;
+  display:grid;grid-template-rows:auto 1fr auto;
+  padding:clamp(24px,3.4vw,44px) var(--pad) clamp(28px,4vw,48px);
+  overflow:hidden;
+}
+/* 首屏下半压一道：字符场在标题上是气的，在导语上必须是地的 */
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,12,13,0) 34%,rgba(11,12,13,.55) 66%,rgba(11,12,13,.82) 100%);
+}
+.hero__top{
+  display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim);
+  background:rgba(11,12,13,.72);padding:10px 14px;margin:0 -14px;
+  border-bottom:1px solid var(--hair);
+}
+.hero__top b{color:var(--ink);font-weight:400}
+.hero__mid{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);
+  align-items:end;gap:clamp(24px,5vw,80px);
+  padding-right:min(26vw,300px);      /* 给右侧收据带让位 */
+}
+.hero__title{
+  font-family:var(--sans);font-weight:800;
+  font-size:clamp(4.2rem,15.5vw,13rem);
+  line-height:.86;letter-spacing:-.045em;margin:0 0 .18em;
+}
+.hero__title span{display:block}
+.hero__title span:last-child{padding-left:.42em}
+.hero__title em{font-style:normal;color:var(--accent)}
+.hero__lede{
+  max-width:30em;color:var(--ink);font-size:clamp(15px,1.15vw,18px);line-height:1.75;
+}
+.hero__lede b{color:var(--accent);font-weight:400}
+.hero__spec{
+  display:grid;gap:10px;align-content:end;
+  border-left:1px solid var(--hair);padding-left:18px;
+}
+.hero__spec div{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.hero__spec dt{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+.hero__spec dd{margin:0;font-family:var(--mono);font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* 首屏底部：实时账本（与底部固定条同一组数） */
+.hero__foot{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  border-top:1px solid var(--hair);padding-top:18px;margin-top:clamp(24px,6vh,64px);
+}
+.hero__ledger{display:flex;align-items:baseline;gap:clamp(16px,3vw,40px);flex-wrap:wrap}
+.hero__ledger dt{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.14em;display:block}
+.hero__ledger dd{margin:2px 0 0;font-family:var(--mono);font-size:clamp(20px,2.4vw,30px);font-variant-numeric:tabular-nums;line-height:1.1}
+.hero__ledger dd.is-money{color:var(--accent)}
+.hero__cue{
+  font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.18em;
+  display:flex;align-items:center;gap:12px;
+}
+.hero__cue i{display:block;width:44px;height:1px;background:var(--dim);position:relative;overflow:hidden}
+.hero__cue i::after{
+  content:"";position:absolute;inset:0;background:var(--accent);
+  transform:translateX(-100%);animation:cue 2.6s var(--ease) infinite;
+}
+@keyframes cue{40%,100%{transform:translateX(100%)}}
+
+/* 右侧价格刻度：12 门课的总价按数值排在一条竖轴上（纯装饰，同一批数字在 01 节完整列出）
+   为什么要它：价目表最容易被读成一列数字，这条轴让「贵 / 便宜」直接变成位置。
+   刻度＝线性映射 ¥1,440→2%、¥9,840→98%，再按最小 26px 间距把重叠的往上顶开。 */
+.scale{
+  position:absolute;right:clamp(14px,3vw,40px);top:clamp(84px,8vw,116px);bottom:clamp(96px,11vw,128px);
+  width:min(25vw,300px);display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(90deg,rgba(11,12,13,0) 0,rgba(11,12,13,.72) 42%,rgba(11,12,13,.72) 100%);
+}
+.scale__cap{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);text-align:right;line-height:1.6}
+.scale__cap b{color:var(--ink);font-weight:400}
+.scale__axis{position:relative;flex:1;border-right:1px solid var(--hair)}
+.scale__t{
+  position:absolute;right:0;transform:translateY(50%);
+  display:flex;align-items:center;gap:9px;white-space:nowrap;
+}
+.scale__t i{display:block;height:1px;width:16px;background:var(--hair)}
+.scale__t b{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--dim)}
+.scale__t em{font-family:var(--mono);font-size:12px;font-style:normal;color:var(--accent);font-variant-numeric:tabular-nums}
+@media (max-width:1099px){
+  .scale{display:none}
+  .hero__mid{grid-template-columns:minmax(0,1fr);padding-right:0;align-items:start;gap:clamp(28px,6vw,44px)}
+  .hero__spec{border-left:0;padding-left:0;border-top:1px solid var(--hair);padding-top:16px}
+  .hero__title{font-size:clamp(4rem,20vw,8rem)}
+  .hero__title span:last-child{padding-left:.32em}
+}
+
+/* ---------- 通用节 ---------- */
+main{padding:0 var(--pad)}
+.sec{padding:clamp(64px,9vw,128px) 0 0;border-top:1px solid var(--hair);position:relative}
+.sec:first-child{border-top:0}
+.sec__head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,2.6vw,36px);align-items:baseline;margin-bottom:clamp(18px,2.6vw,30px)}
+.sec__num{
+  font-family:var(--serif);font-size:clamp(2.6rem,7vw,5.6rem);line-height:.8;
+  color:var(--accent);font-variant-numeric:lining-nums;
+}
+.sec__title{font-size:clamp(24px,3.4vw,44px);font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.sec__kick{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.16em;margin-top:8px;display:block}
+.sec__body{
+  max-width:44em;color:var(--dim);font-size:16px;margin-bottom:clamp(24px,3.4vw,40px);
+  background:rgba(11,12,13,.62);padding:8px 14px;margin-left:-14px;
+}
+.sec__body b{color:var(--ink);font-weight:400}
+
+/* ---------- 01 课程表 ---------- */
+.thead,.course__b{
+  display:grid;
+  grid-template-columns:44px minmax(0,2.1fr) minmax(0,1.5fr) auto 26px;
+  gap:14px;align-items:center;
+}
+.course__meta,.thead__meta{display:grid;grid-template-columns:66px 74px 92px 74px;gap:14px;align-items:center}
+.thead{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);
+  padding:10px 12px;border-bottom:1px solid var(--hair);
+  background:rgba(11,12,13,.72);
+}
+.thead__meta span{text-align:right}
+.courses{border-bottom:1px solid var(--hair);background:rgba(11,12,13,.62)}
+.course{border-top:1px solid var(--hair)}
+.course:first-child{border-top:0}
+.course__b{
+  width:100%;text-align:left;padding:clamp(14px,1.6vw,20px) 12px;
+  transition:background-color .25s var(--ease);position:relative;
+}
+.course__b:hover{background:rgba(244,242,236,.035)}
+.course__b:disabled{cursor:not-allowed;color:var(--dim)}
+.course__no{font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.course__name{font-size:clamp(16px,1.5vw,20px);line-height:1.4;min-width:0}
+.course__sub{font-size:.72em;color:var(--dim);display:inline}
+.course__time{font-size:13px;color:var(--dim);font-family:var(--mono)}
+.course__h,.course__p,.course__t,.course__r{
+  font-family:var(--mono);font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.course__h i{font-style:normal;font-size:.78em;color:var(--dim)}
+.course__t{color:var(--ink)}
+.course__r{font-size:12px;color:var(--dim)}
+.course__r.is-full{color:var(--accent)}
+.course__mark{
+  width:16px;height:16px;border:1px solid var(--dim);position:relative;justify-self:end;
+}
+.course__b[aria-pressed="true"]{background:rgba(255,106,56,.075)}
+.course__b[aria-pressed="true"] .course__mark{border-color:var(--accent);background:var(--accent)}
+.course__b[aria-pressed="true"] .course__mark::after{
+  content:"";position:absolute;left:4px;top:1px;width:6px;height:10px;
+  border-right:2px solid #0B0C0D;border-bottom:2px solid #0B0C0D;transform:rotate(42deg);
+}
+.course__b[aria-pressed="true"] .course__name{color:var(--accent)}
+.course:has(.course__b:disabled) .course__name{color:var(--dim)}
+
+.cnote{
+  display:grid;gap:10px;margin:22px 0 0;color:var(--dim);font-size:14px;max-width:52em;
+  background:rgba(11,12,13,.55);padding:18px 20px;
+}
+.cnote li{padding-left:18px;position:relative}
+.cnote li::before{content:"·";position:absolute;left:4px;color:var(--accent)}
+
+@media (max-width:999px){
+  .thead{display:none}
+  .course__b{
+    grid-template-columns:34px minmax(0,1fr) 26px;
+    grid-template-areas:
+      "no name mark"
+      "no time mark"
+      "no meta mark";
+    row-gap:5px;column-gap:10px;
+  }
+  .course__no{grid-area:no;align-self:start;padding-top:3px}
+  .course__name{grid-area:name}
+  .course__time{grid-area:time}
+  .course__mark{grid-area:mark;align-self:center}
+  .course__meta{
+    grid-area:meta;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-items:start;
+  }
+  .course__meta > span{text-align:left;font-size:12px;white-space:nowrap}
+  .course__h i{display:none}
+  .course__h::before{content:"课时 "}
+  .course__p::before{content:"单价 "}
+  .course__t::before{content:"总价 "}
+  .course__r.is-full{margin-left:0}
+}
+
+/* ---------- 02 账单 ---------- */
+.bill{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.receipt{border-top:2px solid var(--ink);border-bottom:1px solid var(--hair);padding:6px 14px;background:rgba(11,12,13,.62)}
+.receipt__row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:baseline;
+  padding:16px 4px;border-bottom:1px solid var(--hair);
+}
+.receipt__row:last-child{border-bottom:0}
+.receipt__k{font-size:15px}
+.receipt__k small{display:block;font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
+.receipt__v{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.receipt__row.is-cut .receipt__v{color:var(--accent)}
+.receipt__row.is-total{border-top:1px solid var(--ink);margin-top:2px}
+.receipt__row.is-total .receipt__k{font-size:17px;font-weight:700}
+.receipt__row.is-total .receipt__v{font-size:clamp(22px,2.4vw,30px)}
+.bill__big{
+  font-family:var(--serif);font-size:clamp(3.4rem,9vw,7.6rem);line-height:.85;color:var(--accent);
+  font-variant-numeric:lining-nums;letter-spacing:-.02em;
+}
+.bill__big span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);margin-top:18px}
+.nofee{margin-top:clamp(40px,6vw,80px)}
+.nofee__t{font-size:13px;font-family:var(--mono);color:var(--dim);letter-spacing:.16em;margin-bottom:14px}
+.nofee ul{display:grid;grid-template-columns:1fr;border:1px solid var(--hair);border-right:0;border-bottom:0}
+.nofee li{background:var(--ground);padding:18px 16px;font-size:13px;line-height:1.7;color:var(--dim);border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.nofee li b{display:block;color:var(--ink);font-weight:400;font-size:14px;margin-bottom:4px}
+@media (min-width:640px){ .nofee ul{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1000px){ .nofee ul{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.terms{margin-top:clamp(32px,5vw,60px);border-left:2px solid var(--accent);padding:clamp(16px,2.4vw,28px);max-width:56em;background:rgba(11,12,13,.6)}
+.terms h3{font-size:14px;font-family:var(--mono);letter-spacing:.14em;color:var(--dim);margin-bottom:12px}
+.terms ol{display:grid;gap:10px;counter-reset:term}
+.terms li{font-size:14px;color:var(--dim);line-height:1.75;padding-left:26px;position:relative}
+.terms li::before{
+  counter-increment:term;content:counter(term,decimal-leading-zero);
+  position:absolute;left:0;top:.1em;font-family:var(--mono);font-size:11px;color:var(--accent);
+}
+@media (max-width:899px){ .bill{grid-template-columns:1fr} }
+
+/* ---------- 03 老师 ---------- */
+.teachers{display:grid;grid-template-columns:1fr;border:1px solid var(--hair);border-right:0;border-bottom:0}
+.teacher{background:rgba(11,12,13,.66);padding:clamp(20px,2.4vw,30px);display:flex;flex-direction:column;gap:14px;position:relative;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.teacher__seal{width:52px;height:52px;color:var(--dim)}
+.teacher__no{position:absolute;right:18px;top:14px;font-family:var(--serif);font-size:44px;line-height:1;color:var(--dim);opacity:.68}
+.teacher__name{font-size:clamp(20px,2vw,26px);font-weight:700;line-height:1.2}
+.teacher__role{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
+.teacher__body{font-size:13px;color:var(--dim);line-height:1.75}
+.teacher__body b{color:var(--ink);font-weight:400}
+@media (min-width:680px){ .teachers{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1180px){ .teachers{grid-template-columns:repeat(5,minmax(0,1fr))} }
+
+/* ---------- 04 地址 ---------- */
+.map{border:1px solid var(--hair);background:rgba(11,12,13,.55)}
+.map svg{display:block;width:100%;height:auto}
+.map__cap{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em;padding:10px 12px;border-top:1px solid var(--hair)}
+.route{stroke-dasharray:7 7;animation:walk 1.6s linear infinite}
+@keyframes walk{to{stroke-dashoffset:-14}}
+.addr{display:grid;grid-template-columns:1fr;border:1px solid var(--hair);border-right:0;border-bottom:0;margin-top:clamp(24px,3.4vw,40px)}
+.addr > div{background:var(--ground);padding:20px 18px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.addr dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);margin-bottom:8px}
+.addr dd{margin:0;font-size:14px;line-height:1.75}
+.addr dd small{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+.addr a{color:var(--accent)}
+@media (min-width:700px){ .addr{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1100px){ .addr{grid-template-columns:repeat(5,minmax(0,1fr))} }
+
+/* ---------- 05 问答 ---------- */
+.faq{border-top:1px solid var(--hair);max-width:62em;background:rgba(11,12,13,.45)}
+.faq details{border-bottom:1px solid var(--hair)}
+.faq summary{
+  list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) 28px;
+  gap:16px;align-items:baseline;padding:clamp(16px,2vw,24px) 4px;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:rgba(244,242,236,.035)}
+.faq .q-no{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.faq .q-t{font-size:clamp(16px,1.7vw,20px);line-height:1.5}
+.faq .q-i{
+  font-family:var(--mono);font-size:14px;color:var(--accent);line-height:1;
+  width:18px;height:18px;border:1px solid var(--hair);display:grid;place-items:center;
+  justify-self:end;align-self:center;
+}
+.faq details[open] .q-i::before{content:"−"}
+.faq details:not([open]) .q-i::before{content:"+"}
+.faq details[open] .q-t{color:var(--accent)}
+.faq p{padding:0 4px 24px 60px;color:var(--dim);font-size:14px;line-height:1.85;max-width:52em}
+@media (max-width:600px){ .faq p{padding-left:4px} .faq summary{grid-template-columns:32px minmax(0,1fr) 22px;gap:10px} }
+
+/* ---------- 页脚 ---------- */
+.foot{padding:clamp(56px,8vw,110px) var(--pad) clamp(40px,6vw,80px);border-top:1px solid var(--hair);margin-top:clamp(64px,9vw,120px)}
+.foot__cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:clamp(40px,6vw,72px)}
+.foot__h{font-size:clamp(30px,5.6vw,68px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.foot__h em{font-style:normal;color:var(--accent)}
+.btn{
+  display:inline-flex;align-items:center;gap:12px;border:1px solid var(--accent);color:var(--accent);
+  font-family:var(--mono);font-size:13px;letter-spacing:.08em;padding:16px 24px;white-space:nowrap;
+  transition:background-color .25s var(--ease),color .25s var(--ease);
+}
+.btn:hover,.btn:focus{background:var(--accent);color:#0B0C0D;text-decoration:none}
+.foot__grid{display:grid;grid-template-columns:1fr;border:1px solid var(--hair);border-right:0;border-bottom:0}
+.foot__grid > div{background:var(--ground);padding:20px 18px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.foot__grid dt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);margin-bottom:8px}
+.foot__grid dd{margin:0;font-size:14px;line-height:1.8}
+@media (min-width:560px){ .foot__grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:900px){ .foot__grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.selfcheck{
+  margin-top:clamp(40px,6vw,72px);padding:22px 20px;border:1px solid var(--hair);background:rgba(11,12,13,.6);
+  font-size:12px;line-height:1.85;color:var(--dim);font-family:var(--mono);
+}
+.selfcheck b{color:var(--ink);font-weight:400}
+.selfcheck ul{display:grid;gap:6px;margin-top:10px}
+.selfcheck li{padding-left:14px;position:relative}
+.selfcheck li::before{content:"—";position:absolute;left:0;color:var(--hair)}
+.legal{margin-top:26px;font-size:11px;color:var(--dim);font-family:var(--mono);letter-spacing:.04em;line-height:1.9}
+
+/* ---------- 底部账本 ---------- */
+.ledger{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  transform:translateY(100%);transition:transform .4s var(--ease);
+  background:rgba(11,12,13,.92);border-top:1px solid var(--hair);
+  backdrop-filter:blur(8px);
+}
+.ledger.is-on{transform:translateY(0)}
+.ledger__in{
+  display:flex;align-items:center;gap:clamp(14px,2.6vw,34px);
+  padding:12px var(--pad) 12px calc(var(--pad) + var(--rail));
+  flex-wrap:wrap;
+}
+@media (max-width:899px){ .ledger__in{padding-left:var(--pad)} }
+.ledger__cell{display:flex;align-items:baseline;gap:8px;font-family:var(--mono)}
+.ledger__k{font-size:10px;letter-spacing:.14em;color:var(--dim)}
+.ledger__v{font-size:19px;font-variant-numeric:tabular-nums}
+.ledger__v.is-money{color:var(--accent)}
+.ledger__u{font-size:11px;color:var(--dim)}
+.ledger__sp{flex:1}
+.ledger__hint{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em}
+.ledger__clear{
+  border:1px solid var(--hair);padding:9px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim);
+}
+.ledger__clear:hover,.ledger__clear:focus{border-color:var(--accent);color:var(--accent)}
+@media (max-width:600px){
+  .ledger__hint{display:none}
+  .ledger__v{font-size:16px}
+}
+
+/* ---------- 入场 ---------- */
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .route,.hero__cue i::after{animation:none}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .ledger{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 底层活场：唯一被 _bgrich --bgonly 保留下来的层 -->
+<div class="stage" aria-hidden="true"><canvas id="bg"></canvas></div>
+
+<div class="page">
+<a class="skip" href="#s01">跳到课程表</a>
+
+<nav class="rail" aria-label="页面索引">
+  <span class="rail__mark">明码</span>
+  <ol class="rail__list">
+    <li><a href="#s01" data-rail="s01">01 课程</a></li>
+    <li><a href="#s02" data-rail="s02">02 价格</a></li>
+    <li><a href="#s03" data-rail="s03">03 老师</a></li>
+    <li><a href="#s04" data-rail="s04">04 地址</a></li>
+    <li><a href="#s05" data-rail="s05">05 问答</a></li>
+  </ol>
+  <span class="rail__date">2026-09-15</span>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero__top">
+    <p><b>明诚职业技能培训学校</b> · 成都武侯 · 建校 2016 · 人社局备案民办职业培训学校</p>
+    <p>备案号 川蓉民职备 2016-0338 · 本页更新 <b>2026-09-15 08:30</b></p>
+  </div>
+
+  <div class="hero__mid">
+    <div>
+      <h1 class="hero__title"><span>明码</span><span>标价<em>.</em></span></h1>
+      <p class="hero__lede">
+        12 门课的全部数字印在这一页上：<b>课时、单价、总价、剩余名额、上课时间、任课老师、退费算法</b>。
+        没有报名费，没有占座费，没有教材强制购买，没有退费手续费 —— 你报名前看到的数字，就是你最后付的数字。
+      </p>
+    </div>
+    <dl class="hero__spec">
+      <div><dt>在招课程</dt><dd>12 门</dd></div>
+      <div><dt>课时</dt><dd>16–120</dd></div>
+      <div><dt>单价</dt><dd>¥78–¥160</dd></div>
+      <div><dt>总价</dt><dd>¥1,440–¥9,840</dd></div>
+      <div><dt>剩余名额</dt><dd>1–23 名</dd></div>
+    </dl>
+  </div>
+
+  <div class="hero__foot">
+    <dl class="hero__ledger">
+      <div><dt>已选</dt><dd><span class="js-count">0</span> 门</dd></div>
+      <div><dt>课时合计</dt><dd><span class="js-hours">0</span></dd></div>
+      <div><dt>金额合计</dt><dd class="is-money">¥<span class="js-total">0</span></dd></div>
+    </dl>
+    <p class="hero__cue"><i></i>向下：一行一行对账</p>
+  </div>
+
+  <!-- 价格刻度：把 12 门课的总价按数值排到一条竖轴上，读屏跳过 -->
+  <div class="scale" aria-hidden="true">
+    <p class="scale__cap">12 门课 · 总价刻度<br><b>¥1,440 — ¥9,840</b></p>
+    <div class="scale__axis">
+      <span class="scale__t" style="bottom:2%"><i></i><b>10</b><em>1,440</em></span>
+      <span class="scale__t" style="bottom:15.76%"><i></i><b>08</b><em>2,640</em></span>
+      <span class="scale__t" style="bottom:33.04%"><i></i><b>03</b><em>4,160</em></span>
+      <span class="scale__t" style="bottom:50.64%"><i></i><b>07</b><em>5,700</em></span>
+      <span class="scale__t" style="bottom:54.8%"><i></i><b>01</b><em>5,760</em></span>
+      <span class="scale__t" style="bottom:58.96%"><i></i><b>05</b><em>6,000</em></span>
+      <span class="scale__t" style="bottom:63.12%"><i></i><b>06</b><em>6,240</em></span>
+      <span class="scale__t" style="bottom:69.68%"><i></i><b>02</b><em>7,360</em></span>
+      <span class="scale__t" style="bottom:78.8%"><i></i><b>04</b><em>8,160</em></span>
+      <span class="scale__t" style="bottom:87.92%"><i></i><b>11</b><em>8,960</em></span>
+      <span class="scale__t" style="bottom:92.08%"><i></i><b>09</b><em>9,000</em></span>
+      <span class="scale__t" style="bottom:98%"><i></i><b>12</b><em>9,840</em></span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 01 -->
+<section class="sec" id="s01">
+  <div class="sec__head">
+    <span class="sec__num">01</span>
+    <div>
+      <h2 class="sec__title">在招课程与价目总表</h2>
+      <span class="sec__kick">共 12 门 · 名额同步于 2026-09-15 08:30</span>
+    </div>
+  </div>
+  <p class="sec__body">
+    每一行就是一个完整答案：编号、课程、上课时间、课时、单价、总价、剩余名额（表中金额单位均为人民币元）。
+    <b>总价 = 课时 × 单价</b>，你可以拿计算器逐行核。表格每天 08:30 与 20:30 各同步一次名额，
+    报满的课当场标出来，不诱导你先交定金。
+  </p>
+
+  <div class="thead" aria-hidden="true">
+    <span>编号</span><span>课程名称</span><span>上课时间</span><span class="thead__meta"><span>课时</span><span>单价</span><span>总价</span><span>剩余名额</span></span><span></span>
+  </div>
+
+  <ul class="courses" id="courses">
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="48" data-p="120"><span class="course__no">01</span><span class="course__name">短视频剪辑实操<span class="course__sub">（Premiere + 剪映）</span></span><span class="course__time">周二 / 周四 19:00–21:00</span><span class="course__meta"><span class="course__h">48<i> 课时</i></span><span class="course__p">¥120</span><span class="course__t">¥5,760</span><span class="course__r">余 6 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="64" data-p="115"><span class="course__no">02</span><span class="course__name">电商美工与详情页设计</span><span class="course__time">周一 / 周三 19:00–21:00</span><span class="course__meta"><span class="course__h">64<i> 课时</i></span><span class="course__p">¥115</span><span class="course__t">¥7,360</span><span class="course__r">余 3 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="32" data-p="130" disabled><span class="course__no">03</span><span class="course__name">Excel 数据表与透视表进阶</span><span class="course__time">周六 09:30–12:30</span><span class="course__meta"><span class="course__h">32<i> 课时</i></span><span class="course__p">¥130</span><span class="course__t">¥4,160</span><span class="course__r is-full">本期已满</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="96" data-p="85"><span class="course__no">04</span><span class="course__name">初级会计实务<span class="course__sub">（考证班）</span></span><span class="course__time">周二 / 周五 19:00–21:00</span><span class="course__meta"><span class="course__h">96<i> 课时</i></span><span class="course__p">¥85</span><span class="course__t">¥8,160</span><span class="course__r">余 11 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="40" data-p="150"><span class="course__no">05</span><span class="course__name">低压电工操作证<span class="course__sub">（新办 / 复审）</span></span><span class="course__time">周日 09:00–16:00</span><span class="course__meta"><span class="course__h">40<i> 课时</i></span><span class="course__p">¥150</span><span class="course__t">¥6,000</span><span class="course__r">余 2 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="80" data-p="78"><span class="course__no">06</span><span class="course__name">育婴员<span class="course__sub">（五级 · 可申领补贴）</span></span><span class="course__time">周一至周五 14:00–16:00</span><span class="course__meta"><span class="course__h">80<i> 课时</i></span><span class="course__p">¥78</span><span class="course__t">¥6,240</span><span class="course__r">余 14 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="60" data-p="95"><span class="course__no">07</span><span class="course__name">中式面点师<span class="course__sub">（五级）</span></span><span class="course__time">周三 / 周六 14:00–17:00</span><span class="course__meta"><span class="course__h">60<i> 课时</i></span><span class="course__p">¥95</span><span class="course__t">¥5,700</span><span class="course__r">余 8 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="24" data-p="110"><span class="course__no">08</span><span class="course__name">手机摄影与店铺运营</span><span class="course__time">周六 14:00–17:00</span><span class="course__meta"><span class="course__h">24<i> 课时</i></span><span class="course__p">¥110</span><span class="course__t">¥2,640</span><span class="course__r">余 19 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="72" data-p="125"><span class="course__no">09</span><span class="course__name">CAD 制图<span class="course__sub">（施工图方向）</span></span><span class="course__time">周二 / 周四 19:00–21:30</span><span class="course__meta"><span class="course__h">72<i> 课时</i></span><span class="course__p">¥125</span><span class="course__t">¥9,000</span><span class="course__r">余 4 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="16" data-p="90"><span class="course__no">10</span><span class="course__name">普通话水平测试冲刺</span><span class="course__time">周日 19:00–21:00</span><span class="course__meta"><span class="course__h">16<i> 课时</i></span><span class="course__p">¥90</span><span class="course__t">¥1,440</span><span class="course__r">余 23 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="56" data-p="160"><span class="course__no">11</span><span class="course__name">熔化焊接与热切割<span class="course__sub">（焊工）</span></span><span class="course__time">周日 09:00–16:00</span><span class="course__meta"><span class="course__h">56<i> 课时</i></span><span class="course__p">¥160</span><span class="course__t">¥8,960</span><span class="course__r">余 1 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+    <li class="course"><button class="course__b" type="button" aria-pressed="false" data-h="120" data-p="82"><span class="course__no">12</span><span class="course__name">母婴护理<span class="course__sub">（月嫂方向）</span></span><span class="course__time">周一至周五 09:30–11:30</span><span class="course__meta"><span class="course__h">120<i> 课时</i></span><span class="course__p">¥82</span><span class="course__t">¥9,840</span><span class="course__r">余 5 名</span></span><span class="course__mark" aria-hidden="true"></span></button></li>
+  </ul>
+
+  <ul class="cnote">
+    <li>单价差别来自课时长度、实操设备占用时长与老师资质，三者的对应关系写在 02 节。</li>
+    <li>「本期已满」的课不加收插班费，也不设「加急名额」；可以留电话排下一期，我们不收排队押金。</li>
+    <li>勾选任意几门，页面底部会当场累加课时与金额 —— 那个数就是报名时应付的数，不含任何隐藏项。</li>
+  </ul>
+</section>
+
+<!-- 02 -->
+<section class="sec" id="s02">
+  <div class="sec__head">
+    <span class="sec__num">02</span>
+    <div>
+      <h2 class="sec__title">学费是怎么算出来的</h2>
+      <span class="sec__kick">明码标价 · 可对账 · 写进合同</span>
+    </div>
+  </div>
+  <p class="sec__body">
+    下面这张是「短视频剪辑实操」的完整账单，其他课同理：<b>把课时费以外的部分全部摊开给你看</b>。报名时应付多少，就只付多少。
+  </p>
+
+  <div class="bill">
+    <div class="receipt">
+      <div class="receipt__row"><div class="receipt__k">课时费<small>48 课时 × ¥120</small></div><div class="receipt__v">¥5,760</div></div>
+      <div class="receipt__row"><div class="receipt__k">教材费<small>讲义 PDF 与习题集，报名后自行下载，不强制购买纸质版</small></div><div class="receipt__v">¥0</div></div>
+      <div class="receipt__row"><div class="receipt__k">耗材费<small>仅电工、焊工、面点三门涉及；按实际领用记录结算，用多少收多少</small></div><div class="receipt__v">实报实销</div></div>
+      <div class="receipt__row"><div class="receipt__k">考证费<small>代收代缴，价格以发证机关当期公示为准，发证后凭票据结算</small></div><div class="receipt__v">多退少补</div></div>
+      <div class="receipt__row is-cut"><div class="receipt__k">一次性付清优惠<small>与老学员优惠不叠加，二选一</small></div><div class="receipt__v">−¥200</div></div>
+      <div class="receipt__row is-total"><div class="receipt__k">报名时应付<small>课时费 − 优惠</small></div><div class="receipt__v">¥5,560</div></div>
+    </div>
+    <div>
+      <p class="bill__big">¥5,560<span>报名时应付 · 已扣一次性付清优惠</span></p>
+    </div>
+  </div>
+
+  <div class="nofee">
+    <p class="nofee__t">学校不收的费用 —— 六条，逐条写死</p>
+    <ul>
+      <li><b>无报名费、建档费、学籍注册费</b>报名就是签合同，不额外收钱。</li>
+      <li><b>无占座费、插班费、加急排课费</b>「本期已满」就是满了，不会因为多给钱让你先进。</li>
+      <li><b>无教材强制购买</b>讲义 PDF 与习题集免费下载，纸质版自愿购买，按成本价 ¥25 结算。</li>
+      <li><b>无补考加收课时费</b>未通过的科目，下一期免费重听，只收发证机关实收的补考费。</li>
+      <li><b>无分期手续费</b>与银行合作的 3 / 6 / 12 期，手续费由学校承担，学费不加价。</li>
+      <li><b>无退费手续费</b>退费按已上课时扣，退回余额全额到账，不扣任何名目的钱。</li>
+    </ul>
+  </div>
+
+  <div class="terms">
+    <h3>退费与优惠条款（合同原文摘要）</h3>
+    <ol>
+      <li>开课前申请退费：全额退还已交学费，7 个工作日内到账。</li>
+      <li>已上课时不足总课时三分之一：按「已上课时 × 单价」扣除，余额全额退还。</li>
+      <li>已上课时超过总课时三分之一：不再退费，但可免费转班或延期至下一期。</li>
+      <li>优惠规则：一次性付清减 ¥200，老学员减 ¥300，两项不叠加，报名时当场标明本单适用哪一项。</li>
+      <li>课时单价以报名当日本页公示价为准，学校后续调价不影响已报名学员的合同总价。</li>
+      <li>以上条款与合同正文一致；如遇不一致，以对你更有利的一条为准。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="sec" id="s03">
+  <div class="sec__head">
+    <span class="sec__num">03</span>
+    <div>
+      <h2 class="sec__title">教这门课的人</h2>
+      <span class="sec__kick">5 位主讲 · 无销售岗</span>
+    </div>
+  </div>
+  <p class="sec__body">
+    第 01 节表里每一门课的主讲老师都写在下面，写得出姓名、资质、教龄和固定答疑时间。
+    <b>我们不写「名师团队」这种词</b>，因为没有名字的团队你核不了。
+  </p>
+
+  <div class="teachers">
+    <article class="teacher">
+      <span class="teacher__no" aria-hidden="true">01</span>
+      <svg class="teacher__seal" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><circle cx="26" cy="26" r="19"/><circle cx="26" cy="26" r="12"/><path d="M26 4v8M26 40v8M4 26h8M40 26h8"/></svg>
+      <h3 class="teacher__name">周明诚</h3>
+      <p class="teacher__role">校长 · 电子商务师一级 · 教龄 12 年</p>
+      <p class="teacher__body">授课：<b>电商美工与详情页设计、手机摄影与店铺运营</b>。每周三 / 周五 19:00–21:00 在 3F-306 免费答疑，不用预约，不是本校学员也可以来问。</p>
+    </article>
+    <article class="teacher">
+      <span class="teacher__no" aria-hidden="true">02</span>
+      <svg class="teacher__seal" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><circle cx="26" cy="26" r="19"/><path d="M7 26h38M26 7v38"/><path d="M13 13l26 26M39 13L13 39"/></svg>
+      <h3 class="teacher__name">李竹青</h3>
+      <p class="teacher__role">短视频剪辑主讲 · 高级多媒体制作员 · 教龄 7 年</p>
+      <p class="teacher__body">授课：<b>短视频剪辑实操</b>。曾任本地 MCN 剪辑主管，带过的学员作品与接单记录贴在教室后墙，可以逐条问、逐条核。</p>
+    </article>
+    <article class="teacher">
+      <span class="teacher__no" aria-hidden="true">03</span>
+      <svg class="teacher__seal" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><rect x="7" y="7" width="38" height="38"/><rect x="17" y="17" width="18" height="18"/><path d="M7 26h10M35 26h10M26 7v10M26 35v10"/></svg>
+      <h3 class="teacher__name">王安全</h3>
+      <p class="teacher__role">电工 / 焊工实操教练 · 特种作业考评员 · 教龄 15 年</p>
+      <p class="teacher__body">授课：<b>低压电工操作证、熔化焊接与热切割</b>。实操课每 6 名学员配 1 名助教；安全帽、面罩、防护手套由学校提供，不另收费。</p>
+    </article>
+    <article class="teacher">
+      <span class="teacher__no" aria-hidden="true">04</span>
+      <svg class="teacher__seal" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><circle cx="26" cy="26" r="19"/><path d="M26 7c8 10 8 28 0 38M26 7c-8 10-8 28 0 38M7 26h38"/></svg>
+      <h3 class="teacher__name">陈慧</h3>
+      <p class="teacher__role">初级会计实务主讲 · 中级会计师 · 教龄 9 年</p>
+      <p class="teacher__body">授课：<b>初级会计实务（考证班）</b>。每周二课后留 30 分钟答疑，问题写在白板上按顺序讲，不搞「课后私聊另收费」那一套。</p>
+    </article>
+    <article class="teacher">
+      <span class="teacher__no" aria-hidden="true">05</span>
+      <svg class="teacher__seal" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><circle cx="26" cy="26" r="19"/><path d="M26 12l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></svg>
+      <h3 class="teacher__name">赵桂枝</h3>
+      <p class="teacher__role">育婴 / 母婴护理主讲 · 高级育婴师 · 教龄 11 年</p>
+      <p class="teacher__body">授课：<b>育婴员（五级）、母婴护理（月嫂方向）</b>。与 3 家月子中心签有实习协议，实习期间不向学员收取任何中介费或介绍费。</p>
+    </article>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="sec" id="s04">
+  <div class="sec__head">
+    <span class="sec__num">04</span>
+    <div>
+      <h2 class="sec__title">怎么来，什么时候有人</h2>
+      <span class="sec__kick">前台电话 028-8612 0033 · 微信同号 132 8100 0033</span>
+    </div>
+  </div>
+
+  <figure class="map">
+    <svg viewBox="0 0 900 380" role="img" aria-label="校区方位示意图：地铁 1 号线桐梓林站 C 口出，步行 420 米约 6 分钟到力宝大厦 B 座 3 楼">
+      <defs>
+        <pattern id="mgrid" width="45" height="45" patternUnits="userSpaceOnUse">
+          <path d="M45 0H0v45" fill="none" stroke="#1D1E20" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="900" height="380" fill="url(#mgrid)"/>
+      <!-- 主干道 -->
+      <path d="M0 250h900" stroke="#2A2A2C" stroke-width="26"/>
+      <path d="M0 250h900" stroke="#0B0C0D" stroke-width="1" stroke-dasharray="14 14"/>
+      <path d="M640 0v380" stroke="#2A2A2C" stroke-width="18"/>
+      <!-- 步行路线 -->
+      <path class="route" d="M232 250v-46h300v-44" fill="none" stroke="#FF6A38" stroke-width="2"/>
+      <!-- 地铁站 -->
+      <circle cx="232" cy="250" r="7" fill="#0B0C0D" stroke="#F4F2EC" stroke-width="2"/>
+      <text x="212" y="300" fill="#F4F2EC" font-size="15" font-family="Consolas,monospace">地铁 1 号线 桐梓林站 C 口</text>
+      <text x="212" y="322" fill="#B8B4A8" font-size="12" font-family="Consolas,monospace">路面步行 420 米 · 约 6 分钟</text>
+      <!-- 大厦 -->
+      <rect x="500" y="118" width="140" height="42" fill="#141518" stroke="#F4F2EC" stroke-width="1"/>
+      <text x="508" y="145" fill="#F4F2EC" font-size="15" font-family="Consolas,monospace">力宝大厦 B 座</text>
+      <text x="508" y="182" fill="#FF6A38" font-size="13" font-family="Consolas,monospace">3F-306 前台 · 3F-308 教室</text>
+      <!-- 路名 -->
+      <text x="24" y="242" fill="#B8B4A8" font-size="12" font-family="Consolas,monospace">科华北路</text>
+      <text x="648" y="24" fill="#B8B4A8" font-size="12" font-family="Consolas,monospace">人行天桥</text>
+      <!-- 比例说明 -->
+      <text x="24" y="362" fill="#B8B4A8" font-size="11" font-family="Consolas,monospace">非精确比例 · 仅用于说明步行路线</text>
+    </svg>
+    <figcaption class="map__cap">校区方位示意 · 制图：明诚学社 · 非精确比例，仅用于说明步行路线</figcaption>
+  </figure>
+
+  <dl class="addr">
+    <div><dt>地址</dt><dd>成都市武侯区科华北路 62 号<br>力宝大厦 B 座 3 楼 3F-306（前台）<small>教室 3F-308 / 3F-309，答疑 3F-306</small></dd></div>
+    <div><dt>地铁</dt><dd>1 号线桐梓林站 C 口出<small>右手边直走过一个人行天桥，步行 420 米约 6 分钟</small></dd></div>
+    <div><dt>公交</dt><dd>6 路 / 28 路 / 49 路「科华北路中」站<small>下车即到，站台正对大厦侧门</small></dd></div>
+    <div><dt>停车</dt><dd>力宝大厦地下车库<small>凭当日听课签到 2 小时内免费，超出按 ¥5 / 小时</small></dd></div>
+    <div><dt>无障碍</dt><dd>B 座两部电梯直达 3 楼<small>走廊无台阶，洗手间在 3F-311</small></dd></div>
+    <div><dt>电话</dt><dd><a href="tel:02886120033">028-8612 0033</a><br>132 8100 0033（微信同号）</dd></div>
+    <div><dt>前台接待</dt><dd>周一至周日 10:00–20:00</dd></div>
+    <div><dt>教室开放</dt><dd>周一至周日 09:00–21:00</dd></div>
+    <div><dt>免费答疑</dt><dd>周三 / 周五 19:00–21:00<small>3F-306，不用预约</small></dd></div>
+    <div><dt>节假日</dt><dd>春节初一至初七闭馆<small>其余法定假日按周六课表上课</small></dd></div>
+  </dl>
+</section>
+
+<!-- 05 -->
+<section class="sec" id="s05">
+  <div class="sec__head">
+    <span class="sec__num">05</span>
+    <div>
+      <h2 class="sec__title">报名前最常问的 8 个问题</h2>
+      <span class="sec__kick">原生折叠 · 默认全部可展开</span>
+    </div>
+  </div>
+
+  <div class="faq">
+    <details><summary><span class="q-no">01</span><span class="q-t">可以先去试听一节再决定吗？</span><span class="q-i" aria-hidden="true"></span></summary><p>可以。第一节课免费试听，不用登记身份证、不用交定金，听完觉得不合适直接走。试听名额不占正式名额，也不会因为你要试听就先收你一笔钱。</p></details>
+    <details><summary><span class="q-no">02</span><span class="q-t">有一节课没来，会算我上过吗？</span><span class="q-i" aria-hidden="true"></span></summary><p>不算。缺的课时在下一期同课程里免费补，缺几次补几次，不加收课时费。补课请提前一天跟前台说一声，方便排座位、准备设备。</p></details>
+    <details><summary><span class="q-no">03</span><span class="q-t">你们承诺就业吗？</span><span class="q-i" aria-hidden="true"></span></summary><p>不承诺，任何机构都做不到承诺。我们只公布往期学员结业后 90 天内的实际就业与接单数据，并写明统计口径（样本数、回访回收率、统计时间段）。数据贴在 3F-308 教室门口，接受当面核对，也接受你带着问题来问具体某一位学员的情况。</p></details>
+    <details><summary><span class="q-no">04</span><span class="q-t">为什么每门课的单价不一样？</span><span class="q-i" aria-hidden="true"></span></summary><p>三个变量：单次课的时长（2 小时还是 3 小时）、实操设备的占用时长（焊工一人一个工位一套设备，Excel 一台电脑就够）、老师的资质与教龄。这三项对应的价差全部写在第 01 节表里，没有「内部价」，也没有「找熟人便宜点」。</p></details>
+    <details><summary><span class="q-no">05</span><span class="q-t">能分期吗？手续费谁出？</span><span class="q-i" aria-hidden="true"></span></summary><p>可以分 3 / 6 / 12 期，合作银行有两家。手续费由学校承担，学费不加价。需要提前说明的一点：一次性付清另有 ¥200 优惠，这个优惠分期不享受 —— 我们把它明写在这里，而不是等你填表时才说。</p></details>
+    <details><summary><span class="q-no">06</span><span class="q-t">课报满了怎么办？要交排队押金吗？</span><span class="q-i" aria-hidden="true"></span></summary><p>不用交任何押金。留个电话排下一期就行，开班前三天我们打电话通知你，那时你再决定交不交钱。排了两期都不来也没关系，我们不留记录、不反复打给你。</p></details>
+    <details><summary><span class="q-no">07</span><span class="q-t">留了电话会被反复推销吗？</span><span class="q-i" aria-hidden="true"></span></summary><p>不会。留电话只用于开班通知和上课提醒。我们没有销售岗，接电话的就是前台，同时也是排课的人。</p></details>
+    <details><summary><span class="q-no">08</span><span class="q-t">发票怎么开？技能补贴怎么领？</span><span class="q-i" aria-hidden="true"></span></summary><p>学费可开增值税普通发票，报名时说明即可。育婴员、中式面点师等目录内工种，结业取证后可按规定申领职业技能提升补贴，我们把申领流程和所需材料打印成一页纸随结业证一起给你，代办不收钱，也不从补贴里抽成。</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot__cta">
+    <h2 class="foot__h">直接来，<br>或者直接<em>打电话</em>。</h2>
+    <a class="btn" href="tel:02886120033">028-8612 0033</a>
+  </div>
+
+  <dl class="foot__grid">
+    <div><dt>校区地址</dt><dd>成都市武侯区科华北路 62 号<br>力宝大厦 B 座 3 楼 3F-306</dd></div>
+    <div><dt>电话 / 微信</dt><dd>028-8612 0033<br>132 8100 0033（微信同号）</dd></div>
+    <div><dt>营业时间</dt><dd>周一至周日 09:00–21:00<br>前台 10:00–20:00 有人</dd></div>
+    <div><dt>复制前台电话</dt><dd><button class="btn" id="copy" type="button" data-num="028-8612 0033">复制号码</button><small style="display:block;color:var(--dim);font-size:11px;margin-top:8px">号码也写在上面，复制只是省你手打</small></dd></div>
+  </dl>
+
+  <div class="selfcheck">
+    <b>本页说明（可自检）</b>
+    <ul>
+      <li>价目与名额同步时间：每天 08:30 与 20:30 各一次，本页数据为 2026-09-15 08:30 版。</li>
+      <li>本页为单个 HTML 文件，零依赖：无外链字体、无外部图片、无第三方脚本、无统计代码，断网双击可完整打开。</li>
+      <li>全页 5 个色值令牌：场 #0B0C0D / 主字 #F4F2EC / 次字 #B8B4A8 / 发丝线 #2A2A2C / 信号橙 #FF6A38；圆角 0、阴影 0，画面明暗来自这几色的渐变与程序绘制的字符场。</li>
+      <li>底部账本随勾选实时累加，累加口径就是「课时 × 单价」，与第 01 节表格逐行一致。</li>
+      <li>表格数字统一等宽 + tabular-nums，价格列右对齐 —— 便于逐行核对，也便于打印出来对账。</li>
+    </ul>
+    <p class="legal">明诚职业技能培训学校 · 川蓉民职备 2016-0338 · 页面最后更新 2026-09-15<br>本页为样板间（spec build），用于展示排版与对账结构，不构成招生广告。</p>
+  </div>
+</footer>
+
+<!-- 底部实时账本 -->
+<div class="ledger" id="ledger">
+  <div class="ledger__in">
+    <div class="ledger__cell"><span class="ledger__k">已选</span><span class="ledger__v js-count">0</span><span class="ledger__u">门</span></div>
+    <div class="ledger__cell"><span class="ledger__k">课时合计</span><span class="ledger__v js-hours">0</span></div>
+    <div class="ledger__cell"><span class="ledger__k">金额合计</span><span class="ledger__v is-money">¥<span class="js-total">0</span></span></div>
+    <span class="ledger__sp"></span>
+    <span class="ledger__hint">每行「课时 × 单价」直接相加</span>
+    <button class="ledger__clear" id="clear" type="button">清空</button>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 1. 底层活场：价位字符带 ----------
+     做法：把字符先画进一条离屏「纸带」，每帧按行各自的速度平移贴图。
+     每帧只有几十次 drawImage，不开逐字 fillText，1440×900 也稳。
+     滚动只改变两件事：整体视差位移 + 扫描线位置。 */
+  var stage = document.querySelector('.stage');
+  var cv = document.getElementById('bg');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ctx = null, W = 0, H = 0, DPR = 1, rows = [], strips = [];
+  var scrollY = 0, lastY = 0, vel = 0;
+
+  /* 固定种子的伪随机：每次打开画出来的是同一片数字牧场。
+     理由是量尺要可复现——随机背景会让同一位置的对比度每次量出不同的数，
+     那样「最差 4.47」就只是这一把骰子的结果，不是这页的性质。 */
+  var seed = 20161028;
+  function rnd(){
+    seed = (seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function makeStrip(w, h, alpha){
+    var c = document.createElement('canvas');
+    c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
+    var g = c.getContext('2d');
+    g.scale(DPR, DPR);
+    g.font = '11px Consolas, monospace';
+    g.textBaseline = 'middle';
+    var glyphs = '0123456789¥·';
+    var x = 4;
+    while (x < w - 12){
+      var ch = glyphs[(rnd() * glyphs.length) | 0];
+      var a = alpha * (0.35 + rnd() * 0.85);
+      g.fillStyle = 'rgba(244,242,236,' + a.toFixed(3) + ')';
+      g.fillText(ch, x, h / 2);
+      x += 12 + rnd() * 14;
+    }
+    return c;
+  }
+
+  function build(){
+    seed = 20161028;            /* 每次重建都回到同一颗种子，缩放窗口也画同一片 */
+    W = window.innerWidth; H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.ceil(W * DPR); cv.height = Math.ceil(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx = cv.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    strips = [
+      makeStrip(1200, 18, 0.34),
+      makeStrip(1200, 18, 0.50),
+      makeStrip(1200, 18, 0.66),
+      makeStrip(1200, 18, 0.24)
+    ];
+    rows = [];
+    var gap = Math.max(20, Math.round(H / 34));
+    for (var y = -gap; y < H + gap; y += gap){
+      rows.push({
+        y: y,
+        sp: 5 + rnd() * 26,
+        off: rnd() * 1200,
+        a: 0.18 + rnd() * 0.60,
+        s: (rnd() * strips.length) | 0
+      });
+    }
+    draw(0);
+  }
+
+  function draw(dt){
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+
+    // 顶部偏右的一团暖光：给深底一点方向感，也给最挤桶分摊质量
+    var rg = ctx.createRadialGradient(W * 0.82, H * 0.06, 0, W * 0.82, H * 0.06, Math.max(W, H) * 0.72);
+    rg.addColorStop(0, 'rgba(255,106,56,0.075)');
+    rg.addColorStop(0.45, 'rgba(255,106,56,0.022)');
+    rg.addColorStop(1, 'rgba(255,106,56,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 竖向标尺：字符雨下面压一层版面的骨架线，随滚动缓慢错位
+    var n = Math.ceil(W / 96) + 1;
+    var vx = (W % 96) - ((scrollY * 0.10) % 96);
+    for (var k = 0; k < n; k++){
+      var X = Math.round(vx + k * 96);
+      ctx.fillStyle = (k % 4 === 0) ? 'rgba(244,242,236,0.085)' : 'rgba(244,242,236,0.04)';
+      ctx.fillRect(X, 0, 1, H);
+    }
+
+    // 字符带
+    var docH = Math.max(1, document.documentElement.scrollHeight - H);
+    var prog = Math.min(1, Math.max(0, scrollY / docH));
+    var scanY = H * (0.18 + prog * 0.64);
+
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      if (!reduce) r.off = (r.off + r.sp * dt) % 1200;
+      var yy = r.y - ((scrollY * 0.06) % (H + 40));
+      if (yy < -30) yy += H + 40;
+      if (yy > H + 30) yy -= H + 40;
+
+      // 靠近扫描线的行更亮：这是「正在读这一行」的暗示
+      var d = Math.abs(yy - scanY) / (H * 0.5);
+      var boost = Math.max(0, 1 - d);
+      ctx.globalAlpha = Math.min(0.95, r.a * (0.55 + boost * 0.9));
+
+      var x = -r.off;
+      var st = strips[r.s];
+      while (x < W){ ctx.drawImage(st, x, yy, 1200, 18); x += 1200; }
+    }
+    ctx.globalAlpha = 1;
+
+    // 扫描线本体：一条 1px 的橙 + 上下 60px 的淡橙
+    var lg = ctx.createLinearGradient(0, scanY - 60, 0, scanY + 60);
+    lg.addColorStop(0, 'rgba(255,106,56,0)');
+    lg.addColorStop(0.5, 'rgba(255,106,56,0.10)');
+    lg.addColorStop(1, 'rgba(255,106,56,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, scanY - 60, W, 120);
+    ctx.fillStyle = 'rgba(255,106,56,0.42)';
+    ctx.fillRect(0, scanY, W, 1);
+
+    // 底部压暗：内容在下方时字更好压
+    var vg = ctx.createLinearGradient(0, H * 0.55, 0, H);
+    vg.addColorStop(0, 'rgba(8,9,10,0)');
+    vg.addColorStop(1, 'rgba(8,9,10,0.55)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, H * 0.55, W, H * 0.45);
+  }
+
+  var last = 0;
+  function loop(t){
+    var dt = Math.min(64, t - last || 16) / 16.67;
+    last = t;
+    draw(dt);
+    raf = requestAnimationFrame(loop);
+  }
+  var raf = 0;
+
+  window.addEventListener('scroll', function(){
+    scrollY = window.scrollY || document.documentElement.scrollTop;
+    vel = scrollY - lastY; lastY = scrollY;
+    draw(0);                    /* 没有 rAF 也要跟着滚动换画面（无头量尺就是这种情况） */
+    updateLedger();
+  }, {passive: true});
+
+  var rt = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(build, 180);
+  });
+
+  build();
+  if (!reduce){ raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ cancelAnimationFrame(raf); raf = 0; }
+    else if (!reduce && !raf){ last = 0; raf = requestAnimationFrame(loop); }
+  });
+
+  /* ---------- 2. 账本：勾选即算 ---------- */
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.course__b'));
+  var fmt = function(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+
+  function recalc(){
+    var n = 0, h = 0, m = 0;
+    buttons.forEach(function(b){
+      if (b.getAttribute('aria-pressed') === 'true'){
+        n++;
+        var hh = parseInt(b.getAttribute('data-h'), 10);
+        var pp = parseInt(b.getAttribute('data-p'), 10);
+        h += hh; m += hh * pp;
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.js-count'), function(e){ e.textContent = n; });
+    Array.prototype.forEach.call(document.querySelectorAll('.js-hours'), function(e){ e.textContent = h; });
+    Array.prototype.forEach.call(document.querySelectorAll('.js-total'), function(e){ e.textContent = fmt(m); });
+  }
+
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      if (b.disabled) return;
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      recalc();
+    });
+  });
+
+  var clear = document.getElementById('clear');
+  if (clear) clear.addEventListener('click', function(){
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+    recalc();
+  });
+
+  /* ---------- 3. 底部账本条：过了首屏才升起 ---------- */
+  var ledger = document.getElementById('ledger');
+  var hero = document.querySelector('.hero');
+
+  function updateLedger(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var on = y > (hero ? hero.offsetHeight * 0.72 : 480);
+    if (ledger) ledger.classList.toggle('is-on', on);
+  }
+
+  /* ---------- 4. 左轨当前节 ---------- */
+  var railLinks = Array.prototype.slice.call(document.querySelectorAll('.rail__list a'));
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        var id = e.target.id;
+        railLinks.forEach(function(a){
+          a.classList.toggle('is-on', a.getAttribute('data-rail') === id);
+        });
+      });
+    }, {rootMargin: '-45% 0px -45% 0px'});
+    ['s01','s02','s03','s04','s05'].forEach(function(id){
+      var el = document.getElementById(id); if (el) io.observe(el);
+    });
+
+    var rvo = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); rvo.unobserve(e.target); } });
+    }, {rootMargin: '0px 0px -12% 0px'});
+    Array.prototype.forEach.call(document.querySelectorAll('.student, .teacher, .course, .receipt__row, .map, .faq details, .addr > div, .foot__grid > div'), function(el){
+      el.classList.add('rv'); rvo.observe(el);
+    });
+  }
+
+  /* ---------- 5. 复制电话 ---------- */
+  var copy = document.getElementById('copy');
+  if (copy) copy.addEventListener('click', function(){
+    var num = copy.getAttribute('data-num');
+    var done = function(){ copy.textContent = '已复制 ' + num; setTimeout(function(){ copy.textContent = '复制号码'; }, 2200); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(num).then(done, done);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = num; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  });
+
+  recalc();
+  updateLedger();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>间白 MA·茶室 · 留一间白处，等水沸</title>
+<meta name="description" content="间白 MA·茶室，成都井巷子的一间六席茶室。三十二种茶，只在午后开门。预约 028-8618 0723。">
+<meta name="theme-color" content="#0C0B0A">
+<!-- JS 门控：所有隐藏态（开篇的幕、揭示、背景图版）都写在 html.js 之下，
+     脚本被拦时页面依然完整可读 —— 这是这一页的底线，改版不许破。 -->
+<script>
+document.documentElement.classList.add('js');
+/* 兜底闸：如果页面末尾那段主脚本没能跑完（语法错误、被拦、中途抛异常），
+   就永远没人来取消这些隐藏态 —— 那会是一页「排版齐全、一个字看不见」的页面，
+   而且它不报任何错，你把源码翻烂也看不出哪里不对。所以设一道 1.6 秒的闸，
+   只有**跑完整段**的主脚本才会解除它（见主脚本里的 window.__fxArmed = true）。
+   这段计时器写在 head 的独立 <script> 里，所以它不可能被主脚本的语法错误一起带走。 */
+window.__fxArmed = false;
+setTimeout(function(){
+  if(!window.__fxArmed) document.documentElement.classList.remove('js');
+}, 1600);
+</script>
+<style>
+/* ==========================================================================
+   間 Ma · 间白 MA·茶室 —— 单文件官网，零依赖，断网可双击打开
+   -------------------------------------------------------------- 夜茶版 2026-09-27
+   这一版把底从纸换成了夜。理由不是「暗色好看」，是这一页要做的事变了：
+   上一版是一张摊开的纸（留白、行距、发丝线），这一版要让人**经过**它 ——
+   滚轮每走一幕，背后那块全幅图版淡出、下一块淡入，像走进几间不同的屋子。
+
+   三个必须说清楚的地方：
+
+   ① 【滚动没有被接管】。参照的站（重返未来:1999 官网）docH = winH，
+      body{overflow:hidden}，滚轮被抢去做换屏，页面本身一个字都滚不动。
+      那是游戏预告页，不需要 Ctrl+F、不需要打印、不需要把价格表分享给朋友。
+      这一页是营业页面，茶单与席次是交易信息 —— 锁进幻灯片等于为了好看让它更不中用。
+      所以只取观感：原生滚动 + scroll-snap(proximity) + position:fixed 的图版层。
+      图版真的钉在视口上，滚轮真的让它们交替换气，但页面照常滚、照常能搜、照常能打印。
+
+   ② 【图版层用负 z-index】。底色写在 html 上，body 不写背景 ——
+      这样 .stage(z-index:-1) 才会落在 body 背景**之上**、正文之下。
+      给 body 写上背景色，图版会被整层盖住（这是这个骨架最容易踩的一脚）。
+
+   ③ 【开篇的幕不可能把人关在外面】。幕的消失由 CSS animation 自己负责
+      （2000ms 后无条件淡出），JS 只负责让进度环转起来 ——
+      就算 JS 整个挂掉，幕也会自己走。prefers-reduced-motion 下幕根本不存在。
+      这一条是从上一版「字被永久盖住的白页事故」那条注释继承下来的。
+
+   朱色 --shu (#C73E1D) 是这间店的招牌色，换底色也不改它（改品牌色去迁就配色是倒过来的）。
+   但它在 #0C0B0A 上只有约 3.6:1，够不着 AA —— 所以和上一版一样分两个：
+     --shu      用于**面**（幕上的进度环、唯一主 CTA 的底、落款朱印）
+     --shu-lit  用于**字**（黑底上的小号朱色文字，约 6:1）
+   ========================================================================== */
+
+/* ---------- 设计令牌：换店只改这一段 ---------- */
+:root{
+  /* 颜色：全站 7 个命名色，一个不多 */
+  --yoru:#0C0B0A;       /* 夜：暖近黑。永不 #000000 —— 纯黑会把金的发丝线咬断 */
+  --yoru-2:#141210;     /* 抬高半档的底（面板、顶栏） */
+  --kami:#D9CDB8;       /* 纸白：主文字。不是 #FFFFFF，偏黄一档，才不会在黑上发青 */
+  --kami-soft:#9C9184;  /* 次要文字 */
+  --kin:#B08D57;        /* 金：所有 1px 发丝线、轨道弧、边框。这一版的新角色 */
+  --kin-dim:rgb(176 141 87 / .3);
+  --shu:#C73E1D;        /* 朱：招牌色。只用于「面」 */
+  --shu-lit:#E4693F;    /* 朱·字：黑底上够 AA 的那一档（5.95:1） */
+  --kami-hi:#F7F3E9;    /* 纸白·亮：**只用于压在朱色面上的字**，别处一律不用。
+                           朱是这一页最亮的面之一，任何暖白压上去都会掉到 4.5 以下 ——
+                           实测 纸白(#D9CDB8) 压朱只有 3.23:1，夜(#0C0B0A) 压朱只有 3.87:1，
+                           两个都不够。只有接近纯白的这一档能到 4.5。
+                           这不是「多加了个颜色」，是朱色给自己配的那一个专属前景色 ——
+                           上一版（纸底）也是这么干的，它用的就是当时最亮的那一档。 */
+
+  /* 斐波那契间距阶梯 8/13/21/34/55/89/144，相邻比即黄金比 1.618。
+     所有 padding / margin / gap 只能取阶梯值 —— 10/16/24 这类「整齐的数字」
+     正是玻璃感的来源。 */
+  --ma-1:8px; --ma-2:13px; --ma-3:21px; --ma-4:34px;
+  --ma-5:55px; --ma-6:89px; --ma-7:144px;
+
+  /* 字号三级。上一版只有「展示级 / 正文级」两级，这一版加了第三级 --fs-act：
+     幕标题要大到像一块牌匾。参照站的标题字号跨度极大（正文 14px、主标 80px+），
+     那一口「大」是它的手法里最便宜也最见效的一条。 */
+  --fs-act:clamp(3rem,11vw,6.6rem);       /* 幕标题（茶单 / 席次 / 空间 …） */
+  --fs-title:clamp(2.6rem,7vw,4rem);      /* 仍在展示级下限之上的次级标题 */
+  --fs-tate:clamp(2.2rem,4vw,3.4rem);     /* 首屏竖排主标 */
+  --fs-body:15px;
+  --fs-label:12.5px;
+  --fs-lat:10.5px;                        /* 拉丁副标：极小 + 极大字距 */
+
+  /* 中文字体永远排在日文字体之前：字体匹配是逐字符首个命中，
+     日文在前会让中国用户看到日文字形变体（直/骨/类/画 肉眼可见） */
+  --font-display:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --font-body:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+
+  --pad-inline:max(20px,6vw);   /* 免写媒体查询的自收缩页边距 */
+
+  --ease-write:cubic-bezier(.22,1,.36,1);
+  --ease-erase:cubic-bezier(.7,0,.2,1);
+  --dur-plate:900ms;            /* 图版交替换气的时长。全站只有这一个「幕间」节奏 */
+}
+@media (min-width:600px){ :root{ --fs-body:16px; } }
+
+/* 两个由 JS 逐帧写入、只被 transform / opacity 消费的自定义属性。
+   用 @property 注册而不是当普通自定义属性用：未注册的自定义属性改一次，
+   它以下的整棵继承树都要失效重算；注册成 inherits:false 之后，失效范围被
+   钉死在真正消费它的那一个元素身上 —— 换店加内容也不会变卡。
+   不支持 @property 的浏览器会整条丢弃 at-rule，此时靠元素上自带的兜底值。 */
+@property --sp{ syntax:"<number>"; inherits:false; initial-value:0; }
+@property --p { syntax:"<number>"; inherits:false; initial-value:0; }
+
+/* ---------- 地基 ---------- */
+*,*::before,*::after{ box-sizing:border-box; }
+/* 底色写在 html 上、body 不写 —— 见文件头 ②。这一条不能顺手「补全」到 body 上。 */
+html{ -webkit-text-size-adjust:100%; background:var(--yoru); }
+body{
+  margin:0;
+  background:transparent;
+  color:var(--kami);
+  font-family:var(--font-body);
+  font-size:var(--fs-body);
+  font-weight:400;                 /* 字重只有 400/500，正文永不加粗 */
+  line-height:2;                   /* 中文正文行高 2；套拉丁的 1.5 会闷得读不下去 */
+  letter-spacing:.06em;
+  line-break:strict;
+  word-break:normal;               /* 绝不 break-all：那会产生行首逗号 */
+  overflow-wrap:anywhere;
+  text-spacing-trim:trim-start;
+  -webkit-font-smoothing:antialiased;
+  /* 用 clip 而不是 hidden：clip 不产生滚动容器，不会毁掉 sticky 顶栏，
+     也不会把 position:fixed 的图版层变成滚动容器里的绝对定位 */
+  overflow-x:clip;
+}
+/* 全站永不 text-align:center（此处显式钉住，防止任何继承意外）。
+   开篇的幕与图版里的 SVG 文本是例外，它们在下面各自显式声明。 */
+body,p,h1,h2,h3,li,summary,figcaption{ text-align:left; }
+h1,h2,h3,p,figure,blockquote{ margin:0; }
+a{ color:inherit; }
+img,svg{ display:block; max-width:100%; }
+:focus-visible{ outline:1px solid var(--kin); outline-offset:3px; }
+::selection{ background:var(--shu); color:var(--kami); }
+
+/* ---------- 幕间滚动 ----------
+   proximity 而不是 mandatory：mandatory 会把任何一屏稍高的内容钉死，
+   在横屏手机（视口高 380px）上会变成滚不动。proximity 给的是手感，不是牢笼。
+
+   ⚠️ scroll-snap-type 必须写在【滚动容器】上。这一页的滚动容器是视口，
+   也就是 html —— 写 main 上等于没写（main 的 overflow 是 visible，
+   它不滚，浏览器会安静地忽略这条规则，页面照样能用，所以你不会发现）。
+   这类「写错了也不报错、只是不生效」的地方，是这一节唯一需要小心的一处。 */
+html.js{ scroll-snap-type:y proximity; }
+.act, .hero{ scroll-snap-align:start; }
+
+/* ---------- 背景图版层 ----------
+   position:fixed 钉在视口上，每一幕一块，靠 opacity 交替。
+   负 z-index 的前提见文件头 ②；pointer-events:none 让它永远不吃事件。 */
+.stage{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+
+/* ---------- 材质层：黑不是一种颜色，是一间被照亮的屋子 ----------
+   加这一层之前，整页 96.1% 的像素落在**同一个亮度桶**里（L<0.025）——
+   这是「不值钱」的数学长相：一页只有一种墨，等于一块黑板加几根线。
+   纸底页 90% 压在一个桶里是「干净」（那是白色，亮），
+   暗底页 96% 压在一个桶里是「空」（那是黑色，死）。同一个统计，相反的意思。
+
+   所以黑要分出层次来：右上有一处暖光（这间店午后三点的窗），
+   往下往左落回近黑，左下留一处更暗的余温，别让暗处是纯平的。
+   三个渐变叠起来：两个径向当光源，一条线性当整体走向。
+
+   位置是照着版心定的，不是随手画的 —— 光落在右上，
+   因为右侧是每一幕放大字的地方（x900–1300），也正好是正文栏让开的那一半。
+   左下角（正文栏 x80–680 所在）从这条线性渐变里拿到的是最暗的一档。
+
+   ⚠️ 它是 .stage 的 ::before —— 画在**图版之下**。
+   .stage 的子元素按 DOM 顺序绘制：::before → 七块 .plate → ::after(压暗)。
+   所以这一层永远在图版线稿的下面，线稿照样压得住它。 */
+.stage::before{
+  content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(105% 78% at 76% 20%, rgb(104 66 34 / .60), transparent 60%),
+    radial-gradient(85% 62% at 90% 74%, rgb(78 46 26 / .42), transparent 64%),
+    linear-gradient(166deg, #1B1512 0%, #110E0C 55%, #0C0B0A 100%);
+}
+.plate{
+  position:absolute; inset:0;
+  opacity:0; visibility:hidden;
+  /* visibility 不能补间，所以让它延迟到 opacity 走完再切；
+     激活时立刻可见（第二行的 transition 覆盖了延迟）。 */
+  transition:opacity var(--dur-plate) var(--ease-write), visibility 0s linear var(--dur-plate);
+}
+.plate.on{
+  opacity:1; visibility:visible;
+  transition:opacity var(--dur-plate) var(--ease-write), visibility 0s;
+}
+.plate svg{ width:100%; height:100%; }
+/* 图版里所有线条都走这一个类：1px 金，永不描粗 */
+.st{ fill:none; stroke:var(--kin); stroke-width:1; vector-effect:non-scaling-stroke; }
+.st-f{ fill:var(--kin); stroke:none; }
+.st-shu{ fill:var(--shu); stroke:none; }
+/* 网点砖块：参照站的黑底上有大片橘色半调网点，密度由蒙版控制。
+   纯 CSS/SVG 两层就够 —— pattern 平铺 + 一个渐变蒙版，零依赖。 */
+.st-dot{ fill:var(--shu); }
+/* 图版右上角压一层从底往上的暗角，保证任何图版上的正文都读得清 */
+/* 压在图版上面的一层压暗。它原本是「以右上角为圆心的径向渐变」(.92→.3)：
+   等于把图版乘到 8%~70%，画得再密也被它按平 —— 这是「背景空」的第二个原因。
+   但真正致命的是那个**圆心位置**：右上是全页最空的区域，而七块图版新画的
+   背景大字（参照站最认得出来的那件手法）恰好也摆在 x900–1300，
+   于是七块一齐报告「大字被压得认不出来」。圆心守的是正文，却压在了最不该压的地方。
+   正文栏在左边（.lat 那行金色 12.5px 就在 x80 一带），所以改成自左向右渐弱：
+   左边压住正文，右边把位置让给大字。整条用 96deg 斜一点，免得读成一条直边。
+   实测七块 p99.5 在 .0084~.0181，天花板 0.0255 —— 还有余量花。 */
+.stage::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(96deg,
+    rgb(12 11 10 / .52) 0%,
+    rgb(12 11 10 / .30) 38%,
+    rgb(12 11 10 / .08) 70%,
+    rgb(12 11 10 / .02) 100%);
+}
+/* 上面这组数从 .70/.44/.12/.05 收到 .52/.30/.08/.02，是**量出来的**，不是调好看：
+   材质层上线后，正文栏（x60–720）的 p99.5 从 .00864 升到 .0138 —— 涨了 1.6 倍，
+   但对比仍 5.32:1，而天花板是 .0255。也就是说压暗层原来压得比它需要压的狠得多，
+   白白把左半幅按成一块死黑。收掉 1.4 倍之后正文栏约 .019，仍在 AA 里，
+   左半幅却能看见材质了。改这一条必须重跑 _plate.js 的【字底下的地】那一节。 */
+
+/* ---------- 开篇的幕（幕间唯一一处「不滚也在动」） ----------
+   消失由 CSS animation 自己负责，JS 只驱动进度环 —— 见文件头 ③。 */
+.curtain{ display:none; }
+html.js .curtain{
+  display:grid; place-items:center;
+  position:fixed; inset:0; z-index:9000;
+  background:var(--yoru);
+  text-align:center;
+}
+html.js .curtain__inner{ display:grid; justify-items:center; gap:var(--ma-3); }
+.curtain__mark{ position:relative; width:136px; height:136px; }
+.curtain__mark svg{ position:absolute; inset:26px; width:84px; height:84px; }
+/* 进度环：conic-gradient 填色，再用 radial-gradient 蒙版挖成 2px 的环。
+   挖环这一步不能省 —— 不挖就是一张会转的饼。 */
+.curtain__ring{
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from -90deg, var(--shu) calc(var(--p,0) * 1%), var(--kin-dim) 0);
+  -webkit-mask:radial-gradient(farthest-side, #0000 calc(100% - 2px), #000 100%);
+          mask:radial-gradient(farthest-side, #0000 calc(100% - 2px), #000 100%);
+}
+.curtain__name{ font-family:var(--font-display); font-size:1.5rem; letter-spacing:.3em; padding-left:.3em; }
+.curtain__lat{ font-size:var(--fs-lat); letter-spacing:.5em; padding-left:.5em; color:var(--kin); }
+/* 无条件退场：即使驱动进度环的 JS 整个挂掉，幕也会在 2000ms 后自己走干净。
+   这是「绝不把人关在幕后面」的机械保证，不是修饰。 */
+@keyframes curtain-out{ to{ opacity:0; visibility:hidden; } }
+html.js .curtain{ animation:curtain-out 620ms var(--ease-erase) 2000ms forwards; }
+/* ⚠️ 这条必须是 html.js .curtain.skip（三个类），不能简写成 .curtain.skip：
+   html.js .curtain 那条的权重比 .curtain.skip 高，简写会被它压住 ——
+   于是「滚动跳过片头」这个功能**看起来实现了、实际一次都不会生效**。 */
+html.js .curtain.skip{ animation:none; opacity:0; visibility:hidden; }
+
+/* 和纸颗粒：内联 SVG + <pattern> 平铺。feTurbulence 后必须接
+   feColorMatrix type="saturate" values="0"，否则不去饱和会泛出诡异的红绿彩点。
+   filter 区域刻意设成与图案砖块等大（filterUnits="userSpaceOnUse" 180×180），
+   这样 stitchTiles="stitch" 才是无缝的。它是静态滤镜，只栅格化一次，绝不参与动画。
+   夜底上颗粒读作「胶片感」，比在纸底上更重要 —— 但没有就糊成一片渐变。 */
+.grain{
+  position:fixed; inset:0; width:100%; height:100%;
+  z-index:9999; pointer-events:none; opacity:.05;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; gap:var(--ma-3);
+  padding-inline:var(--pad-inline);
+  background:var(--yoru);
+  border-bottom:1px solid var(--kin-dim);
+}
+.brand{
+  flex:0 0 auto;
+  display:inline-flex; align-items:center; gap:var(--ma-1);
+  min-height:56px;
+  font-family:var(--font-display); font-size:14px; letter-spacing:.2em;
+  text-decoration:none;
+}
+@media (min-width:600px){ .brand{ font-size:16px; } }
+.brand__en{ font-family:var(--font-body); font-size:10.5px; letter-spacing:.3em; color:var(--kin); }
+.nav{
+  margin-left:auto; min-width:0;
+  /* 移动端 gap 收到 0：相邻两项之间那 16px 的间隔改由链接自身的 padding-inline
+     （8px + 8px）提供。这样六项的盒宽都能顶到 44px，而整条导航在 375 下仍不横滚。 */
+  display:flex; gap:0;
+  overflow-x:auto;                 /* 兜底：文案变长时只让导航条自己横滚，页面本身绝不横溢 */
+  scrollbar-width:none;
+}
+@media (min-width:600px){ .nav{ gap:var(--ma-3); } }
+.nav::-webkit-scrollbar{ display:none; }
+.nav a{
+  position:relative;
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:56px;                 /* 触控目标：高 */
+  min-width:44px;                  /* 触控目标：宽。单字「序」原本只有 14px 宽 */
+  padding-inline:var(--ma-1);
+  font-size:var(--fs-label); letter-spacing:.1em;
+  color:var(--kami-soft); text-decoration:none; white-space:nowrap;
+}
+@media (min-width:600px){ .nav a{ letter-spacing:.18em; } }
+/* 朱线的用途之一：当前导航下的一根 1px 朱线 */
+.nav a::after{
+  content:""; position:absolute; left:0; right:0; bottom:16px; height:1px;
+  background:var(--shu);
+  transform:scaleX(0); transform-origin:left center;   /* 只动 transform */
+  transition:transform 320ms var(--ease-write);
+}
+.nav a[aria-current="true"]{ color:var(--kami); }
+.nav a[aria-current="true"]::after{ transform:scaleX(1); }
+
+/* ---------- 墨线自己长出来：width 换 scaleX ----------
+   ⚠️ 动的必须是**伪元素**，不能是 .rule 自己。
+   原因不是审美，是 IntersectionObserver 的硬规矩：判据取元素的 border box，
+   transform:scaleX(0) 会让盒宽真的是 0，而**零面积的元素等不到自己的回调** ——
+   于是「线长出来」这件事在首屏侥幸成功一次，往下六幕一次都不发生，
+   而每一次都是「什么都没发生」而不是报错，肉眼只看到一条不存在的线。
+   把缩放挪到 ::after，.rule 自己永远保持满宽 1px，观察目标就永远有面积。 */
+.rule{ height:1px; }
+.rule::after{
+  content:""; display:block; height:1px;
+  background:var(--kin);
+  transform-origin:left center;
+}
+html.js .rule::after{ transform:scaleX(0); }
+html.js .rule.in::after{ transform:scaleX(1); }
+@media (prefers-reduced-motion:no-preference){
+  html.js .rule::after{ transition:transform 900ms var(--ease-write); }
+}
+
+/* ---------- 「墨色擦除」揭示 ----------
+   一层夜色遮挡层 translateX(0 → 101%)。颗粒层在全站最顶层，遮挡层抽走时颗粒不动，
+   字像从暗里浮出来。遮挡层只在「有 JS 且用户未要求减弱动效」时存在 —— 三重保险，
+   绝不可能出现「字被永久盖住」的黑页事故。
+   遮挡层滑出后必须被裁掉，否则会有一条色带伸到版心外面去（横向溢出的隐形来源）。 */
+.erase{ position:relative; overflow:hidden; }
+.veil{ display:none; }
+@media (prefers-reduced-motion:no-preference){
+  html.js .veil{
+    display:block; position:absolute; inset:0; z-index:3;
+    background:var(--yoru);
+    transform:translateX(0);
+    transition:transform 850ms var(--ease-erase);
+  }
+  html.js .erase.in .veil{ transform:translateX(101%); }
+}
+
+/* ---------- 通用揭示：只动 opacity + transform ---------- */
+html.js .reveal{
+  opacity:0; transform:translateY(var(--ma-2));       /* 位移也取斐波那契值 */
+  transition:opacity 700ms var(--ease-write), transform 700ms var(--ease-write);
+  transition-delay:calc(var(--i,0) * 89ms);           /* 错峰，不写 nth-child */
+}
+html.js .reveal.in{ opacity:1; transform:none; }
+
+/* ---------- 中文大字 + 拉丁副标 ----------
+   这一版最便宜也最见效的一条：参照站的大字下面永远压着一行极小、字距极大的拉丁
+   （下载游戏 / D O W N L O A D，重返未来 / R E V E R S E）。
+   它不承载信息，它承载的是「这两行是同一件东西的两个声音」。
+   字距拉大之后最后一个字符后面会多出一个字距的空白，所以配一个等量的 padding-left
+   把整行推回来 —— 不然左对齐时会看着像缩进了。 */
+.lat{
+  font-family:var(--font-body);
+  font-size:var(--fs-lat); font-weight:400;
+  letter-spacing:.5em;
+  color:var(--kin);
+  line-height:1.6;
+  padding-left:.5em;
+  text-transform:uppercase;
+}
+.lat--dim{ color:var(--kami-soft); }
+
+/* ---------- 排版 ---------- */
+.title{
+  font-family:var(--font-display);
+  font-weight:400;
+  line-height:1.15;
+  overflow-wrap:anywhere;
+  font-size:var(--fs-title);
+  letter-spacing:.12em;
+}
+.label{
+  font-size:var(--fs-label);
+  letter-spacing:.18em;
+  color:var(--kami-soft);
+  line-height:1.7;
+}
+.lede{ max-inline-size:34em; color:var(--kami); }
+.soft{ color:var(--kami-soft); }
+.num{ font-variant-numeric:tabular-nums; }
+.nb{ white-space:nowrap; }   /* 时间与价格是一整块，宁可整块折行也不要从中间断开 */
+
+/* ---------- 首屏 ---------- */
+/* 用 flex 列而不是绝对定位 —— 标题与页脚永远在同一文档流里，
+   既不可能叠字，也不会因视口变矮而互相压住。 */
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex; flex-direction:column;
+  justify-content:center;
+  justify-content:safe center;
+  padding:var(--ma-5) var(--pad-inline);
+  overflow:hidden;
+}
+@media (min-width:600px){ .hero{ padding-top:var(--ma-6); } }
+.hero__top{
+  position:relative; flex:1 1 auto;
+  display:flex; flex-direction:column; justify-content:space-between;
+  gap:var(--ma-4); padding-bottom:var(--ma-5);
+}
+/* 圆相 enso：r=44 主笔扫 320° 留 40° 缺口，缺口本身就是 ma。
+   主笔拆成三段不同线宽（起笔 2.2 → 中段 4.2 → 收笔 1.4）伪造笔压 ——
+   一条等宽的圆弧读作「几何环」，三段才读作「一笔写坏了的圆」。
+   stroke-linecap:round 必须有，否则立刻从「笔迹」掉成「几何图形」。
+   绝不用 stroke-dashoffset 画线（不在 transform/opacity 白名单）。 */
+.hero__enso{
+  position:relative; z-index:2;
+  align-self:flex-start;
+  width:min(40vmin,160px);
+  --sp:0;                            /* 兜底值，JS 会逐帧覆写它自己这一份 */
+  transform:translate3d(0,calc(var(--sp) * -21px),0);
+  opacity:calc(.95 - var(--sp) * .55);
+}
+.hero__enso svg{ width:100%; height:auto; transform:rotate(-8deg); }
+.hero__enso path{ fill:none; stroke:var(--kami); stroke-linecap:round; }
+.hero__enso .ink-1a{ stroke-width:2.2; }   /* 起笔 */
+.hero__enso .ink-1b{ stroke-width:4.2; }   /* 中段：按笔最重的地方 */
+.hero__enso .ink-1c{ stroke-width:1.4; }   /* 收笔 */
+/* 叠笔：r=41 紧贴主笔内侧 + opacity .2。原来的 r=38 / .35 会与主笔拉开
+   一圈可见的缝，读成「双环」；贴上去之后只剩一点飞白的暗示。 */
+.hero__enso .ink-2{ stroke-width:2.1; opacity:.2; }
+
+.hero__mark{
+  position:relative; z-index:2;
+  align-self:flex-end; max-width:100%;
+  display:flex; flex-wrap:wrap; align-items:flex-end;
+  gap:var(--ma-3); justify-content:flex-end;
+}
+.hero__foot{ position:relative; z-index:2; display:grid; gap:var(--ma-4); }
+
+/* 竖排：默认 horizontal-tb，只在 ≥600px 且浏览器支持时启用。
+   必须给显式 height，否则 iOS Safari 与安卓 X5 会把元素算成 0 高直接消失。
+   高度用 em 而不是 vh/svh：竖排里 1em 就是一个字的位置，5 字 + 字距共需约
+   6.75em，取 6.9em 刚好够用 —— 高度随字号自适应。 */
+[data-tate]{ margin:0; font-family:var(--font-display); font-size:var(--fs-tate); letter-spacing:.2em; line-height:1.15; }
+[data-tate].tate--line{ font-size:var(--fs-body); letter-spacing:.2em; }
+@media (min-width:600px){
+  [data-tate]{
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    text-align:start;
+    height:6.9em;
+  }
+  /* 运行时兜底类：微信安卓旧版 X5 完全忽略 writing-mode，检查计算值后回落横排 */
+  [data-tate].tate-fallback{
+    writing-mode:horizontal-tb;
+    height:auto;
+    letter-spacing:.14em;
+    font-size:var(--fs-title);
+  }
+  [data-tate].tate--line{ height:11.5em; font-size:var(--fs-body); letter-spacing:.3em; }
+  [data-tate].tate--line.tate-fallback{ height:auto; letter-spacing:.2em; font-size:var(--fs-body); }
+}
+@media (min-width:900px){
+  .hero__enso{
+    position:absolute; left:var(--pad-inline); top:46%; margin:0;
+    width:min(46vmin,300px);
+    transform:translate3d(0,calc(-50% + var(--sp) * 89px),0);
+  }
+}
+
+/* 落款朱印：歪 2 度 —— 必须歪，正正方方会立刻变成贴纸。
+   尺寸是这一版量出来的，不是审美偏好：
+   全页朱色面积原本只有 1.91%（唯一的朱就是那颗 CTA 按钮），
+   而用户自己那九页里最敢用色的一页（铁盒健身）是 9.11% —— 差了将近五倍。
+   朱色挣面积靠的是**实心块**，不是撒线：那一页的 9% 全来自实心按钮、
+   实心色块和一条整幅的滚条，没有一处是 1px 描边。
+   所以这里把印从 44 放到 100（面积 ×5.2），并给每一幕各配一枚 120 的幕次印：
+   朱色面积上去的同时，每一幕也有了一个真正的焦点，不是又一圈发丝线。 */
+.seal{
+  flex:0 0 auto;
+  display:inline-grid; place-items:center;
+  width:100px; height:100px;
+  background:var(--shu);
+  border:1px solid var(--shu);
+  border-radius:5px;
+  transform:rotate(-2deg);
+  color:var(--kami-hi);
+  font-family:var(--font-display); font-size:32px; line-height:1.05; letter-spacing:0;
+}
+.seal b{ display:block; font-weight:400; }
+
+/* 幕次朱印：每一幕头部那一枚，装「01」…「06」。
+   字号 40px 是量出来的下限 —— 再小就退回「装饰」而不是「焦点」了。
+   右侧那一条发丝金线是它的衬，不是它的边（印自己要实心）。 */
+.seal--act{
+  position:absolute; right:0; top:0;
+  width:120px; height:120px;
+  font-size:40px; line-height:1;
+  border-radius:6px;
+  transform:rotate(-2deg);
+  box-shadow:0 0 34px rgb(199 62 29 / .20);
+}
+/* 原来还挂了一圈 1px 金发丝（0 0 0 1px gold），拿掉了：
+   印是**墨**不是按钮 —— 给它描一圈边，读起来立刻变成控件。
+   这一页的金线已经够多，印要靠实心自己站住。
+   留下的那 34px 暖晕是「印压在有光的纸上」的余韵，不是发光按钮。 */
+/* 窄屏上印会压到标题，直接收掉 —— 焦点可以用别的方式给，压字不行 */
+@media (max-width:620px){ .seal--act{ position:static; margin-top:var(--ma-3); } }
+
+/* 全站唯一主 CTA（朱色块） */
+.cta{
+  display:flex; align-items:center;
+  width:100%; max-width:26rem; min-height:52px;
+  padding:var(--ma-2) var(--ma-4);
+  background:var(--shu); color:var(--kami-hi);
+  font-size:var(--fs-body); letter-spacing:.16em; text-decoration:none;
+}
+
+/* ---------- 幕 ---------- */
+.act{
+  position:relative;
+  min-height:100svh;
+  scroll-snap-align:start;
+  display:flex; flex-direction:column;
+  justify-content:center;
+  justify-content:safe center;
+  padding:var(--ma-6) var(--pad-inline);
+}
+@media (min-width:600px){ .act{ padding-block:var(--ma-7); } }
+/* position:relative 是为了让幕次朱印能钉在右上角 ——
+   那一片（x 950–1400 / y 140–330）是每一幕头部唯一的空地，
+   正文栏从 y≈400 才开始，印挂在这里谁也不挡。 */
+.act__head{ margin-bottom:var(--ma-5); position:relative; }
+/* 幕标题：全站最大的一档。两个汉字撑到 6.6rem，读作一块匾。 */
+.act__title{
+  font-family:var(--font-display);
+  font-weight:400;
+  font-size:var(--fs-act);
+  line-height:1.05;
+  letter-spacing:.06em;
+  margin:0 0 var(--ma-2);
+}
+/* 副标与标题之间的那道金线，宽度跟着标题文字走而不是跟着版心 ——
+   一眼读作「这一行是这块匾的底座」 */
+.act__head .rule{ margin-top:var(--ma-4); }
+.act__body{ display:grid; gap:var(--ma-6); grid-template-columns:minmax(0,1fr); }
+@media (min-width:900px){
+  /* 不对称偏心：1.618fr / 1fr，窄屏塌成单列但绝不退回居中 */
+  .act__body{ grid-template-columns:minmax(0,1.618fr) minmax(0,1fr); }
+}
+
+/* ---------- 栅格工具 ----------
+   列宽一律 repeat(var(--cols), minmax(0,1fr))：裸 1fr 有隐式 min-content 下限，
+   一条长 URL 或一长串不换行中文会把列撑爆，这是栅格作业的头号 bug。 */
+.g{ display:grid; gap:var(--ma-4); grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); }
+.g--2{ --cols:1; } .g--3{ --cols:1; } .g--4{ --cols:1; }
+@media (min-width:600px){
+  .g--2{ --cols:2; } .g--3{ --cols:2; } .g--4{ --cols:2; }
+}
+@media (min-width:900px){
+  .g--3{ --cols:3; } .g--4{ --cols:4; }
+}
+.hero__meta{ gap:var(--ma-4) var(--ma-3); --cols:2; }
+@media (min-width:900px){ .hero__meta{ --cols:4; } }
+
+.stack>*+*{ border-top:1px solid var(--kin-dim); }   /* 相邻兄弟发丝线，零额外标签 */
+.fact{ display:flex; justify-content:space-between; gap:var(--ma-3); padding-block:var(--ma-2); }
+/* 标签列不许被长中文挤成两行（「交通」变成「交」「通」是最典型的窄屏事故） */
+.fact .label{ flex:0 0 auto; white-space:nowrap; }
+
+/* ---------- 茶单 / 价目：交易信息区，必须密 ---------- */
+.ledger{ margin-top:var(--ma-3); }
+.row{
+  display:grid; gap:var(--ma-1) var(--ma-4);
+  grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));
+  padding-block:var(--ma-3);
+}
+@media (min-width:600px){ .row{ --cols:2; } }
+@media (min-width:900px){ .row{ --cols:3; } }
+.row+.row{ border-top:1px solid var(--kin-dim); }
+.row__name{ font-weight:500; letter-spacing:.08em; }
+.row__note{ color:var(--kami-soft); }
+.row__price{ justify-self:end; white-space:nowrap; }
+.price-2{ display:grid; gap:var(--ma-1) var(--ma-4); grid-template-columns:repeat(var(--cols,1),minmax(0,1fr)); padding-block:var(--ma-3); }
+@media (min-width:600px){ .price-2{ --cols:2; } }
+.price-2+.price-2{ border-top:1px solid var(--kin-dim); }
+.price-2>span:last-child{ justify-self:end; white-space:nowrap; }
+.note-line{ margin-top:var(--ma-4); color:var(--kami-soft); max-inline-size:34em; }
+.note-line b{ font-weight:500; color:var(--kami); }
+
+/* ---------- 图版（程序生成的平面图 / 区位图） ----------
+   参照站的插画永远装在一圈双线金框里，框本身是内容的一部分。
+   这里照做：外层 1px 金线 + 内层再退 6px 补一圈更淡的金线。
+   用 outline 而不是 border 做内圈：outline 不吃盒模型，不会把 padding 算歪。 */
+.plate-fig{ display:grid; gap:var(--ma-3); }
+.plate-fig .frame{
+  position:relative;
+  padding:var(--ma-3);
+  border:1px solid var(--kin-dim);
+}
+.plate-fig .frame::before{
+  content:""; position:absolute; inset:6px;
+  border:1px solid rgb(176 141 87 / .16);
+  pointer-events:none;
+}
+.plate-fig svg{ width:100%; height:auto; }
+.plate-fig figcaption{ border-top:1px solid var(--kin-dim); padding-top:var(--ma-2); }
+/* SVG 里的线宽与字号都写在 viewBox 单位里：手机上图版只有版心宽（约 330px），
+   640 宽的 viewBox 会缩到 0.52 倍，所以 1px 的线会糊成 0.5px —— 一律写 2。 */
+.plate-fig text{ font-family:var(--font-body); font-size:19px; letter-spacing:.08em; fill:var(--kami-soft); }
+.plate-fig .ln{ fill:none; stroke:var(--kin-dim); stroke-width:2; }
+.plate-fig .ln-ink{ fill:none; stroke:var(--kami); stroke-width:2; }
+.plate-fig .solid{ fill:var(--kami); opacity:.1; }
+.plate-fig .solid-2{ fill:var(--kami); opacity:.2; }
+.plate-fig .dot{ fill:none; stroke:var(--kami-soft); stroke-width:2; }
+.plate-fig .dot-shu{ fill:var(--shu); stroke:none; }
+
+/* ---------- 问答（原生 details，零 JS） ---------- */
+.faq{ border-top:1px solid var(--kin-dim); }
+.faq details{ border-bottom:1px solid var(--kin-dim); }
+.faq summary{
+  display:flex; gap:var(--ma-3); align-items:baseline;
+  min-height:56px; padding-block:var(--ma-3);
+  cursor:pointer; list-style:none;
+}
+.faq summary::-webkit-details-marker{ display:none; }
+.faq summary::before{
+  content:"問"; flex:0 0 auto;
+  font-size:var(--fs-label); letter-spacing:.18em; color:var(--kin);
+}
+.faq details[open] summary::before{ color:var(--shu-lit); }
+.faq .ans{ padding:0 0 var(--ma-4) var(--ma-5); color:var(--kami-soft); max-inline-size:34em; }
+
+/* ---------- 到店 ---------- */
+.phone{
+  display:flex; align-items:center; gap:var(--ma-3);
+  width:100%; min-height:64px; padding:var(--ma-3) var(--ma-4);
+  border:1px solid var(--kin); text-decoration:none;
+  font-size:var(--fs-body); letter-spacing:.16em;
+}
+.phone .num{ margin-left:auto; font-size:clamp(1.15rem,4.4vw,1.5rem); letter-spacing:.08em; }
+
+/* ---------- 页脚 ---------- */
+.foot{
+  position:relative;
+  padding:var(--ma-6) var(--pad-inline) var(--ma-5);
+  display:grid; gap:var(--ma-4);
+  border-top:1px solid var(--kin-dim);
+}
+.foot__line{ margin-bottom:var(--ma-3); }
+.colophon{ display:grid; gap:var(--ma-2); color:var(--kami-soft); max-inline-size:38em; }
+
+/* ==========================================================================
+   移动端屏长预算（<600px 专项）
+   --------------------------------------------------------------------------
+   交易信息（茶单、席次两张价目表）一个字不删，可压缩的只有非交易信息的纵向留白。
+   这一节干三件事：
+     ① 把幕之间的留白从 89/144 收到 34 —— 但**不收掉 100svh**：
+        幕高在小屏上就是「一滚一幕」这个手感本身，收掉它整页就退化成普通长页面
+     ② 把价目表在窄屏改成「名称 … 价格」同一行、说明另起一行
+     ③ 首屏因圆相放大而变高，同步收回它的上下留白
+   全部只动间距与栅格，不改字号阶梯、不改行高、不改颜色。
+   ========================================================================== */
+@media (max-width:599px){
+  .act{ padding-block:var(--ma-4); }
+  .act__head{ margin-bottom:var(--ma-4); }
+  .act__body{ gap:var(--ma-4); }
+
+  /* 价目表：窄屏把「名称 … 价格」并到一行，说明另起一行；行距同时收到最密 ——
+     交易信息区本来就该密，原先每行 148px 是「一屏只放五行价目」的元凶。
+     名称列用 minmax(0,1fr) 而不是裸 1fr，长中文才有得折，不会撑爆栅格。 */
+  .row{ grid-template-columns:minmax(0,1fr) auto; padding-block:var(--ma-1); }
+  .row__note{ grid-column:1 / -1; line-height:1.7; }
+  .row__price{ grid-column:2; grid-row:1; }        /* 显式落位，否则会被自动排到第三行 */
+  .price-2{ grid-template-columns:minmax(0,1fr) auto; padding-block:var(--ma-1); }
+
+  .ledger{ margin-top:var(--ma-2); }
+  .note-line{ margin-top:var(--ma-3); }
+  .fact{ padding-block:var(--ma-1); }
+  .faq summary{ min-height:48px; padding-block:var(--ma-1); }
+  .foot{ padding-block:var(--ma-4); }
+  .foot .g--4{ --cols:2; }                        /* 页脚四格在手机上排两栏，别竖着摞四层 */
+
+  .hero{ padding-block:var(--ma-4); }
+  .hero__top{ padding-bottom:var(--ma-4); }
+
+  /* 品牌副标让位给导航：六项每项都要 44px 宽 */
+  .brand__en{ display:none; }
+
+  /* 小屏上幕标题从 6.6rem 掉到 3rem 会让「一滚一幕」的落差消失，
+     但 11vw 在 375 上本来就只有 41px，clamp 的下限 3rem 在兜底。
+     这里再把竖排那块牌子收窄，免得它把首屏顶破。 */
+  .hero__enso{ width:min(34vmin,132px); }
+}
+@media (max-width:359px){
+  .nav a{ letter-spacing:.06em; }
+}
+
+/* ---------- 减弱动效：终态覆盖（不是把时长改成 0.01s） ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ animation:none !important; transition:none !important; }
+  html.js .reveal{ opacity:1; transform:none; }
+  /* 跟着上面那条一起改到 ::after 上。忘了改这条的后果很隐蔽：
+     减弱动效的用户**看不到任何一条金线**，而普通用户看得到 —— 谁也不会发现。 */
+  html.js .rule::after{ transform:scaleX(1); }
+  /* 幕直接不存在：不是淡出得很快，是根本没有 */
+  .curtain, html.js .curtain{ display:none !important; }
+  .hero__enso{ transform:none; opacity:.95; }
+  /* 图版仍然跟着幕切换（那是内容的一部分），但没有 900ms 的交接 */
+  .plate, .plate.on{ transition:none; }
+  /* 削弱动效的用户多半也晕「滚动吸附」，这个一并关掉 */
+  html.js main{ scroll-snap-type:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- 开篇的幕：黑屏 → 圆相外面转一圈进度环 → 淡出。
+     整个块只在 html.js 下可见；退场由 CSS animation 保证，不依赖任何 JS。 -->
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain__inner">
+    <div class="curtain__mark">
+      <span class="curtain__ring" id="ring"></span>
+      <!-- 幕上的圆相：和首屏那枚同一支笔，只是缩到 84px -->
+      <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path d="M38 98.1A44 44 0 0 1 29.8 28" fill="none" stroke="var(--kami)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M29.8 28A44 44 0 0 1 99.3 40.25" fill="none" stroke="var(--kami)" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M99.3 40.25A44 44 0 0 1 67.64 103.33" fill="none" stroke="var(--kami)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <p class="curtain__name">间白</p>
+      <p class="curtain__lat">TEA&nbsp;·&nbsp;MA</p>
+    </div>
+  </div>
+</div>
+
+<!-- 和纸颗粒层：内联 SVG 用 <pattern> 平铺，静态滤镜只栅格化一次 -->
+<svg class="grain" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="grainF" filterUnits="userSpaceOnUse" x="0" y="0" width="180" height="180">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <pattern id="grainP" width="180" height="180" patternUnits="userSpaceOnUse">
+      <rect width="180" height="180" filter="url(#grainF)"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#grainP)"/>
+</svg>
+
+<!-- ==========================================================================
+     背景图版层：七块，每幕一块，钉在视口上靠 opacity 交替。
+     全部程序生成，零外部图片 —— 这是这一页从上一版继承下来的硬承诺，
+     换成蓝碧那种油画插画就得外链，那就破了「断网双击可开」。
+     所以这里的「氛围」是几何的：轨道弧、网点、席位的方阵、平面图的残影。
+     每一块都比它上面要压的正文安静得多 —— 图版是为了让正文好读，不是为了自己被看见。
+     ========================================================================== -->
+<div class="stage" aria-hidden="true">
+
+  <!-- ACT 01 · HERO 图版。
+          地纹：同心水纹（单元 96、环距 12，三套圆心 (0,0)/(48,48)/(24,72) 同比例），铺满全幅后压在 .30。
+            单元从 144 收到 96 是为了把「亮暗比」从 1.10 抬到 1.53 —— 第一版是全族最平的一块，
+            看着就是一层灰雾，这是它当时读起来空的原因。
+          大字「间」：只一个 <text>、一层 fill、opacity .062，字号 700、圆心 1236，右边有意切出画外一截，
+            免得像贴在正中的一块牌。第一版在字口外圈还有第二层 stroke @.085，是全族唯一，已经删掉。
+          主体：圆相 + 三道倾斜轨道弧（沿用第一版骨架），只往中间和外面加密，没有挪位。
+          上方那行 10px 拉丁小字是装饰层，不是正文里那行 .lat。 -->
+  <div class="plate on" data-plate="hero">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    
+      <defs>
+        <!-- ── 第 1 层 · 地纹：水波纹（同心圆弧）。
+             三套错开的同心圆点阵平铺，叠出水面互相干涉的波纹。
+             圆心都落在格点上，靠 pattern 自己在四角接成整圆，接缝看不见。
+             三个圆心塞在一个 96 的格子里，就是为了不让它退化成整齐的方格网。
+             环距 12px（原来是 18px）—— 144 的格子配 18 的环距在这个尺度下
+             只铺出一层灰雾，看不出是「纹」；收细到 12 才读得出是水面。 -->
+        <pattern id="heroRipple" width="96" height="96" patternUnits="userSpaceOnUse">
+          <g class="st">
+            <circle cx="0"   cy="0"   r="12"/><circle cx="0"   cy="0"   r="24"/>
+            <circle cx="0"   cy="0"   r="36"/><circle cx="0"   cy="0"   r="48"/>
+            <circle cx="48"  cy="48"  r="12"/><circle cx="48"  cy="48"  r="24"/>
+            <circle cx="48"  cy="48"  r="36"/><circle cx="48"  cy="48"  r="48"/>
+            <circle cx="24"  cy="72"  r="12"/><circle cx="24"  cy="72"  r="24"/>
+            <circle cx="24"  cy="72"  r="36"/><circle cx="24"  cy="72"  r="48"/>
+          </g>
+        </pattern>
+        <!-- 浓淡：主体那一丛（右中）最密，往四周化开，但四周留一个地板值，
+             保证「铺满整幅」而不是中间一团、边上全空。
+             地板 .30（原 .40）—— 压暗层换成自左向右之后，右上不再压着，
+             中心跟边缘原来差得太少（分区亮暗比 1.10，全族最平），
+             地板压薄一档，把「中间密、四周稀」的落差让出来。 -->
+        <radialGradient id="heroGround" cx="72%" cy="50%" r="74%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".95"/>
+          <stop offset=".40" stop-color="#fff" stop-opacity=".70"/>
+          <stop offset=".75" stop-color="#fff" stop-opacity=".50"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity=".30"/>
+        </radialGradient>
+        <mask id="heroGroundMask">
+          <rect width="1440" height="900" fill="url(#heroGround)"/>
+        </mask>
+      </defs>
+    
+      <!-- ═══════ 第 1 层 · 地纹（面积最大、透明度最低） ═══════ -->
+      <rect width="1440" height="900" fill="url(#heroRipple)" opacity=".12" mask="url(#heroGroundMask)"/>
+    
+      <!-- ═══════ 第 2 层 · 大字「间」。
+           宋体字符串写死 —— SVG 的 font-family 是表现属性，读不到 CSS 变量。
+           只有一层平铺的实心，跟 xu 的「白」同一条公式：一个 <text>、一个 fill、
+           没有第二层描边。原来那层 stroke @.085 是全族唯一，在字口外圈多出一道硬边，
+           已经删掉；fill 从 .050 提到 .062（全族唯一低于 .06 的那个数没了）。
+           字号 700 / 圆心 1236，右边有意切出画外一截，免得看着像贴在正中的一块牌。 -->
+      <text x="1236" y="576" text-anchor="middle" font-size="700"
+            font-family='"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif'
+            fill="#B08D57" opacity=".062">间</text>
+    
+      <!-- ═══════ 第 3 层 · 主体线稿：圆相 + 三道倾斜的轨道弧 ═══════ -->
+      <!-- 三枚轨道弧是这一块已经被认可过的骨架，原位原样留着，只往中间和外面加密 -->
+      <g transform="translate(1040 430) rotate(-17)">
+        <ellipse class="st" rx="360" ry="138" opacity=".3"/>
+        <ellipse class="st" rx="520" ry="200" opacity=".22"/>
+        <ellipse class="st" rx="690" ry="266" opacity=".14"/>
+        <!-- 加密：补两圈实线 + 一圈珠链（dasharray 一下就是几十个点，一个元素换一整圈） -->
+        <ellipse class="st" rx="430" ry="166" opacity=".17" stroke-dasharray="3 11"/>
+        <ellipse class="st" rx="605" ry="232" opacity=".19"/>
+        <ellipse class="st" rx="790" ry="304" opacity=".09"/>
+        <ellipse class="st" rx="215" ry="82"  opacity=".15" stroke-dasharray="1.5 7"/>
+        <!-- 外圈上的 35 根刻度线：坐标是算好写死的，不是随机数 -->
+        <g opacity=".24">
+          <path class="st" d="M1437.3 549.4L1428.9 534.6"/><path class="st" d="M1364.4 587.8L1356.9 572.5"/>
+          <path class="st" d="M1285.9 623.5L1279.3 607.8"/><path class="st" d="M1203.2 655.9L1197.4 639.9"/>
+          <path class="st" d="M1117.8 684.4L1112.8 668.1"/><path class="st" d="M1031.0 708.5L1026.8 692.0"/>
+          <path class="st" d="M944.3 727.9L941.1 711.2"/><path class="st" d="M859.3 742.2L857.0 725.4"/>
+          <path class="st" d="M777.4 751.2L776.1 734.2"/><path class="st" d="M700.0 754.6L699.9 737.6"/>
+          <path class="st" d="M628.4 752.5L629.6 735.6"/><path class="st" d="M563.8 744.9L566.7 728.1"/>
+          <path class="st" d="M507.4 731.9L512.3 715.6"/><path class="st" d="M460.1 713.7L467.6 698.4"/>
+          <path class="st" d="M422.8 690.7L433.3 677.3"/><path class="st" d="M395.9 663.2L409.7 653.3"/>
+          <path class="st" d="M380.1 631.7L396.4 626.8"/><path class="st" d="M375.6 596.8L392.6 597.4"/>
+          <path class="st" d="M382.5 559.0L398.7 564.2"/><path class="st" d="M400.6 519.0L415.3 527.5"/>
+          <path class="st" d="M429.7 477.5L442.8 488.3"/><path class="st" d="M469.2 435.2L480.9 447.5"/>
+          <path class="st" d="M518.4 392.8L528.9 406.2"/><path class="st" d="M576.6 351.0L586.0 365.2"/>
+          <path class="st" d="M642.7 310.6L651.1 325.4"/><path class="st" d="M715.6 272.2L723.1 287.5"/>
+          <path class="st" d="M794.1 236.5L800.7 252.2"/><path class="st" d="M876.8 204.1L882.6 220.1"/>
+          <path class="st" d="M962.2 175.6L967.2 191.9"/><path class="st" d="M1049.0 151.5L1053.2 168.0"/>
+          <path class="st" d="M1135.7 132.1L1138.9 148.8"/><path class="st" d="M1220.7 117.8L1223.0 134.6"/>
+          <path class="st" d="M1302.6 108.8L1303.9 125.8"/><path class="st" d="M1380.0 105.4L1380.1 122.4"/>
+          <path class="st" d="M1451.6 107.5L1450.4 124.4"/>
+        </g>
+      </g>
+    
+      <!-- 圆相：一笔扫 326°、底下留 34° 的缺口。拆成三段不同线宽伪造笔压
+           （起笔 2.2 → 中段 3.6 → 收笔 1.4），再叠一道错位 5px 的飞白。
+           圆心故意比轨道偏一点（1040,430 → 1006,452），太同心就成了仪表盘。 -->
+      <g opacity=".23">
+        <path class="st" style="stroke-width:2.2" d="M917.7 740.8A302 302 0 0 1 1006 150"/>
+        <path class="st" style="stroke-width:3.6" d="M1006 150A302 302 0 0 1 1289.8 555.3"/>
+        <path class="st" style="stroke-width:1.4" d="M1289.8 555.3A302 302 0 0 1 1094.3 740.8"/>
+      </g>
+      <path class="st" style="stroke-width:1.2" opacity=".12"
+            d="M936.4 729.6A297 297 0 0 1 1010.6 155.6"/>
+    
+      <!-- 另一家子的轨道弧，从左边斜着切进来 —— 左半幅原先是空的，
+           补一丛长弧，词汇还是「轨道」，不用新发明别的零件。 -->
+      <g transform="translate(280 640) rotate(24)">
+        <ellipse class="st" rx="560" ry="188" opacity=".13"/>
+        <ellipse class="st" rx="700" ry="236" opacity=".08"/>
+        <ellipse class="st" rx="430" ry="145" opacity=".15" stroke-dasharray="6 16"/>
+        <!-- 同样的刻度盘，装在这一家子上，把左半幅也排上密齿 -->
+        <g opacity=".18">
+          <path class="st" d="M791.6 867.8L777.9 861.7"/><path class="st" d="M773.3 891.8L763.5 880.5"/>
+          <path class="st" d="M742.9 909.7L737.3 895.8"/><path class="st" d="M701.1 920.9L698.7 906.1"/>
+          <path class="st" d="M648.9 925.2L648.7 910.2"/><path class="st" d="M587.7 922.5L589.1 907.6"/>
+          <path class="st" d="M518.8 912.8L521.5 898.1"/><path class="st" d="M444.1 896.4L447.8 881.9"/>
+          <path class="st" d="M365.4 873.7L369.9 859.4"/><path class="st" d="M284.5 845.3L289.9 831.3"/>
+          <path class="st" d="M203.5 811.7L209.6 798.0"/><path class="st" d="M124.4 774.0L131.3 760.6"/>
+          <path class="st" d="M49.2 733.0L56.7 720.0"/><path class="st" d="M-20.4 689.6L-12.1 677.1"/>
+          <path class="st" d="M-27.7 357.5L-29.1 372.4"/><path class="st" d="M41.2 367.2L38.5 381.9"/>
+          <path class="st" d="M115.9 383.6L112.2 398.1"/><path class="st" d="M194.6 406.3L190.1 420.6"/>
+          <path class="st" d="M275.5 434.7L270.1 448.7"/><path class="st" d="M356.5 468.3L350.4 482.0"/>
+          <path class="st" d="M435.6 506.0L428.7 519.4"/><path class="st" d="M510.8 547.0L503.3 560.0"/>
+          <path class="st" d="M580.4 590.4L572.1 602.9"/><path class="st" d="M642.6 634.9L633.4 646.8"/>
+          <path class="st" d="M695.8 679.6L685.7 690.7"/><path class="st" d="M738.8 723.3L727.5 733.2"/>
+          <path class="st" d="M770.5 765.0L757.9 773.1"/><path class="st" d="M790.2 803.6L776.1 808.7"/>
+          <path class="st" d="M797.2 838.1L782.3 838.4"/>
+        </g>
+      </g>
+    
+      <!-- ═══════ 第 4 层 · 装饰件 ═══════ -->
+      <!-- 一、双金丝圆角框：两道发丝内框，把画幅收住 -->
+      <rect class="st" x="40" y="34" width="1360" height="832" rx="8" opacity=".2"/>
+      <rect class="st" x="52" y="46" width="1336" height="808" rx="5" opacity=".11"/>
+    
+      <!-- 二、成组的发丝弧：圆心落在画外，于是只剩几道大弧扫过左下 -->
+      <g class="st" opacity=".2"><circle cx="-140" cy="1250" r="880"/></g>
+      <g class="st" opacity=".19"><circle cx="-140" cy="1250" r="960"/></g>
+      <g class="st" opacity=".18"><circle cx="-140" cy="1250" r="1040"/></g>
+      <g class="st" opacity=".16"><circle cx="-140" cy="1250" r="1120"/></g>
+      <g class="st" opacity=".14"><circle cx="-140" cy="1250" r="1200"/></g>
+      <g class="st" opacity=".17"><circle cx="-60"  cy="-180" r="320"/></g>
+      <g class="st" opacity=".15"><circle cx="-60"  cy="-180" r="390"/></g>
+      <g class="st" opacity=".13"><circle cx="-60"  cy="-180" r="460"/></g>
+      <g class="st" opacity=".12"><circle cx="-60"  cy="-180" r="530"/></g>
+      <g class="st" opacity=".1"><circle  cx="-60"  cy="-180" r="600"/></g>
+    
+      <!-- 三、一处杏仁形，外面套一个错位的金发丝椭圆（参照站的招牌错位） -->
+      <g transform="translate(1250 700) rotate(-17)">
+        <path class="st" opacity=".26" d="M-65 0A94.25 94.25 0 0 1 65 0A94.25 94.25 0 0 1 -65 0"/>
+        <ellipse class="st" rx="76" ry="34" transform="translate(10 -8)" opacity=".18"/>
+      </g>
+    
+      <!-- 四、三处星号花饰 ＊ -->
+      <g class="st" opacity=".3" transform="translate(250 148)">
+        <path d="M0 -13V13"/><path d="M-11.26 -6.5L11.26 6.5"/><path d="M11.26 -6.5L-11.26 6.5"/>
+        <circle r="2.2"/>
+      </g>
+      <g class="st" opacity=".28" transform="translate(1298 806) rotate(22)">
+        <path d="M0 -13V13"/><path d="M-11.26 -6.5L11.26 6.5"/><path d="M11.26 -6.5L-11.26 6.5"/>
+        <circle r="2.2"/>
+      </g>
+      <g class="st" opacity=".26" transform="translate(556 862) rotate(-14)">
+        <path d="M0 -13V13"/><path d="M-11.26 -6.5L11.26 6.5"/><path d="M11.26 -6.5L-11.26 6.5"/>
+        <circle r="2.2"/>
+      </g>
+    
+      <!-- 五、（原来是「一行字距极大的拉丁小字 MA · TEA ROOM · CHENGDU」，已删。）
+           它和正文里那行 .lat 是**同一句话**（第 2092 行 ＊ MA · TEA ROOM · CHENGDU ＊）——
+           背景里再写一遍，在有材质层之前几乎看不见，材质层上线后右上的暖光把它照了出来，
+           于是同一行字在首屏出现两次，读起来像重影。
+           「大的中文主标 + 极小极大字距的拉丁小标」这个公式本身没有丢：
+           正文那行 .lat 就是它，而且位置比这里更对。背景不该重复正文说过的话。 -->
+
+      <!-- （原来的第六件「24 颗星尘」已删。）它 r=1.0~1.4 在这个尺度下看不见，
+           只往「最亮像素」里掺噪声；而星尘是全族只有这一块有的东西，
+           两条路要么另外两块也补、要么删，边界只允许我动 hero.html 这一个文件，
+           补不了别人，所以按建议删。 -->
+    
+      <!-- ═══════ 第 5 层 · 亮点（全强度，面积必须极小） ═══════ -->
+      <!-- 原来那颗：骑在最外那道轨道弧的左端尖上。
+           半径 13→10，整颗再下移 12px（y 596→608）。原来光晕上沿到 y=583，
+           正文末行的字底是 588，压着重了 5px，是全族离字最近的一颗；
+           只收半径的话上沿到 586，还压着 2px，所以两件一起做，让开 10px。 -->
+      <circle class="st-shu" cx="367" cy="608" r="10" opacity=".14"/>
+      <circle class="st-shu" cx="367" cy="608" r="5"/>
+      <!-- 同一道轨道弧上的第二颗，落在刻度线上 -->
+      <circle class="st-shu" cx="777.4" cy="751.2" r="4"/>
+      <!-- 杏仁形的芯 -->
+      <rect class="st-shu" x="-2.5" y="-2.5" width="5" height="5" transform="translate(1250 700) rotate(-17)"/>
+    </svg>
+  </div>
+
+  <!-- ACT 01b · XU 图版。
+          主体：177 条同心弧（r=30…1790、步长 10，圆心在右上角画外）—— 这是全族笔画数最多的一块。
+          大字「白」：opacity .07，和 hero 的「间」同一条公式（一个 <text>、一层 fill）。
+          装饰 4a–4e 五件：左下角双金发丝框 + 一片细网格。
+          一行 10px 拉丁小字 A PATCH OF LIGHT 从 .62 降到 .40：第一版全图最亮的像素就是这一行
+            （比刻意留的那颗亮点还亮一倍），读成了「正文」，其实它是装饰。 -->
+  <div class="plate" data-plate="xu">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 地纹的浓淡：从右上角（弧的放射源）往外衰减。
+             掩膜里画白＝保留、画黑＝抹掉，所以下面那枚圆是用黑去「减」的。 -->
+        <radialGradient id="xuFade" gradientUnits="userSpaceOnUse" cx="1440" cy="0" r="1900">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".95"/>
+          <stop offset=".25" stop-color="#fff" stop-opacity=".84"/>
+          <stop offset=".5"  stop-color="#fff" stop-opacity=".72"/>
+          <stop offset=".75" stop-color="#fff" stop-opacity=".58"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity=".46"/>
+        </radialGradient>
+        <!-- 圆相那里退成一片「白处」：密的是四周，空的是当中。
+             这一层同时是构图（这一章讲的就是空）也是预算
+             （主体线稿叠在满浓地纹上会顶破天花板）。 -->
+        <radialGradient id="xuHole" gradientUnits="userSpaceOnUse" cx="1120" cy="450" r="430">
+          <stop offset="0"   stop-color="#000" stop-opacity=".6"/>
+          <stop offset=".55" stop-color="#000" stop-opacity=".45"/>
+          <stop offset="1"   stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="xuGround">
+          <rect width="1440" height="900" fill="url(#xuFade)"/>
+          <circle cx="1120" cy="450" r="430" fill="url(#xuHole)"/>
+        </mask>
+    
+        <!-- 极细网格：12px 一格。格眼要看得出来是格，不是一块糊掉的板子 -->
+        <pattern id="xuGridPat" width="12" height="12" patternUnits="userSpaceOnUse">
+          <path class="st" style="stroke-width:.7" d="M0 0H12M0 0V12"/>
+        </pattern>
+        <linearGradient id="xuGridFade" gradientUnits="userSpaceOnUse" x1="126" y1="814" x2="494" y2="650">
+          <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".34"/>
+        </linearGradient>
+        <mask id="xuGridMask">
+          <rect x="126" y="650" width="368" height="164" fill="url(#xuGridFade)"/>
+        </mask>
+      </defs>
+    
+      <!-- 【第1层 地纹】177 条同心弧从右上角放射，铺满整幅。
+           密度靠笔画条数，不靠亮度 —— 整组压在一次 opacity 上，浓淡交给掩膜。 -->
+      <g opacity=".12" mask="url(#xuGround)">
+        <circle class="st" cx="1440" cy="0" r="30" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="40" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="50" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="60" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="70" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="80" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="90" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="100" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="110" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="120" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="130" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="140" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="150" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="160" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="170" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="180" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="190" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="200" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="210" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="220" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="230" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="240" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="250" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="260" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="270" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="280" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="290" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="300" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="310" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="320" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="330" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="340" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="350" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="360" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="370" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="380" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="390" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="400" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="410" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="420" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="430" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="440" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="450" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="460" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="470" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="480" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="490" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="500" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="510" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="520" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="530" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="540" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="550" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="560" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="570" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="580" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="590" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="600" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="610" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="620" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="630" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="640" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="650" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="660" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="670" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="680" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="690" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="700" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="710" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="720" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="730" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="740" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="750" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="760" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="770" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="780" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="790" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="800" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="810" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="820" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="830" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="840" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="850" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="860" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="870" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="880" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="890" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="900" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="910" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="920" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="930" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="940" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="950" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="960" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="970" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="980" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="990" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1000" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1010" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1020" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1030" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1040" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1050" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1060" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1070" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1080" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1090" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1100" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1110" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1120" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1130" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1140" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1150" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1160" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1170" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1180" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1190" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1200" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1210" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1220" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1230" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1240" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1250" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1260" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1270" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1280" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1290" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1300" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1310" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1320" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1330" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1340" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1350" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1360" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1370" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1380" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1390" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1400" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1410" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1420" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1430" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1440" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1450" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1460" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1470" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1480" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1490" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1500" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1510" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1520" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1530" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1540" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1550" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1560" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1570" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1580" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1590" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1600" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1610" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1620" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1630" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1640" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1650" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1660" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1670" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1680" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1690" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1700" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1710" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1720" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1730" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1740" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1750" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1760" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1770" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1780" style="stroke-width:1.2"/>
+        <circle class="st" cx="1440" cy="0" r="1790" style="stroke-width:1.2"/>
+      </g>
+    
+      <!-- 【第2层 大字】「白」700px，透明度 .07。
+           字身压在 x 900–1300 之间、基线 y=620，右边有意切出画外一点点。
+           font-family 必须写死成一串字面量 —— SVG 的表现属性读不到样式表里的字体变量。 -->
+      <text x="1140" y="620" text-anchor="middle" font-size="700" fill="#B08D57" opacity=".07"
+            font-family="&quot;Songti SC&quot;,&quot;STSong&quot;,&quot;Noto Serif SC&quot;,&quot;SimSun&quot;,serif">白</text>
+    
+      <!-- 【第3层 主体】双圆相残影（cx=1120 cy=450 原样保留）+ 再加密五层断环。
+           断口是故意的：残影不是正圆，是「画了一半的相」。 -->
+      <g class="st" opacity=".2">
+        <circle cx="1120" cy="450" r="330" style="stroke-width:1.6" stroke-dasharray="1240 1080" stroke-dashoffset="900"/>
+        <circle cx="1120" cy="450" r="262" style="stroke-width:1.6" stroke-dasharray="1000 880"  stroke-dashoffset="340"/>
+        <circle cx="1120" cy="450" r="196" style="stroke-width:1.5" stroke-dasharray="760 620"   stroke-dashoffset="120"/>
+      </g>
+      <g class="st" opacity=".14">
+        <circle cx="1120" cy="450" r="356" stroke-dasharray="820 1420"/>
+        <circle cx="1120" cy="450" r="382" stroke-dasharray="1500 900" stroke-dashoffset="200"/>
+        <circle cx="1120" cy="450" r="408" stroke-dasharray="1000 1560" stroke-dashoffset="700"/>
+        <circle cx="1120" cy="450" r="434" stroke-dasharray="900 1830" stroke-dashoffset="420"/>
+        <circle cx="1120" cy="450" r="460" stroke-dasharray="1700 1200" stroke-dashoffset="60"/>
+      </g>
+    
+      <!-- 【第4层 装饰件】五件 -->
+      <!-- 4a 双金丝圆角框 -->
+      <g class="st">
+        <rect x="110" y="634" width="400" height="196" rx="8" opacity=".3"/>
+        <rect x="117" y="641" width="386" height="182" rx="5" opacity=".24"/>
+      </g>
+      <!-- 4b 框内的极细网格，浓淡走一道斜向渐变 -->
+      <rect x="126" y="650" width="368" height="164" fill="url(#xuGridPat)" opacity=".2" mask="url(#xuGridMask)"/>
+      <!-- 4c 一行字距极大的拉丁小字 -->
+      <text x="126" y="874" font-size="10" letter-spacing=".5em" fill="#B08D57" opacity=".40"
+            font-family="&quot;Songti SC&quot;,&quot;STSong&quot;,&quot;Noto Serif SC&quot;,&quot;SimSun&quot;,serif">A&#160;PATCH&#160;OF&#160;LIGHT</text>
+      <!-- 4d 星号花饰 ＊ 一对，落在对角上 -->
+      <text x="96" y="132" font-size="17" fill="#B08D57" opacity=".5"
+            font-family="&quot;Songti SC&quot;,&quot;STSong&quot;,&quot;Noto Serif SC&quot;,&quot;SimSun&quot;,serif">＊</text>
+      <text x="1370" y="878" font-size="15" fill="#B08D57" opacity=".45"
+            font-family="&quot;Songti SC&quot;,&quot;STSong&quot;,&quot;Noto Serif SC&quot;,&quot;SimSun&quot;,serif">＊</text>
+      <!-- 4e 杏仁形，外面套一个错位的金发丝椭圆 -->
+      <g transform="translate(252 190) rotate(-18)" opacity=".3">
+        <path class="st" d="M0 -92 A40 92 0 0 1 0 92 A40 92 0 0 1 0 -92 Z"/>
+        <ellipse class="st" cx="26" cy="-6" rx="52" ry="118" transform="rotate(22)"/>
+      </g>
+    
+      <!-- 【第5层 亮点】全强度、极小，只有一枚 ——
+           赭红小圆点骑在外环的弧线上，像一颗行星。多了就不是「点亮」了。 -->
+      <circle class="st-shu" cx="1120" cy="120" r="4"/>
+    </svg>
+  </div>
+
+  <!-- ACT 02 · CHADAN 图版。
+          地纹：金半调网点，三档由渐变遮罩控制浓淡（左上细长到右下粗）。
+          主体：提梁壶 + 三只杯 + 长案边线的俯视线稿，整组抬到 .30 —— 第一版压在 .22，壶身和地纹糊成一片。
+          价目表那一片的网眼放大到 80% 半径（圆心 30%,22% 不动），四行价目周围留出呼吸。
+          地纹上有两枚裸圆挖空专窗（cdKnockMain）：不提亮，只是把网点让开，给亮点一个干净的落点。 -->
+  <div class="plate" data-plate="chadan">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    
+      <defs>
+        <!-- 半调网点：一块 9x9 的平铺网，r=1.4 是主力。
+             cdDotBig 与它同格同相位（都是 9x9、cx/cy=4.5），半径从 2.4 收到 1.2 之后
+             已经比主力还小 —— 它不再是一档「更粗的屏」，只会把主力那颗点的圆心再压深一点。
+             之所以留着而不删：右下角那团浓度靠它补，删了就等于把 cdFadeBig 也一起废掉。 -->
+        <pattern id="halftone" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle class="st-dot" cx="4.5" cy="4.5" r="1.4"/>
+        </pattern>
+        <pattern id="cdDotBig" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle class="st-dot" cx="4.5" cy="4.5" r="1.2"/>
+        </pattern>
+        <pattern id="cdDotFine" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+          <circle class="st-dot" cx="2.25" cy="2.25" r=".9"/>
+        </pattern>
+    
+        <radialGradient id="htFade" cx="78%" cy="88%" r="128%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".92"/>
+          <stop offset=".45" stop-color="#fff" stop-opacity=".5"/>
+          <stop offset=".75" stop-color="#fff" stop-opacity=".2"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+    
+        <!-- 挖空用的两枚圆：daodian 那招（<use> 填黑 = 把地纹挖掉一块）原样搬来，
+             只是把「大字」换成「亮点周围的圆」。理由：亮点和网点都是 #C73E1D，
+             同一个颜色，不挖空就只能靠密度差认，r=4.5 在这片粗网里必淹。
+             定义一处、三张地纹蒙版各引用一次 —— 挖空只对地纹生效，不动主体线稿。
+             半径分档：主亮点 r=26，右下角那一方（cdFadeBig 移过去之后的最浓处）r=18。 -->
+        <circle id="cdKnockMain"   cx="900"    cy="704"    r="26"/>
+        <circle id="cdKnockCorner" cx="1352.5" cy="838.5" r="18"/>
+    
+        <mask id="htMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#htFade)"/>
+          <use href="#cdKnockMain" fill="#000"/><use href="#cdKnockCorner" fill="#000"/>
+        </mask>
+    
+        <radialGradient id="cdFadeBig" cx="88%" cy="96%" r="72%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".95"/>
+          <stop offset=".5"  stop-color="#fff" stop-opacity=".4"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="cdMaskBig" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#cdFadeBig)"/>
+          <use href="#cdKnockMain" fill="#000"/><use href="#cdKnockCorner" fill="#000"/>
+        </mask>
+    
+        <radialGradient id="cdFadeFine" cx="30%" cy="22%" r="80%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".9"/>
+          <stop offset=".55" stop-color="#fff" stop-opacity=".4"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="cdMaskFine" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#cdFadeFine)"/>
+          <use href="#cdKnockMain" fill="#000"/><use href="#cdKnockCorner" fill="#000"/>
+        </mask>
+      </defs>
+    
+      <!-- ══ 第 1 层 · 地纹 ══ 细屏（4.5px 格）铺左上半幅，9px 主力屏靠 htFade/cdFadeBig
+           两张蒙版往右下角聚。三档只数得出「两档」了 —— 粗屏那档在合议里被收掉（见上）。 -->
+      <rect width="1440" height="900" fill="url(#cdDotFine)" opacity=".22" mask="url(#cdMaskFine)"/>
+      <rect width="1440" height="900" fill="url(#halftone)"  opacity=".32" mask="url(#htMask)"/>
+      <rect width="1440" height="900" fill="url(#cdDotBig)"  opacity=".26" mask="url(#cdMaskBig)"/>
+    
+      <!-- ══ 第 2 层 · 大字「单」 ══ 有意切出右边缘 -->
+      <text x="880" y="632" font-size="620" fill="#B08D57" opacity=".07"
+            font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif'>单</text>
+    
+      <!-- ══ 第 3 层 · 主体线稿 ══ 一条长案的边线 / 三只杯子的剖面 / 一把提梁壶 -->
+      <g opacity=".30">
+        <!-- 长案的边线：从画面中段一路推出右边缘，案面厚度用第二条平行线 -->
+        <path class="st" style="stroke-width:2.5" d="M372 704 H1440"/>
+        <path class="st" d="M372 704 V760 H1440" opacity=".5"/>
+    
+        <!-- 三只杯子的剖面：外壁 / 内壁 / 口沿的厚度 / 圈足 / 水面。
+             外壁内壁之间留出 10px 的口沿厚度、底下垫一圈圈足，这样才读得出是「杯子」而不是一堆斜线 -->
+        <g>
+          <path class="st" style="stroke-width:2" d="M518 606 L534 696 H610 L626 606"/>
+          <path class="st" d="M530 606 L540 690 H604 L614 606"/>
+          <path class="st" d="M518 606 H530 M614 606 H626"/>
+          <path class="st" d="M546 648 H598"/>
+          <path class="st" d="M544 696 V704 H600 V696"/>
+        </g>
+        <g>
+          <path class="st" style="stroke-width:2" d="M634 606 L650 696 H726 L742 606"/>
+          <path class="st" d="M646 606 L656 690 H720 L730 606"/>
+          <path class="st" d="M634 606 H646 M730 606 H742"/>
+          <path class="st" d="M662 648 H714"/>
+          <path class="st" d="M660 696 V704 H716 V696"/>
+        </g>
+        <g>
+          <path class="st" style="stroke-width:2" d="M750 606 L766 696 H842 L858 606"/>
+          <path class="st" d="M762 606 L772 690 H836 L846 606"/>
+          <path class="st" d="M750 606 H762 M846 606 H858"/>
+          <path class="st" d="M778 648 H830"/>
+          <path class="st" d="M776 696 V704 H832 V696"/>
+        </g>
+    
+        <!-- 提梁壶：壶身 / 壶盖 / 盖钮 / 提梁 / 壶嘴，坐在案沿上 -->
+        <path class="st" style="stroke-width:2"
+              d="M1068 704 C1046 700 1034 678 1034 648 C1034 614 1046 590 1064 574 L1082 560 H1178 L1196 574
+                 C1214 590 1226 614 1226 648 C1226 678 1214 700 1192 704 Z"/>
+        <path class="st" d="M1078 552 H1182"/>
+        <path class="st" d="M1082 560 Q1130 492 1178 560"/>
+        <path class="st" d="M1130 526 V512"/>
+        <path class="st" style="stroke-width:2" d="M1052 604 C1054 424 1206 424 1208 604"/>
+        <path class="st" style="stroke-width:1.4" d="M1030 672 C994 668 962 646 940 606 L960 596 C978 630 1002 652 1034 656 Z"/>
+        <circle class="st" cx="1130" cy="508" r="8"/>
+        <circle class="st-f" cx="1052" cy="604" r="3.5"/>
+        <circle class="st-f" cx="1208" cy="604" r="3.5"/>
+      </g>
+    
+      <!-- ══ 第 4 层 · 装饰件 ══ -->
+      <!-- 4-1 一组发丝弧：三圈同心，圆心甩到画面左上角外 -->
+      <g opacity=".16" transform="translate(196 96) rotate(-9)">
+        <ellipse class="st" rx="470" ry="212"/>
+        <ellipse class="st" rx="596" ry="272" opacity=".66"/>
+        <ellipse class="st" rx="726" ry="336" opacity=".4"/>
+      </g>
+    
+      <!-- 4-2 双金丝圆角框：把提梁壶框成一件「展品」 -->
+      <rect class="st" style="stroke-width:1.4" x="884" y="424" width="470" height="416" rx="10" opacity=".22"/>
+      <rect class="st" x="893" y="433" width="452" height="398" rx="6" opacity=".12"/>
+    
+      <!-- 4-3 一行发丝线 + 两行字距极大的拉丁小字（框内下沿） -->
+      <path class="st" d="M908 736 H1310" opacity=".2"/>
+      <text x="908" y="768" font-size="10" letter-spacing=".5em" fill="#B08D57" opacity=".3"
+            font-family='Georgia,"Times New Roman","Songti SC",serif'>THE LIST · ONE POT · ONE SEAT</text>
+      <text x="908" y="792" font-size="10" letter-spacing=".56em" fill="#B08D57" opacity=".22"
+            font-family='Georgia,"Times New Roman","Songti SC",serif'>ACT 02 · TEA &amp; PAIRINGS</text>
+    
+      <!-- 4-4 星号花饰 ＊ ×3 -->
+      <g class="st" opacity=".26" transform="translate(1400 88)">
+        <path d="M0 -13 V13 M-11.3 -6.5 L11.3 6.5 M-11.3 6.5 L11.3 -6.5"/>
+      </g>
+      <g class="st" opacity=".22" transform="translate(700 92)">
+        <path d="M0 -11 V11 M-9.5 -5.5 L9.5 5.5 M-9.5 5.5 L9.5 -5.5"/>
+      </g>
+      <g class="st" opacity=".22" transform="translate(224 742)">
+        <path d="M0 -11 V11 M-9.5 -5.5 L9.5 5.5 M-9.5 5.5 L9.5 -5.5"/>
+      </g>
+    
+      <!-- 4-5 一枚倾斜的价签，从画面上沿吊进框的右上角 -->
+      <g opacity=".28" transform="translate(1318 140) rotate(-15)">
+        <path class="st" d="M-56 -24 H32 L56 0 V24 H-56 Z"/>
+        <circle class="st" cx="-38" cy="0" r="6.5"/>
+        <path class="st" d="M-38 -6.5 V-104"/>
+      </g>
+    
+      <!-- 4-6 左手边的三条价目行：短线 + 行首的金点，把左下的空补上 -->
+      <g opacity=".24">
+        <path class="st" d="M132 796 H452"/>
+        <path class="st" d="M132 832 H392"/>
+        <path class="st" d="M132 868 H424"/>
+        <circle class="st-f" cx="120" cy="796" r="2.5"/>
+        <circle class="st-f" cx="120" cy="832" r="2.5"/>
+        <circle class="st-f" cx="120" cy="868" r="2.5"/>
+      </g>
+    
+      <!-- ══ 第 5 层 · 亮点 ══ 三处，全强度，面积极小 -->
+      <circle class="st-shu" cx="900" cy="704" r="13" opacity=".13"/>
+      <circle class="st-shu" cx="900" cy="704" r="4.5"/>
+      <circle class="st-shu" cx="1130" cy="506" r="4"/>
+      <rect class="st-shu" x="1348" y="834" width="9" height="9"/>
+    
+    </svg>
+  </div>
+
+  <!-- ACT 03 · XICI 图版。
+          地纹三层：细网格 22px / 主格 110px / 金半调网点（铺在下半幅，「右下开花、左上退到很淡但不消失」）。
+          大字「席」：opacity .062，圆心 1180 —— 和全族同一档（.06–.07）。
+          主体：「六席 + 一条长案」的俯视线稿，另加一条 10px 拉丁小字 SIX SEATS ONE WINDOW ONE STOVE。
+          左上一片 r=430 的金雾（xcWash）已经删掉：新的压暗层本就为了给正文栏让路才压住左半边，
+            那片雾正好铺在正文栏上，等于跟压暗层对着干。 -->
+  <div class="plate" data-plate="xici">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 地纹 A · 细网格 22px -->
+        <pattern id="xcGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+          <path d="M22 0V22M0 22H22" fill="none" stroke="#B08D57" stroke-width="1"/>
+        </pattern>
+        <!-- 地纹 A2 · 主格 110px -->
+        <pattern id="xcGridMaj" width="110" height="110" patternUnits="userSpaceOnUse">
+          <path d="M110 0V110M0 110H110" fill="none" stroke="#B08D57" stroke-width="1"/>
+        </pattern>
+        <!-- 地纹 B · 半调网点（金），铺在下半幅 -->
+        <pattern id="xcDot" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="1.8" fill="#B08D57"/>
+        </pattern>
+        <!-- 量尺格线 -->
+        <pattern id="xcTickV" width="16" height="20" patternUnits="userSpaceOnUse">
+          <path d="M8 0H16" fill="none" stroke="#B08D57" stroke-width="1"/>
+        </pattern>
+        <pattern id="xcTickH" width="20" height="16" patternUnits="userSpaceOnUse">
+          <path d="M0 8V16" fill="none" stroke="#B08D57" stroke-width="1"/>
+        </pattern>
+    
+        <!-- 网格的浓淡：右下开花，左上退到很淡但不消失 -->
+        <radialGradient id="xcBloom" cx="0.66" cy="0.62" r="0.9">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+          <stop offset="52%" stop-color="#fff" stop-opacity=".46"/>
+          <stop offset="100%" stop-color="#fff" stop-opacity=".14"/>
+        </radialGradient>
+        <mask id="xcMask"><rect width="1440" height="900" fill="url(#xcBloom)"/></mask>
+        <!-- 第二口「光」落在左上角，让左半幅也有真的肌理。
+             峰值 .72→.50：压暗层换成「左压右放」之后左上本来就被压掉一大半，
+             再顶着 .72 的网格密度只会把墨量往左拽，跟新的压暗层对着干。
+             （第一版左上角另有一片 r=430 的金雾 xcWash；新的压暗层把左半边
+              压到 .66–.70 就是为了让出正文栏，那片雾正好铺在正文栏上，
+              实测把左上抬成全幅最亮的一格、比次亮格高 50% —— 整片撤掉。） -->
+        <radialGradient id="xcBloom2" cx="0.23" cy="0.27" r="0.62">
+          <stop offset="0" stop-color="#fff" stop-opacity=".50"/>
+          <stop offset="58%" stop-color="#fff" stop-opacity=".20"/>
+          <stop offset="100%" stop-color="#fff" stop-opacity=".04"/>
+        </radialGradient>
+        <mask id="xcMask2"><rect width="1440" height="900" fill="url(#xcBloom2)"/></mask>
+        <!-- 点阵只在下方升起来 -->
+        <linearGradient id="xcRise" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".46" stop-color="#fff" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".9"/>
+        </linearGradient>
+        <mask id="xcMaskB"><rect width="1440" height="900" fill="url(#xcRise)"/></mask>
+        <!-- 标出「这一席」的那点光。半径 176→68、峰值 .24→.16：
+             压暗层改成「左压右放」之后这块地方不再被暗角吃掉，176 半径的软光
+             把整个象限抬亮（实测那一格比邻格亮 1.9 倍），还糊掉了六席的线稿。
+             收到 68（比坐垫的对角半径 63 略大）＝光只落在这一席上，不再漫出去。 -->
+        <radialGradient id="xcSeat" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#B08D57" stop-opacity=".16"/>
+          <stop offset="1" stop-color="#B08D57" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+    
+      <!-- ========== 第 1 层 · 地纹 ========== -->
+      <g mask="url(#xcMask)">
+        <rect width="1440" height="900" fill="url(#xcGrid)" opacity=".10"/>
+      </g>
+      <g mask="url(#xcMask)">
+        <rect width="1440" height="900" fill="url(#xcGridMaj)" opacity=".12"/>
+      </g>
+      <g mask="url(#xcMask2)">
+        <rect width="1440" height="900" fill="url(#xcGrid)" opacity=".10"/>
+      </g>
+      <g mask="url(#xcMaskB)">
+        <rect x="0" y="330" width="1440" height="570" fill="url(#xcDot)" opacity=".12"/>
+      </g>
+    
+      <!-- ========== 第 2 层 · 大字「席」 ========== -->
+      <text x="1180" y="640" text-anchor="middle" font-size="720"
+            font-family="&quot;Songti SC&quot;,&quot;STSong&quot;,&quot;Noto Serif SC&quot;,&quot;SimSun&quot;,serif"
+            fill="#B08D57" opacity=".062">席</text>
+    
+      <!-- ========== 第 3 层 · 主体线稿：六席 + 一条长案（俯视） ========== -->
+      <g transform="translate(1010 450)">
+        <!-- 地：六席所在的这一块地，四边分格 -->
+        <rect class="st" x="-330" y="-236" width="660" height="472" opacity=".16"/>
+        <g opacity=".16">
+          <path class="st" d="M-86 -236V236"/>
+          <path class="st" d="M50 -236V236"/>
+          <path class="st" d="M-330 -190H330"/>
+          <path class="st" d="M-330 190H330"/>
+        </g>
+        <!-- 临窗两席：北墙上的一排窗 -->
+        <g opacity=".15">
+          <rect class="st" x="-206" y="-234" width="376" height="20"/>
+          <path class="st" d="M-102 -234V-214M-70 -234V-214M34 -234V-214M66 -234V-214"/>
+        </g>
+        <!-- 长案（原坐标不动） -->
+        <rect class="st" x="-250" y="-46" width="500" height="92" opacity=".24" style="stroke-width:2"/>
+        <rect class="st" x="-264" y="-60" width="528" height="120" opacity=".12"/>
+        <!-- 案上的器皿：一只带盖的壶，两侧各一只盏 -->
+        <g opacity=".22">
+          <ellipse class="st" cx="0" cy="-2" rx="31" ry="21" style="stroke-width:2"/>
+          <ellipse class="st" cx="0" cy="-9" rx="14" ry="9"/>
+          <circle class="st-f" cx="0" cy="-9" r="2.6"/>
+          <path class="st" d="M31 -2C46 -2 46 -18 61 -18"/>
+          <path class="st" d="M-31 -2C-47 -2 -47 14 -62 14"/>
+          <ellipse class="st" cx="-158" cy="-3" rx="18" ry="11.5"/>
+          <ellipse class="st" cx="-158" cy="-3" rx="11" ry="6.5"/>
+          <ellipse class="st" cx="158" cy="-3" rx="18" ry="11.5"/>
+          <ellipse class="st" cx="158" cy="-3" rx="11" ry="6.5"/>
+        </g>
+        <!-- 器皿压在案上的投影 -->
+        <g opacity=".1">
+          <ellipse class="st-f" cx="8" cy="9" rx="31" ry="21"/>
+          <ellipse class="st-f" cx="-150" cy="10" rx="18" ry="11.5"/>
+          <ellipse class="st-f" cx="166" cy="10" rx="18" ry="11.5"/>
+        </g>
+        <!-- 六席（原坐标不动）+ 坐垫轮廓 + 靠背弧 -->
+        <g opacity=".22">
+          <rect class="st" x="-206" y="-150" width="104" height="72" style="stroke-width:2"/>
+          <rect class="st" x="-70"  y="-150" width="104" height="72" style="stroke-width:2"/>
+          <rect class="st" x="66"   y="-150" width="104" height="72" style="stroke-width:2"/>
+          <rect class="st" x="-206" y="78"   width="104" height="72" style="stroke-width:2"/>
+          <rect class="st" x="-70"  y="78"   width="104" height="72" style="stroke-width:2"/>
+          <rect class="st" x="66"   y="78"   width="104" height="72" style="stroke-width:2"/>
+        </g>
+        <g opacity=".16">
+          <rect class="st" x="-193" y="-140" width="78" height="52"/>
+          <rect class="st" x="-57"  y="-140" width="78" height="52"/>
+          <rect class="st" x="79"   y="-140" width="78" height="52"/>
+          <rect class="st" x="-193" y="88"   width="78" height="52"/>
+          <rect class="st" x="-57"  y="88"   width="78" height="52"/>
+          <rect class="st" x="79"   y="88"   width="78" height="52"/>
+        </g>
+        <g opacity=".16">
+          <path class="st" d="M-206 -150A52 17 0 0 1 -102 -150"/>
+          <path class="st" d="M-70 -150A52 17 0 0 1 34 -150"/>
+          <path class="st" d="M66 -150A52 17 0 0 1 170 -150"/>
+          <path class="st" d="M-206 150A52 17 0 0 0 -102 150"/>
+          <path class="st" d="M-70 150A52 17 0 0 0 34 150"/>
+          <path class="st" d="M66 150A52 17 0 0 0 170 150"/>
+        </g>
+        <!-- 第 5 层 · 亮点：这一席 -->
+        <circle cx="-154" cy="-114" r="68" fill="url(#xcSeat)"/>
+        <circle class="st" cx="-154" cy="-114" r="16" opacity=".14"/>
+        <circle class="st-shu" cx="-154" cy="-114" r="5"/>
+      </g>
+    
+      <!-- ========== 第 4 层 · 装饰件 ========== -->
+      <!-- 双金丝圆角框 -->
+      <rect class="st" x="58" y="52" width="1324" height="796" rx="20" opacity=".15"/>
+      <rect class="st" x="72" y="66" width="1296" height="768" rx="14" opacity=".10"/>
+      <!-- 一圈断续的发丝弧，把六席圈住 -->
+      <circle class="st" cx="1036" cy="450" r="336" opacity=".26" stroke-dasharray="4 8"/>
+      <circle class="st" cx="1036" cy="450" r="382" opacity=".14" stroke-dasharray="2 9"/>
+      <circle class="st" cx="1036" cy="450" r="418" opacity=".08" stroke-dasharray="1 6"/>
+      <!-- 成组的发丝弧，左下角 -->
+      <g opacity=".17">
+        <path class="st" d="M-40 900A340 340 0 0 1 300 560"/>
+        <path class="st" d="M-40 900A420 420 0 0 1 380 480"/>
+        <path class="st" d="M-40 900A500 500 0 0 1 460 400"/>
+        <path class="st" d="M-40 900A580 580 0 0 1 540 320"/>
+        <path class="st" d="M-40 900A660 660 0 0 1 620 240"/>
+      </g>
+      <!-- 成组的发丝弧，左上角，跟左下那组对称地兜住文字栏 -->
+      <g opacity=".14">
+        <path class="st" d="M240 -60A280 280 0 0 1 -40 220"/>
+        <path class="st" d="M320 -60A360 360 0 0 1 -40 300"/>
+        <path class="st" d="M400 -60A440 440 0 0 1 -40 380"/>
+        <path class="st" d="M480 -60A520 520 0 0 1 -40 460"/>
+      </g>
+      <!-- 量尺：右边一道纵向的，底下一道横向的 -->
+      <rect x="1380" y="120" width="16" height="668" fill="url(#xcTickV)" opacity=".17"/>
+      <path class="st" d="M1396 120V788" opacity=".2"/>
+      <path class="st" d="M1390 120H1396M1390 788H1396M1388 454H1396" opacity=".2"/>
+      <rect x="120" y="812" width="1276" height="16" fill="url(#xcTickH)" opacity=".14"/>
+      <path class="st" d="M120 828H1396" opacity=".17"/>
+      <path class="st" d="M120 812V828M1396 812V828M758 810V828" opacity=".17"/>
+      <!-- 星号花饰 ＊ -->
+      <g class="st" opacity=".26">
+        <path class="st" d="M1330 197V227M1317 204.5L1343 219.5M1317 219.5L1343 204.5"/>
+        <path class="st" d="M1300 672V690M1289 676.5L1311 685.5M1289 685.5L1311 676.5"/>
+        <path class="st" d="M742 126V140M733.9 129.3L750.1 136.7M733.9 136.7L750.1 129.3"/>
+      </g>
+      <!-- 一行字距极大的拉丁小字 -->
+      <text x="838" y="784" font-size="10" letter-spacing=".52em" fill="#B08D57" opacity=".3"
+            font-family="ui-sans-serif,Helvetica,Arial,sans-serif">SIX SEATS ONE WINDOW ONE STOVE</text>
+      <!-- 第 5 层 · 亮点之二：那行小字前面的一粒朱 -->
+      <rect class="st-shu" x="814" y="776" width="3" height="3"/>
+    </svg>
+  </div>
+
+  <!-- ACT 04 · KONGJIAN 图版。
+          主体：一张平面图 —— 六席、临窗两席（北墙一排窗）、长案，四条边本来都齐墙。
+          大字「空」：一层实心 @.07 + 一层发丝描边，圆心切出画外。
+          后院那一片斜线填充从 x=486 退到 x=700（宽度 475→261，右/上/下三条边不动）：
+            原来的左边缘正好压在正文栏上，三段正文整段落在斜线里。右/上/下齐墙，只切掉压字的那一条。
+          点阵补了第二个圆心（14%,16%），让左半幅也有真的肌理，不再是「一个亮角 + 一片安静」。
+          索引球与引出线已删。 -->
+  <div class="plate" data-plate="kongjian">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- 第1层 地纹：建筑制图的细网格。10 的细格 + 80 的主格，主格落在细格的交点上 -->
+        <pattern id="kjFine" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M10 0V10M0 10H10" fill="none" stroke="#B08D57" stroke-width="1" opacity=".8"/>
+        </pattern>
+        <pattern id="kjMajor" width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M80 0V80M0 80H80" fill="none" stroke="#B08D57" stroke-width="1"/>
+        </pattern>
+        <pattern id="kjDot" width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="1.5" fill="#B08D57"/>
+        </pattern>
+        <pattern id="kjHatch" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 10L10 0" fill="none" stroke="#B08D57" stroke-width="1" opacity=".85"/>
+        </pattern>
+        <radialGradient id="kjFade" cx="52%" cy="48%" r="82%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".95"/>
+          <stop offset=".58" stop-color="#fff" stop-opacity=".62"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity=".2"/>
+        </radialGradient>
+        <mask id="kjMask"><rect width="1440" height="900" fill="url(#kjFade)"/></mask>
+        <!-- 点阵的浓淡：第一版只有 (10%,78%) 一个圆心，于是左上角成了全族最暗的一格
+             （离圆心 716 > 半径 552，掩膜直接归零）。补第二个圆心 (14%,16%) 把左上点亮。
+             两枚白渐变在 mask 里按 over 合成，重叠处自然更亮，不需要额外加法。 -->
+        <radialGradient id="kjDotFade" cx="10%" cy="78%" r="46%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".9"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="kjDotFade2" cx="14%" cy="16%" r="46%">
+          <stop offset="0"   stop-color="#fff" stop-opacity=".9"/>
+          <stop offset="1"   stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="kjDotMask">
+          <rect width="1440" height="900" fill="url(#kjDotFade)"/>
+          <rect width="1440" height="900" fill="url(#kjDotFade2)"/>
+        </mask>
+      </defs>
+    
+      <!-- ============ 第1层 · 地纹：铺满整幅的制图细网格 ============ -->
+      <g mask="url(#kjMask)">
+        <rect width="1440" height="900" fill="url(#kjFine)"  opacity=".11"/>
+        <rect width="1440" height="900" fill="url(#kjMajor)" opacity=".12"/>
+      </g>
+      <rect width="1440" height="900" fill="url(#kjDot)" opacity=".11" mask="url(#kjDotMask)"/>
+    
+      <!-- ============ 第2层 · 大字「空」 ============ -->
+      <!-- 合议：第一版这个字「非常弱」。一半原因是旧的压暗层圆心在右上，正好压在
+           x900–1300 这一带；页面那层已改成「左浓右淡」，字所在的一侧让了出来。
+           重渲染后它仍偏弱（.07 的实心在夜底上就是一块板砖，边界糊掉），于是补一道
+           .09 的发丝描边，让字口有边 —— 与 hero 的大字同一套做法（那边是 .05 + .085）。
+           实心仍锁在 .07（金色 .25 是天花板、.20 是安全线，这里必须远在其下）。 -->
+      <text x="880" y="640" font-size="660" fill="#B08D57" opacity=".07"
+            font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif'>空</text>
+      <text x="880" y="640" font-size="660" fill="none" stroke="#B08D57" stroke-width="1" opacity=".09"
+            font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif'>空</text>
+    
+      <!-- ============ 第3层 · 主体线稿：平面图（保留原 translate(1080 450) scale(2.05)，只加密线条） ============ -->
+    
+      <!-- 后院的地面斜线填充（材料图例），先铺，再让墙线压在上面。
+           ⚠️ 第一版 x=486 起，和正文栏 (x80–680) 重叠 194px —— 45° 斜线是「材料图例」
+           的语义，横在人名句子上像事故。左边缘退到 700（正文栏右缘 680 + 20 余量），
+           宽度同步收成 261，右缘 961 保持不动：只切掉压字的那一条，图例的其余部分原样。 -->
+      <rect x="700" y="414" width="261" height="364" fill="url(#kjHatch)" opacity=".15"/>
+    
+      <g transform="translate(1080 450) scale(2.05)" opacity=".21">
+        <!-- 外墙双线 + 内隔墙 -->
+        <rect class="st" x="-300" y="-170" width="600" height="340"/>
+        <rect class="st" x="-290" y="-160" width="580" height="320"/>
+        <path class="st" d="M-290 -18H-152 M-108 -18H290 M58 -160V-18 M-58 -18V160 M-290 98H-58"/>
+        <!-- 临街的木格窗：把墙断开，三条细线 -->
+        <path class="st" d="M-240 -175H-60 M-240 -170H-60 M-240 -165H-60 M-240 -178V-162 M-60 -178V-162"/>
+        <!-- 轴线：点划线 + 图上的轴号气泡 -->
+        <g class="st" stroke-dasharray="18 5 3 5" opacity=".55">
+          <path d="M-290 172V-186 M-110 172V-186 M58 172V-186"/>
+        </g>
+        <g opacity=".62">
+          <circle class="st" cx="-290" cy="-196" r="15"/>
+          <circle class="st" cx="-110" cy="-196" r="15"/>
+          <circle class="st" cx="58"   cy="-196" r="15"/>
+        </g>
+        <!-- 长案 + 六席（窗下那条四米长的老榆木长案） -->
+        <rect class="st" x="-250" y="-118" width="270" height="44"/>
+        <path class="st" stroke-width="1.5" d="M-250 -96H20"/>
+        <g opacity=".85">
+          <circle class="st" cx="-220" cy="-136" r="9"/>
+          <circle class="st" cx="-140" cy="-136" r="9"/>
+          <circle class="st" cx="-60"  cy="-136" r="9"/>
+          <circle class="st" cx="-220" cy="-56"  r="9"/>
+          <circle class="st" cx="-140" cy="-56"  r="9"/>
+          <circle class="st" cx="-60"  cy="-56"  r="9"/>
+        </g>
+        <!-- 里间那一排格子柜：靠着右侧隔墙 -->
+        <g opacity=".8">
+          <rect class="st" x="28" y="-152" width="28" height="26"/>
+          <rect class="st" x="28" y="-122" width="28" height="26"/>
+          <rect class="st" x="28" y="-92"  width="28" height="26"/>
+          <rect class="st" x="28" y="-62"  width="28" height="26"/>
+        </g>
+        <!-- 楼梯：右上角一跑九级 -->
+        <path class="st" opacity=".85"
+              d="M66 -160V-18 M78 -160V-18 M90 -160V-18 M102 -160V-18 M114 -160V-18 M126 -160V-18 M138 -160V-18 M150 -160V-18 M162 -160V-18"/>
+        <path class="st" opacity=".7" d="M114 -156V-22 M114 -22L106 -34 M114 -22L122 -34"/>
+        <!-- 门：两处门洞 + 开启弧 -->
+        <path class="st" d="M-152 -18V-62 M-152 -18A44 44 0 0 1 -108 -18"/>
+        <path class="st" d="M-58 20H-14 M-58 64V20A44 44 0 0 0 -14 64"/>
+        <!-- 备茶台 / 一个人席 / 炉 / 后院浅井 -->
+        <rect class="st" x="80" y="20" width="96" height="52"/>
+        <rect class="st" x="80" y="20" width="96" height="14" opacity=".7"/>
+        <circle class="st" cx="-248" cy="60" r="9"/>
+        <rect class="st" x="-166" y="118" width="22" height="22"/>
+        <circle class="st" cx="-155" cy="129" r="5"/>
+        <g>
+          <circle class="st" cx="-200" cy="100" r="26"/>
+          <circle class="st" cx="-200" cy="100" r="20" opacity=".7"/>
+          <path class="st" opacity=".7" d="M-218 82L-182 118 M-182 82L-218 118"/>
+        </g>
+        <!-- 房间名（跟着平面图一起缩放，所以字号写得很小） -->
+        <g font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif' fill="#B08D57" opacity=".9">
+          <text x="-244" y="-82" font-size="7">长案</text>
+          <text x="-268" y="-136" font-size="7">窗</text>
+          <text x="96" y="96" font-size="7">备</text>
+          <text x="-256" y="96" font-size="7">后院</text>
+          <text x="-190" y="112" font-size="7">井</text>
+          <text x="-172" y="112" font-size="7">炉</text>
+          <text x="-276" y="86" font-size="7">席</text>
+        </g>
+      </g>
+    
+      <!-- ============ 第4层 · 装饰件 ============ -->
+    
+      <!-- 装饰1 · 指北针：双金丝圆角框里的一枚圆 + 北向针 -->
+      <g opacity=".28">
+        <rect class="st" x="256" y="86" width="148" height="148" rx="18"/>
+        <rect class="st" x="265" y="95" width="130" height="130" rx="13" opacity=".7"/>
+      </g>
+      <g opacity=".32">
+        <circle class="st" cx="330" cy="160" r="48"/>
+        <circle class="st" cx="330" cy="160" r="38" opacity=".55"/>
+        <path class="st" d="M330 196V134"/>
+        <path class="st-f" d="M330 122L318 152L330 144L342 152Z" opacity=".8"/>
+      </g>
+      <text x="330" y="112" font-size="11" fill="#B08D57" text-anchor="middle"
+            style="letter-spacing:.42em" opacity=".36"
+            font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif'>N</text>
+    
+      <!-- 装饰2 · 水平尺寸标注链：带端点的细线 + 45° 斜标 -->
+      <g class="st" opacity=".22">
+        <path d="M520 800V846 M760 800V846 M1000 800V846 M1240 800V846 M1400 800V846"/>
+        <path d="M520 832H1400"/>
+        <path d="M513 839L527 825 M753 839L767 825 M993 839L1007 825 M1233 839L1247 825 M1393 839L1407 825"/>
+      </g>
+    
+      <!-- 装饰3 · 垂直尺寸标注链 -->
+      <g class="st" opacity=".22">
+        <path d="M424 130H470 M424 460H470 M424 790H470"/>
+        <path d="M446 130V790"/>
+        <path d="M439 123L453 137 M439 453L453 467 M439 783L453 797"/>
+      </g>
+    
+      <!-- 装饰4 · 比例尺：虚实相间的四段 -->
+      <g opacity=".22">
+        <rect class="st-f" x="1240" y="852" width="45" height="9"/>
+        <rect class="st"   x="1285" y="852" width="45" height="9"/>
+        <rect class="st-f" x="1330" y="852" width="45" height="9"/>
+        <rect class="st"   x="1375" y="852" width="45" height="9"/>
+      </g>
+    
+      <!-- 装饰5 · 一行字距极大的拉丁小字 -->
+      <text x="520" y="876" font-size="10.5" fill="#B08D57" opacity=".3"
+            style="letter-spacing:5.2px"
+            font-family="system-ui,-apple-system,'PingFang SC',sans-serif">FIG 01 · THE ROOM · FLOOR PLAN · SIX SEATS</text>
+    
+      <!-- ⚠️ 已删：原「装饰6 · 索引球（圆 + 横线 + A/B）」与「装饰7 · 两条引出线 + 三角端点」。
+           合议：这两件对「空间」这个主题没有增量（索引球是画册翻页的词汇，引出线是给
+           观众指路的，这里没有人需要被指路），交回 hero 那边更匀。删掉后本块从 10 组降到 8 组。
+           留下的空位（x200–470 一带）由补强的地纹与后院图例承接，见上面第 1 层。 -->
+    
+      <!-- 装饰6 · 剖切符号：一道粗短线横切外墙，端头带方向钩 -->
+      <g opacity=".3">
+        <path class="st" stroke-width="2" d="M1150 84V124"/>
+        <path class="st" stroke-width="2" d="M1206 84V124"/>
+        <path class="st" stroke-width="2" d="M1150 96H1206 M1150 96L1160 88"/>
+      </g>
+    
+      <!-- 装饰7 · 星号花饰 ＊（小，但全强度） -->
+      <g fill="#B08D57" opacity=".36"
+         font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif'>
+        <text x="1374" y="128" font-size="15">＊</text>
+        <text x="1412" y="458" font-size="15">＊</text>
+        <text x="1356" y="792" font-size="15">＊</text>
+        <text x="1382" y="286" font-size="15">＊</text>
+      </g>
+    
+      <!-- 装饰8 · 成组的发丝弧：从右下扫向画面中部 -->
+      <g class="st">
+        <path d="M840 880A620 620 0 0 1 1460 260" opacity=".11"/>
+        <path d="M700 880A760 760 0 0 1 1460 120" opacity=".1"/>
+        <path d="M560 880A900 900 0 0 1 1460 -20"  opacity=".085"/>
+        <path d="M420 880A1040 1040 0 0 1 1460 -160" opacity=".07"/>
+      </g>
+    
+      <!-- ============ 第5层 · 亮点：朱色，全强度，极小 ============ -->
+      <!-- 门口那粒朱点：门洞在平面图上开在 (-152..-108, -18)，换算到画面就是这里 -->
+      <circle class="st-shu" cx="768" cy="413" r="5"/>
+      <circle class="st-shu" cx="768" cy="413" r="14" opacity=".14"/>
+      <circle class="st-shu" cx="768" cy="413" r="1.6" fill="#F7F3E9" opacity=".5"/>
+      <!-- 指北针的针尖 -->
+      <circle class="st-shu" cx="330" cy="126" r="3"/>
+      <rect class="st-shu" x="1396" y="838" width="5" height="5"/>
+    </svg>
+  </div>
+
+  <!-- ACT 05 · WENDA 图版。
+          地纹：格子里一套同心圆环（r=8…80、环距 9px），pattern 单元 176 收到 120，格角不再留空眼。
+          亮点三颗：主朱点 r=5 + 光晕 r=13 @.14，次亮点 r=4.5，第三颗 r=4 ——
+            参数与 hero / chadan 完全同构（第一版那颗 r=10 读成了一块实心的「洞」）。
+          大字「问」：opacity .07，和全族同档。 -->
+  <div class="plate" data-plate="wenda">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    
+      <defs>
+        <!-- 地纹单元：一圈套一圈的同心弧，环距 9px，密到看上去像水面的细纹。
+             格子 120（第一版是 176）：176 时一个盘 r≤80 装在 176 的格子里，
+             盘与盘之间是空的 —— 成簇圆环＋大片空白。缩到 120 之后相邻盘的弧互相伸进
+             对方格子里，整幅连成一片；格角还剩直径十几像素的小眼
+             （角点到最近圆心 120/√2=84.9，比最外环 80 大 4.9），可接受。 -->
+        <pattern id="wd-rip" width="120" height="120" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#B08D57" stroke-width="1">
+            <circle cx="60" cy="60" r="8"/>
+            <circle cx="60" cy="60" r="17"/>
+            <circle cx="60" cy="60" r="26"/>
+            <circle cx="60" cy="60" r="35"/>
+            <circle cx="60" cy="60" r="44"/>
+            <circle cx="60" cy="60" r="53"/>
+            <circle cx="60" cy="60" r="62"/>
+            <circle cx="60" cy="60" r="71"/>
+            <circle cx="60" cy="60" r="80"/>
+          </g>
+        </pattern>
+        <radialGradient id="wd-mg" cx=".78" cy=".62" r=".95">
+          <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+          <stop offset=".55" stop-color="#fff" stop-opacity=".8"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
+        </radialGradient>
+        <mask id="wd-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#wd-mg)"/>
+        </mask>
+      </defs>
+    
+      <!-- 第 1 层 · 地纹：铺满整幅的涟漪 -->
+      <rect width="1440" height="900" fill="url(#wd-rip)" opacity=".1" mask="url(#wd-mask)"/>
+      <g fill="none" stroke="#B08D57" stroke-width="1" opacity=".07">
+        <circle cx="1060" cy="500" r="110"/>
+        <circle cx="1060" cy="500" r="196"/>
+        <circle cx="1060" cy="500" r="282"/>
+        <circle cx="1060" cy="500" r="368"/>
+        <circle cx="1060" cy="500" r="454"/>
+        <circle cx="1060" cy="500" r="540"/>
+      </g>
+      <!-- 那颗石子：一圈更大的涟漪，圆心在下半幅的空处 -->
+      <g fill="none" stroke="#B08D57" stroke-width="1" opacity=".09">
+        <circle cx="740" cy="690" r="118"/>
+        <circle cx="740" cy="690" r="206"/>
+        <circle cx="740" cy="690" r="294"/>
+        <circle cx="740" cy="690" r="382"/>
+        <circle cx="740" cy="690" r="470"/>
+        <circle cx="740" cy="690" r="558"/>
+        <circle cx="740" cy="690" r="646"/>
+      </g>
+    
+      <!-- 第 2 层 · 大字：一枚几乎只剩影子的「问」，字身切出画外 -->
+      <text x="1140" y="640" text-anchor="middle" opacity=".07" fill="#B08D57" font-size="660"
+            font-family='"Songti SC","STSong","Noto Serif SC","SimSun",serif'>问</text>
+    
+      <!-- 第 3 层 · 主体：一道很大的问号弧线残影（原先那两道长弧留在它后面） -->
+      <g fill="none" stroke="#B08D57" opacity=".2">
+        <path d="M-60 720A860 860 0 0 1 1500 300" stroke-width="1"/>
+      </g>
+      <g fill="none" stroke="#B08D57" opacity=".11">
+        <path d="M-60 820A980 980 0 0 1 1500 386" stroke-width="1"/>
+      </g>
+      <g fill="none" stroke="#B08D57" opacity=".08">
+        <path d="M-60 640A760 760 0 0 1 1500 224" stroke-width="1"/>
+        <path d="M-60 760A900 900 0 0 1 1500 344" stroke-width="1"/>
+        <path d="M-60 900A1060 1060 0 0 1 1500 442" stroke-width="1"/>
+      </g>
+      <g fill="none" stroke="#B08D57" stroke-width="2" opacity=".2">
+        <path d="M344 355A260 260 0 1 1 600 570"/>
+        <path d="M600 570C600 650 550 668 546 734"/>
+      </g>
+      <g fill="none" stroke="#B08D57" stroke-width="1" opacity=".1">
+        <path d="M356 321A296 296 0 1 1 636 566"/>
+        <path d="M636 566C636 656 586 676 582 742"/>
+      </g>
+    
+      <!-- 第 4 层 · 装饰 -->
+      <!-- 4a 双金丝圆角框（左下） -->
+      <g fill="none" stroke="#B08D57" stroke-width="1" opacity=".2">
+        <rect x="82" y="618" width="392" height="216" rx="13"/>
+        <rect x="96" y="632" width="364" height="188" rx="9"/>
+      </g>
+      <!-- 4b 杏仁形外套一个错位的金发丝椭圆（左上） -->
+      <g opacity=".22">
+        <path class="st" d="M156 214A69.2 69.2 0 0 1 280 214A69.2 69.2 0 0 1 156 214"/>
+        <ellipse class="st" cx="236" cy="202" rx="94" ry="126" transform="rotate(-11 236 202)"/>
+      </g>
+      <!-- 4c 成组的发丝弧（右下角） -->
+      <g fill="none" stroke="#B08D57" stroke-width="1" opacity=".17">
+        <circle cx="1560" cy="940" r="260"/>
+        <circle cx="1560" cy="940" r="330"/>
+        <circle cx="1560" cy="940" r="400"/>
+        <circle cx="1560" cy="940" r="470"/>
+        <circle cx="1560" cy="940" r="540"/>
+      </g>
+      <!-- 4d 星号花饰 ＊ -->
+      <g fill="none" stroke="#B08D57" stroke-width="1" opacity=".24">
+        <path transform="translate(246 118)" d="M-9 0H9M-4.5-7.8L4.5 7.8M-4.5 7.8L4.5-7.8"/>
+        <path transform="translate(1348 766)" d="M-9 0H9M-4.5-7.8L4.5 7.8M-4.5 7.8L4.5-7.8"/>
+        <path transform="translate(852 848)" d="M-7 0H7M-3.5-6L3.5 6M-3.5 6L3.5-6"/>
+        <path transform="translate(74 524)" d="M-7 0H7M-3.5-6L3.5 6M-3.5 6L3.5-6"/>
+      </g>
+      <!-- 4e 一行字距极大的拉丁小字（框内） -->
+      <text x="114" y="800" fill="#B08D57" opacity=".24" font-size="10" letter-spacing="5.4"
+            font-family='"Songti SC","STSong","SimSun",serif'>BEFORE YOU COME</text>
+      <!-- 4f 同样的拉丁小字，横在上半幅的空处 -->
+      <text x="430" y="126" fill="#B08D57" opacity=".3" font-size="9" letter-spacing="5.6"
+            font-family='"Songti SC","STSong","SimSun",serif'>WHAT YOU MAY WANT TO KNOW</text>
+      <path class="st" opacity=".2" d="M430 142H700"/>
+    
+      <!-- 第 5 层 · 亮点：问号底下那一颗、落水的那颗石子、原先边上那一颗。
+           尺寸取全族的写法：主朱点 r=5 外补 r=13 @.14 的光晕（同 hero r13@.14＋r5、
+           chadan r13@.13＋r4.5），次亮点 r=4.5 不补光晕。第一版是 r=10 / r=7 且没有光晕，
+           放大后读成一个「洞」——这一层现在已经跟其他六块对齐。 -->
+      <circle class="st-shu" cx="546" cy="796" r="13" opacity=".14"/>
+      <circle class="st-shu" cx="546" cy="796" r="5"/>
+      <circle class="st-shu" cx="740" cy="690" r="4.5"/>
+      <circle class="st-shu" cx="1244" cy="392" r="4"/>
+    </svg>
+  </div>
+
+  <!-- ACT 06 · DAODIAN 图版。
+          主体：一张街道图 —— 细网格 + 街块矩形，最左的一块 x=700，正文栏 x80–680 里一块不剩
+            （第一版有 51 块，其中 29 块压在正文栏上，是全族唯一「正文栏比别处亮」的一块）。
+          体块 opacity .10、投影 .04（原 .16 / .06）。
+          大字「至」不用 fill 画：它是一条 <mask> 的挖空源（#daodZi），把地纹挖到 .65 而不是全黑 ——
+            新的压暗层在右侧只有 .05–.12，挖到 0 会变成一块硬边空洞，比不挖还显眼。
+          一枚朱点带光环，一行 10px 拉丁坐标小字（30°40′N 104°03′E）。 -->
+  <div class="plate" data-plate="daodian">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    
+      <defs>
+        <!-- 半调网点：细屏（16px 周期，每格两枚）—— 铺满整幅的地纹主力 -->
+        <pattern id="daodHT" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle class="st-dot" fill="#C73E1D" cx="4" cy="4" r="2"/>
+          <circle class="st-dot" fill="#C73E1D" cx="12" cy="12" r="2"/>
+        </pattern>
+        <!-- 半调网点：粗屏（26px 周期），只在左下浓，跟细屏叠出罗纹 -->
+        <pattern id="daodHT2" width="26" height="26" patternUnits="userSpaceOnUse">
+          <circle class="st-dot" fill="#C73E1D" cx="6" cy="6" r="3.4"/>
+          <circle class="st-dot" fill="#C73E1D" cx="19" cy="19" r="3.4"/>
+        </pattern>
+        <!-- 浓淡：从右上往左下压。右上那片本来就吃暗角，索性让它更空 -->
+        <linearGradient id="daodG" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".55" stop-color="#e2e2e2"/>
+          <stop offset="1" stop-color="#7a7a7a"/>
+        </linearGradient>
+        <radialGradient id="daodG2" cx=".12" cy=".9" r=".8">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".5" stop-color="#9a9a9a"/>
+          <stop offset="1" stop-color="#333333"/>
+        </radialGradient>
+    
+        <!-- 大字「至」：一处定义、四个引用 —— 三个蒙版里当挖空，画面里当 .07 的金色薄层。
+             挖空不是装饰：这块地纹是**网点屏**，不挖空的话字身里外是同一层点，
+             细笔画的字会直接淹掉（chadan 借这招时写过同样的话）。
+             但压暗层换成自左向右之后，字所在的右侧不再吃暗角（原来是 .58 的压暗，
+             现在只有 .05–.12），网点在那边亮了两倍多 —— 照旧挖到全黑（0）
+             会把字变成一块**硬边的空洞**，比第一版还显眼，正是「补偿过头」。
+             所以挖到 .65：字身里留下 35% 的地纹，边界软下来，
+             读法还在（一块安静下来的窗口），但不再是挖掉的一块疤。 -->
+        <text id="daodZi" x="1150" y="640" text-anchor="middle" font-size="660"
+              font-family="'Songti SC','STSong','Noto Serif SC','SimSun',serif">至</text>
+    
+        <mask id="daodM" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#daodG)"/>
+          <use href="#daodZi" fill="#000" opacity=".65"/>
+        </mask>
+        <mask id="daodM2" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="url(#daodG2)"/>
+          <use href="#daodZi" fill="#000" opacity=".65"/>
+        </mask>
+        <mask id="daodM3" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+          <rect width="1440" height="900" fill="#fff"/>
+          <use href="#daodZi" fill="#000" opacity=".65"/>
+        </mask>
+    
+        <!-- 沿街建筑的体块：只剩右半幅 22 个矩形（原本 51 个）。
+             原来 x<700 的 29 块正好压在正文那一列上 —— 体块本来就是街道两侧的东西，
+             正文这一列留空说得通，而且它们才是全族「最响」的主因。 -->
+        <path id="daodBlk" class="st-f" d="M760 12h150v44h-150zM1040 10h200v46h-200zM900 78h60v30h-60zM1060 80h110v62h-110zM1220 76h130v34h-130zM800 178h150v62h-150zM1100 176h90v56h-90zM1250 190h140v40h-140zM700 288h120v56h-120zM1100 286h200v60h-200zM700 404h50v30h-50zM940 400h150v52h-150zM1140 404h180v44h-180zM700 506h50v40h-50zM1090 498h120v72h-120zM1250 510h130v60h-130zM960 638h150v64h-150zM1150 646h170v58h-170zM1040 754h140v42h-140zM1220 760h130v26h-130zM900 838h140v40h-140zM1090 842h120v36h-120z"/>
+      </defs>
+    
+      <!-- ===== 第1层 地纹：半调网点铺满，面积最大、透明度最低 ===== -->
+      <g mask="url(#daodM)">
+        <rect width="1440" height="900" fill="url(#daodHT)" opacity=".12"/>
+      </g>
+      <g mask="url(#daodM2)">
+        <rect width="1440" height="900" fill="url(#daodHT2)" opacity=".07"/>
+      </g>
+    
+      <!-- ===== 第3层前半 沿街建筑的体块投影（大字要从这里挖出去，所以先画）===== -->
+      <g mask="url(#daodM3)">
+        <use href="#daodBlk" opacity=".04" transform="translate(16 16)"/>
+        <use href="#daodBlk" opacity=".10"/>
+      </g>
+    
+      <!-- ===== 第2层 大字「至」：基线 640、字身 840-1460，右侧切出画外一点 ===== -->
+      <use href="#daodZi" fill="#B08D57" opacity=".07"/>
+    
+      <!-- ===== 第3层 主体线稿：街网（原五条 + 加密的次街）===== -->
+      <g class="st" opacity=".16" style="stroke-width:1.5">
+        <path d="M0 68H1440M0 168H1440M0 380H1440M0 480H1440M0 740H1440M0 820H1440"/>
+        <path d="M120 0V900M260 0V900M620 0V900M760 0V900M1040 0V900M1320 0V900"/>
+      </g>
+      <g class="st" opacity=".20" style="stroke-width:2">
+        <path d="M0 268H1440M0 612H1440"/>
+        <path d="M420 0V900M900 0V900M1180 0V900"/>
+      </g>
+      <!-- 街口的节点：地图上那种小十字 -->
+      <g class="st" opacity=".28" style="stroke-width:1.5">
+        <path d="M420 264v8M416 268h8M900 264v8M896 268h8M1180 264v8M1176 268h8M420 608v8M416 612h8M900 608v8M896 612h8M1180 608v8M1176 612h8M260 164v8M256 168h8M620 164v8M616 168h8M1040 164v8M1036 168h8M260 476v8M256 480h8M760 376v8M756 380h8M1320 476v8M1316 480h8M620 736v8M616 740h8M1040 816v8M1036 820h8"/>
+      </g>
+      <!-- 一条巷子的双线：从底边 (620,900) 斜插到街口 (900,480)，带五道横向梯栏 -->
+      <g class="st" opacity=".22" style="stroke-width:1.5">
+        <path d="M620 900L900 480"/>
+        <path d="M632.5 891.7L912.5 471.7"/>
+        <path d="M648.3 846.8L670.8 861.7"/>
+        <path d="M698.2 771.9L720.7 786.9"/>
+        <path d="M753.7 688.7L776.2 703.6"/>
+        <path d="M809.1 605.5L831.6 620.5"/>
+        <path d="M859.1 530.6L881.6 545.6"/>
+      </g>
+    
+      <!-- ===== 第4层 装饰件 ===== -->
+      <g class="st" opacity=".20">
+        <rect x="30" y="30" width="1380" height="840" rx="16"/>
+        <rect x="41" y="41" width="1358" height="818" rx="12"/>
+      </g>
+      <!-- 坐标十字：中心让出 r=26 给那一环朱色，四端各带一道横挡 -->
+      <g class="st" opacity=".22">
+        <path d="M400 440H634M686 440H920"/>
+        <path d="M660 230V414M660 466V670"/>
+        <path d="M400 432V448M920 432V448M392 230H408M652 670H668"/>
+        <path d="M530 433V447M790 433V447M653 320H667M653 560H667"/>
+      </g>
+      <!-- 成组的发丝弧：只留右下四道。右上那四道是给旧暗角配的，暗角撤了、它们又贴着大字，走 -->
+      <g class="st" opacity=".18">
+        <circle cx="1500" cy="960" r="150"/>
+        <circle cx="1500" cy="960" r="190"/>
+        <circle cx="1500" cy="960" r="230"/>
+        <circle cx="1500" cy="960" r="270"/>
+      </g>
+      <!-- 星号花饰 ＊ -->
+      <g class="st" opacity=".26">
+        <path d="M1290 130H1310M1295 121.3L1305 138.7M1295 138.7L1305 121.3"/>
+        <path d="M205 815H225M210 806.3L220 823.7M210 823.7L220 806.3"/>
+        <path d="M1350 90H1370M1355 81.3L1365 98.7M1355 98.7L1365 81.3"/>
+      </g>
+      <!-- 一行拉丁小字：给那一粒朱点当地脚 -->
+      <text x="398" y="716" font-size="10" style="letter-spacing:.5em" fill="#B08D57" opacity=".34"
+            font-family="Inter,Helvetica,Arial,sans-serif">30&#176;40&#8242;N 104&#176;03&#8242;E &#183; JINGXIANGZI 12</text>
+    
+      <!-- ===== 第5层 亮点：一粒朱点 + 一圈朱色细环 ===== -->
+      <circle class="st-shu" fill="#C73E1D" cx="660" cy="440" r="6"/>
+      <circle fill="none" stroke="#C73E1D" stroke-width="1.2" cx="660" cy="440" r="22" opacity=".55"/>
+    
+    </svg>
+  </div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#hero">间白<span class="brand__en">MA</span></a>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#xu">序</a>
+    <a href="#chadan">茶单</a>
+    <a href="#xici">席次</a>
+    <a href="#kongjian">空间</a>
+    <a href="#wenda">问答</a>
+    <a href="#daodian">到店</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 幕 0 · 首屏 ============ -->
+<section class="hero" id="hero" data-act="hero">
+  <div class="hero__top">
+    <div class="hero__enso" aria-hidden="true">
+      <!-- 圆相：主笔 r=44 扫 320° 留 40° 缺口，拆成三段不同线宽伪造笔压
+           （起笔 2.2 → 中段 4.2 → 收笔 1.4），叠笔 r=41 opacity .2 只留一点飞白。
+           纯装饰，所以只留 aria-hidden，不再挂 role="img"（两者同时写，role 会被覆盖）。 -->
+      <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path class="ink-1a" d="M38 98.1A44 44 0 0 1 29.8 28"/>
+        <path class="ink-1b" d="M29.8 28A44 44 0 0 1 99.3 40.25"/>
+        <path class="ink-1c" d="M99.3 40.25A44 44 0 0 1 67.64 103.33"/>
+        <path class="ink-2" d="M40.75 96.2A41 41 0 1 1 65.71 100.6"/>
+      </svg>
+    </div>
+
+    <div class="hero__mark">
+      <!-- 页面主标题（文档大纲里唯一的一级标题）。class="title" 只负责字体族、
+           字重与行高；字号仍由 [data-tate] 的 --fs-tate 决定。 -->
+      <h1 class="title" data-tate>留一间白处<br>水沸茶香</h1>
+      <span class="seal" aria-hidden="true"><b>间</b><b>白</b></span>
+    </div>
+  </div>
+
+  <div class="hero__foot">
+    <p class="lat reveal">＊&nbsp;&nbsp;MA&nbsp;·&nbsp;TEA&nbsp;ROOM&nbsp;·&nbsp;CHENGDU&nbsp;&nbsp;＊</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <div class="g g--4 hero__meta">
+      <div>
+        <p class="label">店名</p>
+        <p>间白 MA·茶室</p>
+      </div>
+      <div>
+        <p class="label">地址</p>
+        <p>成都市青羊区井巷子 12 号院 二层</p>
+      </div>
+      <div>
+        <p class="label">营业</p>
+        <p class="num">周二至周日 11:00–21:00</p>
+      </div>
+      <div>
+        <p class="label">预约</p>
+        <p class="num">028-8618 0723</p>
+      </div>
+    </div>
+    <a class="cta" href="tel:02886180723">电话预约 · 028-8618 0723</a>
+    <p class="label">向下 · 茶单与价目在下</p>
+  </div>
+</section>
+
+<!-- ============ 幕 1 · 序 ============ -->
+<section class="act" id="xu" data-act="xu">
+  <header class="act__head erase" data-fx>
+    <span class="seal seal--act" aria-hidden="true"><b>0</b><b>1</b></span>
+    <p class="lat reveal">ACT&nbsp;·&nbsp;01&nbsp;&nbsp;/&nbsp;&nbsp;PREFACE</p>
+    <h2 class="act__title reveal" style="--i:1">一间白处</h2>
+    <p class="lat lat--dim reveal" style="--i:2">A&nbsp;PATCH&nbsp;OF&nbsp;LIGHT</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <span class="veil" aria-hidden="true"></span>
+  </header>
+
+  <div class="act__body">
+    <div>
+      <p class="lede reveal" data-fx>间白开在井巷子一处旧院的二层，原先是屋主自家的茶室。我们没改结构，只把墙刷白，铺了一层水磨石，六张席、一条四米长的老榆木长案，就这样开了七年。</p>
+      <p class="lede reveal" data-fx style="--i:1">我们不追求「好喝到惊艳」。一间茶室该做的是把水烧对、把茶泡开、把声音放轻，剩下的交给坐在这里的人。所以茶单常年只有三十来种，每一支都自己喝过半年才上单。</p>
+      <p class="lede reveal" data-fx style="--i:2">这里没有背景音乐。水沸声、翻书声、窗外偶尔的车铃，就是全部。</p>
+    </div>
+    <div class="stack">
+      <div class="fact reveal" data-fx><span class="label">开业</span><span class="num">二〇一九年 · 春</span></div>
+      <div class="fact reveal" data-fx style="--i:1"><span class="label">常备茶品</span><span class="num">32 种</span></div>
+      <div class="fact reveal" data-fx style="--i:2"><span class="label">席次</span><span class="num">6 席</span></div>
+      <div class="fact reveal" data-fx style="--i:3"><span class="label">每场至多</span><span class="num">10 人</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 幕 2 · 茶单 ============ -->
+<section class="act" id="chadan" data-act="chadan">
+  <header class="act__head erase" data-fx>
+    <span class="seal seal--act" aria-hidden="true"><b>0</b><b>2</b></span>
+    <p class="lat reveal">ACT&nbsp;·&nbsp;02&nbsp;&nbsp;/&nbsp;&nbsp;THE&nbsp;LIST</p>
+    <h2 class="act__title reveal" style="--i:1">茶单</h2>
+    <p class="lat lat--dim reveal" style="--i:2">TEA&nbsp;&nbsp;&amp;&nbsp;&nbsp;TEA&nbsp;PAIRINGS</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <span class="veil" aria-hidden="true"></span>
+  </header>
+
+  <p class="lede reveal" data-fx>所有茶均按「一席一壶」出，可续水三至五次。价格含茶位与茶器使用，不加服务费。</p>
+
+  <div class="ledger reveal" data-fx>
+    <div class="row">
+      <span class="row__name">东方美人 · 冷泡</span>
+      <span class="row__note">新竹北埔，蜜香与熟果酸</span>
+      <span class="row__price num">¥68 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">凤凰单丛 · 蜜兰香</span>
+      <span class="row__note">潮州凤凰山，炭焙三次</span>
+      <span class="row__price num">¥88 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">武夷岩茶 · 老丛水仙</span>
+      <span class="row__note">正岩，木质与青苔气</span>
+      <span class="row__price num">¥128 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">福鼎白茶 · 二〇一六寿眉</span>
+      <span class="row__note">药香，煮饮更佳</span>
+      <span class="row__price num">¥98 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">云南熟普 · 古树</span>
+      <span class="row__note">勐海，糯香，汤色油润</span>
+      <span class="row__price num">¥108 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">店家拼配 · 陈皮白牡丹</span>
+      <span class="row__note">五年新会陈皮，脾气温和</span>
+      <span class="row__price num">¥78 <span class="label">/位</span></span>
+    </div>
+  </div>
+
+  <p class="lat lat--dim" style="margin-top:var(--ma-6)">茶点 · 佐茶四味</p>
+  <div class="ledger reveal" data-fx>
+    <div class="price-2"><span>绿豆糕（现蒸，四枚）</span><span class="num">¥18</span></div>
+    <div class="price-2"><span>黑芝麻酥（八枚）</span><span class="num">¥20</span></div>
+    <div class="price-2"><span>蜜渍金桔（小盅）</span><span class="num">¥22</span></div>
+    <div class="price-2"><span>时令果盘（按当日市集）</span><span class="num">¥38</span></div>
+  </div>
+
+  <p class="note-line reveal" data-fx>店内茶品可按 <b class="num">50g / 100g</b> 带走，也可以先喝后买 —— 喝过觉得合适再买，不合适不必勉强。</p>
+</section>
+
+<!-- ============ 幕 3 · 席次与价目 ============ -->
+<section class="act" id="xici" data-act="xici">
+  <header class="act__head erase" data-fx>
+    <span class="seal seal--act" aria-hidden="true"><b>0</b><b>3</b></span>
+    <p class="lat reveal">ACT&nbsp;·&nbsp;03&nbsp;&nbsp;/&nbsp;&nbsp;THE&nbsp;SEATS</p>
+    <h2 class="act__title reveal" style="--i:1">席次</h2>
+    <p class="lat lat--dim reveal" style="--i:2">SIX&nbsp;SEATS&nbsp;·&nbsp;ONE&nbsp;WINDOW&nbsp;·&nbsp;ONE&nbsp;STOVE</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <span class="veil" aria-hidden="true"></span>
+  </header>
+
+  <p class="lede reveal" data-fx>六席分三种：临窗两席（光好，适合两个人）、长案四席（适合三到四人）、里间一席（最静，适合一个人）。以下价格已含对应茶品与茶点。</p>
+
+  <div class="ledger reveal" data-fx>
+    <div class="row">
+      <span class="row__name">静席 · 一人</span>
+      <span class="row__note">60 分钟 · 一席一壶 · 可选任意茶单</span>
+      <span class="row__price num">¥128 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">对席 · 两人</span>
+      <span class="row__note">90 分钟 · 两壶对饮 · 含茶点两份</span>
+      <span class="row__price num">¥238 <span class="label">/席</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">长席 · 至多四人</span>
+      <span class="row__note">120 分钟 · 三道茶 · 含茶点</span>
+      <span class="row__price num">¥568 <span class="label">/席</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">全日席 · 至多四人</span>
+      <span class="row__note">半日 · 三道茶 · 含午间茶点</span>
+      <span class="row__price num">¥980 <span class="label">/席</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">入门课 · 六人小班</span>
+      <span class="row__note">每周六 14:00 · 120 分钟 · 含茶具使用</span>
+      <span class="row__price num">¥280 <span class="label">/位</span></span>
+    </div>
+    <div class="row">
+      <span class="row__name">包场 · 至多十人</span>
+      <span class="row__note">180 分钟 · 含茶点 · 需提前三日预约</span>
+      <span class="row__price num">¥1800 <span class="label">/场</span></span>
+    </div>
+  </div>
+
+  <p class="note-line reveal" data-fx>每位一席茶，最低消费 <b class="num">¥68</b>，不设服务费与开瓶费。周末与节假日建议提前一日预留席位；取消请在到店前 <b class="num">4</b> 小时告知。</p>
+</section>
+
+<!-- ============ 幕 4 · 空间 ============ -->
+<section class="act" id="kongjian" data-act="kongjian">
+  <header class="act__head erase" data-fx>
+    <span class="seal seal--act" aria-hidden="true"><b>0</b><b>4</b></span>
+    <p class="lat reveal">ACT&nbsp;·&nbsp;04&nbsp;&nbsp;/&nbsp;&nbsp;THE&nbsp;ROOM</p>
+    <h2 class="act__title reveal" style="--i:1">空间</h2>
+    <p class="lat lat--dim reveal" style="--i:2">FOUR&nbsp;METRES&nbsp;OF&nbsp;ELM</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <span class="veil" aria-hidden="true"></span>
+  </header>
+
+  <div class="act__body">
+    <figure class="plate-fig reveal" data-fx>
+      <!-- 程序生成的平面图：一个几何体代替照片。零外部图片。 -->
+      <div class="frame">
+      <svg viewBox="0 0 640 400" role="img" aria-label="间白茶室平面图：六席、一条长案、一扇窗、一口井">
+        <rect class="ln" x="40" y="40" width="560" height="320"/>
+        <rect class="solid-2" x="120" y="38" width="200" height="6"/>
+        <rect class="solid" x="160" y="140" width="320" height="72"/>
+        <rect class="ln-ink" x="160" y="140" width="320" height="72"/>
+        <circle class="dot" cx="210" cy="112" r="15"/>
+        <circle class="dot" cx="300" cy="112" r="15"/>
+        <circle class="dot" cx="390" cy="112" r="15"/>
+        <circle class="dot" cx="210" cy="240" r="15"/>
+        <circle class="dot" cx="300" cy="240" r="15"/>
+        <circle class="dot" cx="390" cy="240" r="15"/>
+        <rect class="solid-2" x="480" y="250" width="44" height="44"/>
+        <circle class="ln" cx="522" cy="108" r="26"/>
+        <path class="ln" d="M40 320 L600 320"/>
+        <path class="ln-ink" d="M556 66 L576 46 M576 46 L576 58 M576 46 L564 46"/>
+        <text x="40" y="382">平面 · 长案 4 席 · 临窗 2 席 · 后院井一口</text>
+        <text x="480" y="290" font-size="10">炉</text>
+        <text x="244" y="182" font-size="10">老榆木长案 · 4 米</text>
+      </svg>
+      </div>
+      <figcaption class="label">图 01 · 六席，一窗，一炉。窗朝西南，下午三点的光会落到长案第二席上。</figcaption>
+    </figure>
+
+    <div>
+      <p class="lede reveal" data-fx>临街是一扇两米四的木格窗，窗下是那条四米长的老榆木长案。案上四席，两两相对，中间隔着一段刚好放得下一壶两杯的空。</p>
+      <p class="lede reveal" data-fx style="--i:1">里间另有一席，靠墙，只有一把椅子。常客叫它「一个人席」—— 一个人来的时候，我们默认留这一席，不用问。</p>
+      <p class="lede reveal" data-fx style="--i:2">后院有一口浅井，夏天用来冰瓜果；冬天在檐下围炉煮老白茶，炉上常年坐着一把铁壶。</p>
+      <p class="title tate--line reveal" data-tate data-fx style="margin-top:var(--ma-4)">六席一窗一炉火</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 幕 5 · 问答 ============ -->
+<section class="act" id="wenda" data-act="wenda">
+  <header class="act__head erase" data-fx>
+    <span class="seal seal--act" aria-hidden="true"><b>0</b><b>5</b></span>
+    <p class="lat reveal">ACT&nbsp;·&nbsp;05&nbsp;&nbsp;/&nbsp;&nbsp;QUESTIONS</p>
+    <h2 class="act__title reveal" style="--i:1">问答</h2>
+    <p class="lat lat--dim reveal" style="--i:2">BEFORE&nbsp;YOU&nbsp;COME</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <span class="veil" aria-hidden="true"></span>
+  </header>
+
+  <div class="faq reveal" data-fx>
+    <details>
+      <summary>需要提前预约吗？</summary>
+      <p class="ans">平日直接上来就行，六席里通常有两三席空着。周末、节假日与「入门课」当天建议提前一日电话或微信留席，包场需提前三日。</p>
+    </details>
+    <details>
+      <summary>有最低消费吗？会不会加收服务费？</summary>
+      <p class="ans">每位一席茶，最低 68 元，不设服务费与开瓶费。茶点、带走的茶叶按标价另计，账单在离店时一起结。</p>
+    </details>
+    <details>
+      <summary>可以带小孩来吗？</summary>
+      <p class="ans">可以。临窗那两席靠着软垫区，孩子坐得住。只是长案上有明火与热水，请让孩子待在您身侧，别单独留在案边。</p>
+    </details>
+    <details>
+      <summary>可以拍照吗？</summary>
+      <p class="ans">可以，我们自己也拍。请不要用闪光灯与三脚架，也别把其他客人拍进画面 —— 来这儿的人多半是想安静一会儿的。</p>
+    </details>
+    <details>
+      <summary>可以只买茶叶，不喝茶吗？</summary>
+      <p class="ans">可以。茶单上所有茶都能按 50g / 100g 带走，散茶用牛皮纸袋加锡箔内衬封装。也可以先点一泡喝着，觉得合适再买。</p>
+    </details>
+    <details>
+      <summary>有停车的地方吗？</summary>
+      <p class="ans">井巷子地下停车场，从车库上来步行约 3 分钟。院门口只能临时上下客，不能长时间停放。地铁 4 号线宽窄巷子站 B 口步行 8 分钟。</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 幕 6 · 到店 ============ -->
+<section class="act" id="daodian" data-act="daodian">
+  <header class="act__head erase" data-fx>
+    <span class="seal seal--act" aria-hidden="true"><b>0</b><b>6</b></span>
+    <p class="lat reveal">ACT&nbsp;·&nbsp;06&nbsp;&nbsp;/&nbsp;&nbsp;FIND&nbsp;US</p>
+    <h2 class="act__title reveal" style="--i:1">到店</h2>
+    <p class="lat lat--dim reveal" style="--i:2">A&nbsp;WOODEN&nbsp;SIGN,&nbsp;TWO&nbsp;WORDS</p>
+    <div class="rule" data-fx aria-hidden="true"></div>
+    <span class="veil" aria-hidden="true"></span>
+  </header>
+
+  <div class="act__body">
+    <div>
+      <div class="stack">
+        <div class="fact"><span class="label">地址</span><span>成都市青羊区井巷子 12 号院 二层</span></div>
+        <div class="fact"><span class="label">电话</span><span class="num">028-8618 0723</span></div>
+        <div class="fact"><span class="label">微信</span><span class="num">jianbai_ma（同号可加）</span></div>
+        <div class="fact"><span class="label">营业</span><span class="num">周二至周日 11:00–21:00</span></div>
+        <div class="fact"><span class="label">歇业</span><span>周一闭门理器 · 农历初一、十五另休</span></div>
+        <div class="fact"><span class="label">交通</span><span>地铁 4 号线宽窄巷子站 B 口，步行 8 分钟</span></div>
+      </div>
+
+      <p class="note-line">导航可直接搜索「间白茶室」；到了巷口看到一块木牌，上面只有两个字：间白。上二楼，推门就是。</p>
+
+      <a class="phone" href="tel:02886180723" style="margin-top:var(--ma-4)">
+        <span class="label">电话预约</span>
+        <span class="num">028-8618 0723</span>
+      </a>
+    </div>
+
+    <figure class="plate-fig reveal" data-fx>
+      <!-- 程序生成的区位图：干路用发丝线，店铺用实心块标注。
+           这一版朱色只落在「就在这儿」那一颗点上 —— 上一版这里用的是墨块，
+           因为朱的配额用完了；这一版新开了一个配额，见文件头。 -->
+      <div class="frame">
+      <svg viewBox="0 0 640 320" role="img" aria-label="区位示意：井巷子 12 号院位于宽窄巷子片区东侧">
+        <path class="ln" d="M0 92 L640 92"/>
+        <path class="ln" d="M0 208 L640 208"/>
+        <path class="ln" d="M150 0 L150 320"/>
+        <path class="ln" d="M392 0 L392 320"/>
+        <path class="ln" d="M528 0 L528 320"/>
+        <rect class="solid" x="150" y="92" width="242" height="116"/>
+        <rect class="solid-2" x="392" y="92" width="60" height="44"/>
+        <path class="ln-ink" d="M300 168 L300 232"/>
+        <circle class="dot-shu" cx="300" cy="168" r="7"/>
+        <text x="316" y="150">间白 · 12 号院 二层</text>
+        <text x="12" y="84">井巷子</text>
+        <text x="12" y="200">窄巷子</text>
+        <text x="160" y="312">宽巷子片区</text>
+        <text x="540" y="84">长顺上街</text>
+        <text x="316" y="252" font-size="10">宽窄巷子站 B 口 · 步行 8 分钟</text>
+      </svg>
+      </div>
+      <figcaption class="label">图 02 · 区位示意。进巷子第三个院门，木牌上只有「间白」两个字。</figcaption>
+    </figure>
+  </div>
+</section>
+</main>
+
+<footer class="foot" data-act="daodian">
+  <div class="rule foot__line" data-fx aria-hidden="true"></div>
+  <div class="g g--4">
+    <div><p class="label">店名</p><p>间白 MA·茶室</p></div>
+    <div><p class="label">地址</p><p>成都市青羊区井巷子 12 号院 二层</p></div>
+    <div><p class="label">电话</p><p class="num">028-8618 0723</p></div>
+    <div><p class="label">营业</p><p class="num">周二至周日 11:00–21:00</p></div>
+  </div>
+  <div class="colophon">
+    <p class="label">本页为单文件网页：无外链字体、无外链图片、无第三方脚本，断网双击可开。开篇那一幕、滚过每一幕时在背后换气的那七块图版（轨道弧、半调网点、席位方阵），以及平面图、区位图、纸纹，全部由这个文件里的代码当场画出来。</p>
+    <p class="label">© 2026 间白 MA·茶室 · <a href="#hero">回到页首</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1) 竖排运行时兜底：微信安卓旧版 X5 完全忽略 writing-mode，
+        检查计算值，不是 vertical-rl 就加回落类，退回横排（绝不消失） */
+  var tateEls = document.querySelectorAll('[data-tate]');
+  function tateCheck(){
+    var wide = !window.matchMedia || window.matchMedia('(min-width:600px)').matches;
+    for(var a=0; a<tateEls.length; a++){
+      var el = tateEls[a];
+      el.classList.remove('tate-fallback');
+      if(!wide) continue;
+      var cs = window.getComputedStyle(el);
+      var wm = cs.writingMode || cs.webkitWritingMode;
+      if(wm !== 'vertical-rl') el.classList.add('tate-fallback');
+    }
+  }
+  tateCheck();
+  window.addEventListener('resize', tateCheck);
+
+  /* 2) 揭示：IntersectionObserver 只加一个 .in 类。
+        隐藏态全部写在 html.js 之下，脚本被拦时页面完整可读。
+
+        ⚠️ 这个选择器必须**恰好覆盖 CSS 藏起来的那个集合**。CSS 藏的是
+        html.js .reveal 与 html.js .rule::after，所以 .reveal 也得一起 observe。
+        只写 [data-fx] 的话，任何一处写了 class="reveal" 却漏了 data-fx 的标签，
+        都会被永久留在 opacity:0 —— 不报错、不报警，肉眼只觉得「那块有点空」。
+        实测踩过：这一版新加的 19 个拉丁副标与幕标题正是这么没的。 */
+  var fx = document.querySelectorAll('[data-fx], .reveal');
+  function showAll(){
+    for(var b=0; b<fx.length; b++) fx[b].classList.add('in');
+  }
+  if(reduce || !('IntersectionObserver' in window)){
+    showAll();
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      for(var c=0; c<entries.length; c++){
+        if(entries[c].isIntersecting){
+          entries[c].target.classList.add('in');
+          io.unobserve(entries[c].target);
+        }
+      }
+    }, {threshold:0, rootMargin:'0px 0px -12% 0px'});
+    for(var d=0; d<fx.length; d++) io.observe(fx[d]);
+  }
+  /* 揭示系统装好了 —— 这是解除 head 里那道兜底闸的唯一条件。
+     装不好（脚本语法错误、被拦、中途抛异常）就让它响：闸一响，
+     html.js 被摘掉，全部隐藏态失效，页面退化成「没有动效但字都在」。
+     这一条不是理论 —— 这一版调试时正好因为一处漏掉注释开头的编辑把整段脚本弄成了
+     语法错误，当时的页面就是「排版齐全、一个字没有」。 */
+  window.__fxArmed = true;
+
+  /* 3) 开篇的幕：只驱动进度环。
+        幕什么时候消失**不归这里管** —— CSS 里那条 animation 无条件负责（见样式表），
+        所以这段代码哪怕整个抛错，用户也不会被关在黑幕后面。
+        环走多快是纯装饰，1.6s 走满即可，和幕的退场时间对得上。 */
+  var ring = document.getElementById('ring');
+  var curtain = document.getElementById('curtain');
+  if(ring && curtain && !reduce){
+    var t0 = null, SPAN = 1600;
+    function step(ts){
+      if(t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / SPAN);
+      /* 缓出：进度环匀速转会像加载失败，前快后慢才像「在做事」 */
+      ring.style.setProperty('--p', (1 - Math.pow(1 - p, 2.2)).toFixed(3));
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+
+    /* 任何「我想往下走」的意图都立刻把幕收掉 —— 回访的人不该被片头拦第二次。
+       一起看的还有键盘：Tab 一下同样跳过。 */
+    function skip(){
+      curtain.classList.add('skip');
+      window.removeEventListener('wheel', skip);
+      window.removeEventListener('touchstart', skip);
+      window.removeEventListener('keydown', skip);
+    }
+    window.addEventListener('wheel', skip, {passive:true});
+    window.addEventListener('touchstart', skip, {passive:true});
+    window.addEventListener('keydown', skip);
+  }
+
+  /* 4) 图版换气：哪一幕占了视口中间那条带，哪一块就亮。
+        用 rootMargin 把判定区收成中间一条窄带（-42% / -42%）——
+        不这么做的话相邻两幕会同时「在视口里」，图版就会来回抖。 */
+  var acts = document.querySelectorAll('[data-act]');
+  var plates = document.querySelectorAll('.plate');
+  if('IntersectionObserver' in window && acts.length){
+    var byName = {};
+    for(var q=0; q<plates.length; q++) byName[plates[q].getAttribute('data-plate')] = plates[q];
+    var cur = null;
+    var pio = new IntersectionObserver(function(entries){
+      for(var r=0; r<entries.length; r++){
+        var it = entries[r];
+        if(!it.isIntersecting) continue;
+        var name = it.target.getAttribute('data-act');
+        if(name === cur) continue;
+        var next = byName[name];
+        if(!next) continue;
+        cur = name;
+        for(var s=0; s<plates.length; s++) plates[s].classList.remove('on');
+        next.classList.add('on');
+      }
+    }, {rootMargin:'-42% 0px -42% 0px', threshold:0});
+    for(var t=0; t<acts.length; t++) pio.observe(acts[t]);
+  }
+
+  /* 5) 首屏滚动进度 --sp：一个 passive 监听 + rAF 节流。
+        循环里只读 window.scrollY，只写 CSS 自定义属性，
+        消费端（--sp）全部只出现在 transform / opacity 里。
+        注意写的是 .hero__enso 自己，不是 :root —— 见样式表里 @property 的说明。 */
+  var enso = document.querySelector('.hero__enso');
+  if(!reduce && enso){
+    var ticking = false;
+    function onScroll(){
+      if(ticking) return;
+      ticking = true;
+      requestAnimationFrame(function(){
+        var h = window.innerHeight || 1;
+        var p = Math.min(1, Math.max(0, (window.scrollY || 0) / h));
+        enso.style.setProperty('--sp', p.toFixed(3));
+        ticking = false;
+      });
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  }
+
+  /* 6) 当前导航：一根 1px 朱线跟着读到的幕走 */
+  var links = document.querySelectorAll('.nav a[href^="#"]');
+  if('IntersectionObserver' in window && links.length){
+    var map = {};
+    for(var e=0; e<links.length; e++) map[links[e].getAttribute('href').slice(1)] = links[e];
+    var secs = document.querySelectorAll('[data-act]');
+    var spy = new IntersectionObserver(function(entries){
+      for(var f=0; f<entries.length; f++){
+        var it = entries[f];
+        var link = map[it.target.id];
+        if(!link || !it.isIntersecting) continue;
+        for(var g=0; g<links.length; g++) links[g].removeAttribute('aria-current');
+        link.setAttribute('aria-current','true');
+      }
+    }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+    for(var h2=0; h2<secs.length; h2++){
+      if(map[secs[h2].id]) spy.observe(secs[h2]);
+    }
+  }
+})();
+</script>
+</body>
+</html>

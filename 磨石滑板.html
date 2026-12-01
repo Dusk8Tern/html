@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>磨石滑板 MOSHISKATE｜成都科华北路 · 整板现货 / 修板 / 教学</title>
+<meta name="description" content="成都磨石滑板：整板现货、板面桥轮轴承配件单价、换板面与组装工时费、周末新手教学、每周五夜滑。科华北路 63 号附 4 号，每日 11:00–21:30。">
+<!-- 门控：JS 被拦时所有隐藏态都不生效，页面完整可读 -->
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   磨石滑板 · 触感反抛光 Tactile Anti-Polish
+   三层印刷层：① 静态颗粒/扫描台 ② 半调网点 ③ 手绘涂鸦走遮罩平移
+   颜色 / 字号 / 间距全部集中在 :root，改一处即换一套皮
+   ============================================================ */
+:root{
+  /* --- 未涂布纸 + 三支油墨 --- */
+  --paper:#EFEAE0;          /* 未涂布纸 */
+  --paper-2:#E4DDCE;        /* 纸的暗面，做色块底 */
+  --ink:#171717;            /* 主油墨 */
+  --ink-soft:#4A443C;       /* 次级文字，纸底上约 9:1 */
+  --ink-2:#E8582A;          /* 第二支油墨：信号橙 */
+  --ink-3:#7C8C3F;          /* 第三支油墨：氯绿 */
+  --blue:#1F4FD8;           /* 备用第四支，全页只用一次 */
+  /* --- 字阶 12 / 15 / 19 / 26 / 56 --- */
+  --fs-1:12px; --fs-2:15px; --fs-3:19px; --fs-4:26px;
+  --fs-6:clamp(2.15rem,7.4vw,3.5rem);
+  --fs-hero:clamp(2.6rem,12.4vw,7.4rem);
+  --fs-mega:clamp(3.2rem,10vw,6.6rem);
+  /* --- 间距：4 的倍数递增，全站无任意数值 --- */
+  --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px;
+  --s-6:32px; --s-7:48px; --s-8:72px;
+  /* --- 栅格：列数是变量，媒体查询只做「加列」 --- */
+  --cols:4;
+  --margin:clamp(14px,4.6vw,56px);
+  /* --- 三栈字体：display 衬线 / 正文无衬线 / 标签等宽 --- */
+  --disp:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  --ease:cubic-bezier(.19,1,.22,1);
+  --ease-write:cubic-bezier(.333,0,.667,1);   /* 图版交叉淡入用（骨架施工补：本页原本没有这个令牌） */
+}
+@media (min-width:640px){ :root{ --cols:8 } }
+@media (min-width:1000px){ :root{ --cols:12 } }
+/* ---------- 基础 ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+/* overflow-x:clip 不创建滚动容器，不会像 hidden 那样弄坏 sticky；
+   但也因此内容本身绝不能溢出，长中文一律下面这条兜底 */
+body{
+  margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:var(--fs-2);line-height:1.85;
+  letter-spacing:.02em;
+}
+img,svg{max-width:100%}
+h1,h2,h3,h4,p,ul,ol,dl,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+em{font-style:normal}          /* 中文绝不用斜体，强调靠 skew / 色块 / 【】 */
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+table{border-collapse:collapse}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{width:100%;max-width:1120px;margin-inline:auto;padding-inline:var(--margin)}
+.disp{font-family:var(--disp);font-weight:400;letter-spacing:.06em;line-height:1.14;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--ink-2);outline-offset:3px}
+
+/* ---------- 印刷层 ①：静态颗粒 + 扫描线 ---------- */
+/* 颗粒是一次性栅格化的静态滤镜，绝不参与动画（动画化 feTurbulence 会拖死低端安卓） */
+.pl{transition:opacity .35s linear}
+.grain{position:fixed;inset:0;width:100%;height:100%;opacity:.075;pointer-events:none;z-index:9999}
+.scan{
+  position:fixed;inset:0;opacity:.55;pointer-events:none;z-index:9998;
+  background:repeating-linear-gradient(to bottom,rgba(23,23,23,.05) 0 1px,transparent 1px 4px);
+}
+/* 按 P 键（或点页脚按钮）揭掉印刷层：给客户看骨架用的销售道具 */
+html.no-print .pl{opacity:0}
+html.no-print .mis::before{opacity:0}
+html.no-print .mis{text-shadow:none}
+
+/* ---------- 胶印错位（静态，偏移锁死 3px，绝不参与动画） ---------- */
+.mis{position:relative;display:block;isolation:isolate}
+.mis::before{
+  content:attr(data-t);position:absolute;left:0;top:0;width:100%;
+  color:var(--ink-2);transform:translate(-3px,-3px);z-index:-1;
+}
+.mis--g::before{color:var(--ink-3);transform:translate(3px,2px)}
+
+/* ---------- 页头 ---------- */
+.mast{
+  position:sticky;top:0;z-index:60;background:var(--paper);
+  border-bottom:3px solid var(--ink);
+}
+.mast-in{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:var(--s-2) var(--s-4);align-items:center;padding-block:var(--s-3) var(--s-2);
+}
+.brand{display:flex;align-items:baseline;gap:var(--s-2);min-width:0;flex-wrap:wrap}
+.brand-cn{font-family:var(--disp);font-size:var(--fs-4);letter-spacing:.07em;line-height:1;overflow-wrap:anywhere}
+.brand-en{font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.16em;background:var(--ink-3);color:var(--ink);padding:2px 6px}
+.mast-tel{font-size:var(--fs-1);letter-spacing:.04em;white-space:nowrap;border-bottom:2px solid var(--ink-2)}
+.mast-meta{display:none;font-size:var(--fs-1);line-height:1.6;color:var(--ink-soft)}
+@media (min-width:760px){
+  .mast-in{grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s-6)}
+  .mast-meta{display:block}
+}
+.nav{border-top:1px solid var(--ink)}
+/* 手机上折成两行，不做横滑 —— 横滑 + 藏滚动条会把后几项推出视口，而且没有任何可发现的提示 */
+.nav-list{display:flex;flex-wrap:wrap;gap:0 var(--s-4)}
+.nav-list a{
+  display:block;font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.06em;
+  white-space:nowrap;padding-block:var(--s-2);border-bottom:3px solid transparent;
+}
+.nav-list a.on{color:var(--ink-soft);border-bottom-color:var(--ink-soft)}  /* 当前章节，由页尾脚本加类 */
+.nav-list a:hover,.nav-list a:focus-visible{border-bottom-color:var(--ink-2)}
+
+/* ---------- 状态标 ---------- */
+.chip{
+  display:inline-block;font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.04em;
+  border:2px solid var(--ink);padding:3px 8px;background:var(--paper)
+}
+.chip--live{background:var(--ink-2);color:var(--ink)}
+.chip--off{background:var(--paper-2)}
+
+/* ---------- 栅格工具 ---------- */
+.g{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--s-6) var(--s-4)}
+/* 跨列一律用 1/-1 打底，只在列数够的断点上放开，避免 span 超过列数产生隐式列把容器撑爆 */
+.col-card,.col-half{grid-column:1/-1}
+@media (min-width:640px){ .col-card{grid-column:span 4} .col-half{grid-column:span 4} }
+@media (min-width:1000px){ .col-card{grid-column:span 3} .col-half{grid-column:span 6} }
+/* ---------- 板块 ---------- */
+/* 锚点要让开吸顶页头：手机上导航折成两行，页头高约 138px */
+/* position:relative 是 .field 色场（负 z 子层）的定位前提，骨架施工补；
+   它不建层叠上下文（z-index:auto），下面的层次关系不受影响 */
+.sec{position:relative;padding-block:var(--s-8);scroll-margin-top:150px}
+@media (min-width:768px){ .sec{scroll-margin-top:112px} }
+/* .sec--tint 的底色已搬进负 z 的 .field 子层（骨架施工 2026-10-09）：
+   section 自身背景画在图版(-2)之上，会把整幅图版盖死，所以色块底必须走 .field(-3)。
+   类名保留不动 —— 下面 .sec--tint .sec-title 的纸色错位阴影还要用它。 */
+.sec-head{display:grid;gap:var(--s-2);margin-bottom:var(--s-6)}
+.sec-num{display:flex;align-items:center;gap:var(--s-3);font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.2em}
+.sec-num::before{content:"";width:24px;height:10px;background:var(--ink-3);flex:none}
+/* 序号是版面里的第二把尺子：正文 15px、标题 56px、序号 60px 的衬线数字。
+   小字全都极小（10–12px 等宽），中间没有过渡 —— 层级靠断裂，不靠渐变。 */
+.sec-num b{
+  font-family:var(--disp);font-weight:400;font-size:clamp(40px,5.4vw,60px);
+  line-height:.88;letter-spacing:.01em;font-variant-numeric:tabular-nums;
+}
+/* 标题错位默认压纸色，保住印刷质感；橙色错位只留给 01 一处 —— 强调色是事件，撒满就没层级 */
+.sec-title{font-size:var(--fs-6);text-shadow:3px 3px 0 var(--paper-2)}
+.sec--tint .sec-title{text-shadow:3px 3px 0 var(--paper)}
+.sec-title.sec-title--pop{text-shadow:3px 3px 0 var(--ink-2)}
+.sec-lead{max-width:36em;color:var(--ink-soft)}
+/* ---------- 墨底一幕（05 活动）：整幅铺黑，是这一页唯一的暗场 ----------
+   纸底页的通病是「全页 90% 是白的，没有一处深色压得住版面」，读起来像 Word。
+   铺黑这一幅同时干三件事：给全页一个真暗部、把 05 变成节奏上的响点、
+   让夜滑这件事的字面意思（夜）落在版上。顶部 16px 橙条是两块版叠印的收口。 */
+.sec--ink{
+  position:relative;isolation:isolate;      /* 夜版负 z 只落在本幕自己的黑底之上、正文之下 */
+  background:var(--ink);color:var(--paper);
+  border-top:16px solid var(--ink-2);
+}
+.sec--ink .sec-title{font-size:var(--fs-mega);text-shadow:4px 4px 0 var(--ink-2)}
+.sec--ink .sec-lead,
+.sec--ink .cap,
+.sec--ink .card-p{color:var(--paper-2)}
+/* 等宽小标在墨底上要摘掉灰，否则只剩 1.9:1 */
+.sec--ink .pr .d{color:var(--paper-2)}
+/* 2px 墨线画在墨底上等于没画 —— 换成纸色，价目单的收口线才在 */
+.sec--ink .pr li{border-color:var(--paper-2)}
+.sec--ink .sec-num::before{background:var(--ink-2)}
+/* 墨底上把价钱翻成纸白印戳：橙戳在墨底上也是一块橙，会和下面那行「免费」撞成同一种颜色，
+   而免费和要钱必须是两件事。纸白戳 + 橙戳 = 一眼分得开 */
+.sec--ink .pr .v{background:var(--paper);color:var(--ink)}
+/* 免费项从氯绿实心换成橙实心：墨底上只有橙能把「不用钱」喊出来，
+   氯绿 4.85:1 也能读，但那是一块暗绿，在暗场上没有事件感 */
+.sec--ink .pr .v.free{background:var(--ink-2);color:var(--ink)}
+.sec--ink .illus{border-color:var(--paper-2)}
+
+/* ---------- 活的背景：八块整屏图版（每幕一块）+ 色场层 + 纸色薄纱 ----------
+   内容后面始终铺着一整幅画，滚到每一幕换一块（逐幕交叉淡入，不是逐格）。
+   层次按 z-index 明排（根栈自下而上）：body 纸底 → -3 .field 色场 → -2 .stage 图版 → 正文；
+   .grain(9999) / .scan(9998) / 页头(60) 都在最上。
+   ⚠️ 图版必须夹在 .field 之上、正文之下：
+   - .field 是色场幕（02/04/06）的底色，必须画在 section 自身背景的位置之下（负 z）——
+     section 自己的不透明背景会把图版和色场一起盖死，所以底色从 .sec--tint 搬到了这里；
+   - .stage 一旦给 z-index:0 就会盖住正文（定位元素排在流内元素之后），只留负值这一条路。
+   ⚠️ 负 z 能露出来，是因为 html 没写背景、body 的 background 上浮成画布底色，先画；
+   谁哪天给 html 写了背景，这几层会一起消失 —— 那不是图版坏了，是底色换了主人。
+   ⚠️ .stage::after 那层纸色薄纱是对比度地板（简报：D_max=95、地面最暗 2% 不得低于 187），
+   三档数值照简报原样，禁止随手调；想拿回图版强度只有「同样浅、但笔画更多」一条路。
+   墨底幕 #events 与页脚 .foot 保留自身不透明背景，图版在其下被完全盖住，属预期。 */
+.sec .field{position:absolute;inset:0;z-index:-3}
+#parts .field,#lesson .field,#faq .field{background:var(--paper-2)}
+.stage{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.stage__plates{position:absolute;inset:0}
+.plate{position:absolute;inset:0;opacity:0;transition:opacity 900ms var(--ease-write)}
+.plate svg{width:100%;height:100%}
+.plate.is-on{opacity:1}
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(168deg, rgba(239,234,224,.64) 0%, rgba(239,234,224,.54) 40%, rgba(239,234,224,.46) 100%);
+}
+/* 没 JS：交叉淡入不存在，让第一块常显 —— 断网/拦截时背景照样是「活」的那一张 */
+html:not(.js) .plate:first-child{opacity:1}
+@media (prefers-reduced-motion:reduce){ .plate{transition:none} }
+/* 夜版（BRIEF plate 6）：不放进 .stage。它挂在 #events 内部，常显，不受换幕控制；
+   isolation 让 z-index:-1 落在本幕黑底之上、正文之下。笔画亮度预算见 BRIEF：
+   纸白 <=.28、绿 <=.50、橙 <=.35，不许亮过 rgb(98,98,98)。 */
+.nightplate{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.nightplate svg{width:100%;height:100%}
+
+/* ---------- 全幅色条：一整条实心的墨，不是描边。跨出 .wrap，直接铺满版心外的纸边 ---------- */
+.bar-o{height:40px;background:var(--ink-2)}
+
+/* ---------- 首屏 ---------- */
+.hero{padding-block:var(--s-7) var(--s-6);overflow:hidden}
+.hero-copy,.hero-art{grid-column:1/-1}
+@media (min-width:1000px){ .hero-copy{grid-column:span 7} .hero-art{grid-column:span 5} }
+.kicker{font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.08em;color:var(--ink-soft)}
+.hero-h{font-size:var(--fs-hero);line-height:1.03;margin-block:var(--s-4) var(--s-5)}
+.hero-h .ln{display:block}
+/* 错位锁死 3px 是为 26px 的页眉写的；118px 的大字上 3px 看不见，
+   同一个「两张版没对准」的手感要按字号放大，否则大字那一行的印感反而比小字弱 */
+.hero-h .mis::before{transform:translate(-6px,-6px)}
+.hero-h .mis--g::before{transform:translate(6px,5px)}
+.hero-p{max-width:30em;font-size:var(--fs-3);line-height:1.8}
+.hero-tags{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-block:var(--s-4)}
+.tag{
+  font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.02em;
+  border:2px solid var(--ink);padding:5px 9px;background:var(--paper);display:inline-block
+}
+.tag--ink{background:var(--ink);color:var(--paper)}
+.tag--o{background:var(--ink-2);color:var(--ink)}
+.tag--g{background:var(--ink-3);color:var(--ink)}
+/* 全页只有 3 个元素带静态旋转，角度各不相同 —— 旋转是聚光灯，撒满就没有层级 */
+.rot-a{transform:rotate(-2deg)}
+.rot-b{transform:rotate(1.6deg)}
+.rot-c{transform:rotate(-1.1deg)}
+.cta-row{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-4)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);
+  min-height:48px;padding:12px 18px;border:3px solid var(--ink);
+  font-family:var(--mono);font-size:var(--fs-2);letter-spacing:.02em;
+  background:var(--ink);color:var(--paper);
+}
+.btn--ghost{background:var(--paper);color:var(--ink)}
+/* 主行动作给全页唯一一颗实心橙 —— 强调色是事件，一页只有一次 */
+.btn--o{background:var(--ink-2);color:var(--ink)}
+.btn:active{transform:translate(2px,2px)}   /* 只动 transform */
+.hero-art{display:grid;gap:var(--s-2);align-content:start;justify-items:start}
+.illus{border:3px solid var(--ink);background:var(--paper-2);display:block;width:100%;height:auto}
+/* 竖长板型图不能按宽度铺满，否则一张图占掉一整屏；按高度定，宽度跟着比例走 */
+.illus--deck{width:auto;height:clamp(240px,52vh,420px);justify-self:start}
+.cap{font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.02em;color:var(--ink-soft)}
+.doodle{display:block;width:min(100%,300px);height:auto;color:var(--ink-2)}
+.doodle path{stroke:currentColor;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- 跑马灯 ---------- */
+.mq{background:var(--ink);color:var(--paper);border-block:3px solid var(--ink);overflow:hidden}
+.mq-track{display:flex;width:max-content;animation:mqmove 30s linear infinite}
+.mq:hover .mq-track,.mq:focus-within .mq-track{animation-play-state:paused}
+/* 一份内容只有 913px 宽（内容决定，与视口无关）。若只放两份、位移 -50%，
+   1280 以上的视口在循环回跳前右侧会漏出一段纯黑空带（.mq 是 overflow:hidden 的深色条）。
+   这里放 5 份、每次只位移 1 份（-20%）：回跳那一刻右侧还垫着 4 份内容，
+   实测视口宽到 3654px 之内都不会露空带。份数与下面的 -20% 是绑定的，改一个必须改另一个。 */
+@keyframes mqmove{ to{ transform:translate3d(-20%,0,0) } }   /* 只动 transform */
+.mq-copy{display:flex;flex:none}
+.mq-copy li{font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.14em;padding:12px 20px;white-space:nowrap}
+.mq-copy li::after{content:" ★";color:var(--ink-2)}
+
+/* ---------- 卡片 ---------- */
+.card{
+  border:3px solid var(--ink);background:var(--paper);padding:var(--s-4);
+  display:grid;gap:var(--s-3);align-content:start;
+}
+.card--fill{background:var(--paper-2)}
+.card-h{font-family:var(--disp);font-size:var(--fs-4);letter-spacing:.04em;line-height:1.25;overflow-wrap:anywhere}
+.card-h small{display:block;font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.06em;color:var(--ink-soft);margin-top:4px}
+.card-p{color:var(--ink-soft);font-size:var(--fs-2)}
+.pad-paper{background:var(--paper)}
+.card-price{font-family:var(--mono);font-size:var(--fs-4);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.card-price span{font-size:var(--fs-1);letter-spacing:.06em;color:var(--ink-soft)}
+/* 卡片头的小板型图：grid 项不吃 float，直接占一行做「版头图」 */
+.mini{width:36px;height:110px;justify-self:start}
+
+/* ---------- 价目表 ---------- */
+/* 价目表：永远单列排。它是被放进 .col-half 里的，自己再分栏会变成四栏 */
+.pr{display:grid}
+.pr li{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s-4);
+  align-items:baseline;border-top:2px solid var(--ink);padding-block:var(--s-3);
+}
+.pr li:last-child{border-bottom:2px solid var(--ink)}   /* 收口线，像一张印完的价目单 */
+.pr .n{font-size:var(--fs-3);letter-spacing:.02em}
+.pr .d{grid-column:1;font-family:var(--mono);font-size:var(--fs-1);color:var(--ink-soft);letter-spacing:.02em}
+/* 价钱印成实心橙的印戳，不做描边 —— 一整列橙块是这一页的签名，
+   也是这页唯一「一眼能看到钱」的地方。（纸上橙字只有 3.3:1，所以橙只做底。） */
+.pr .v{
+  grid-column:2;grid-row:1;font-family:var(--mono);font-size:var(--fs-4);
+  font-variant-numeric:tabular-nums;text-align:right;min-width:6ch;
+  background:var(--ink-2);color:var(--ink);padding:2px 12px;
+}
+/* 免费项用氯绿色块 + 墨字（绿字直接写在纸上只有 2.7:1，不可读，所以永远做底不做字） */
+.pr .v.free{background:var(--ink-3);color:var(--ink);font-size:var(--fs-3);padding:4px 12px;min-width:auto}
+/* 折扣是这一屏唯一该被记住的一句话，给它一块实心橙。
+   纸上的橙字只有 3.3:1，不到 AA —— 所以橙和绿在这页一样，永远只做底、不做字。 */
+.stu{background:var(--ink-2);color:var(--ink);padding:var(--s-3) var(--s-5)}
+.stu-t{font-size:var(--fs-3);line-height:1.7;max-width:48em}
+
+/* ---------- 手写感 / 涂鸦 ---------- */
+.skew{display:inline-block;transform:skew(-6deg)}   /* 「手写」用静态 skew，不用手写字体 */
+.quote{
+  border-left:6px solid var(--ink-2);padding-left:var(--s-4);
+  font-family:var(--disp);font-size:var(--fs-3);line-height:1.7;letter-spacing:.04em;
+}
+/* ---------- 常见问答 ---------- */
+.faq{border-bottom:2px solid var(--ink)}
+.faq details{border-top:2px solid var(--ink)}
+.faq summary{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);
+  align-items:baseline;min-height:48px;padding-block:var(--s-3);cursor:pointer;
+  font-size:var(--fs-3);list-style:none;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";font-family:var(--mono);color:var(--ink-2);font-size:var(--fs-3)}
+.faq details[open] summary::before{content:"–"}
+.faq .ans{padding:0 0 var(--s-4) calc(var(--s-3) + 1ch);color:var(--ink-soft);max-width:40em}
+
+/* ---------- 到店 ---------- */
+.info{display:grid;gap:var(--s-4)}
+.info dt{font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.1em;color:var(--ink-soft)}
+.info dd{font-size:var(--fs-3);line-height:1.7;overflow-wrap:anywhere}
+.tel-big{font-family:var(--mono);font-size:var(--fs-4);letter-spacing:.02em;border-bottom:4px solid var(--ink-2);display:inline-block}
+.blue{color:var(--blue)}   /* 第四支油墨，全页只用这一次 */
+
+/* ---------- 页脚 ---------- */
+.foot{background:var(--ink);color:var(--paper);padding-block:var(--s-7);margin-top:var(--s-8)}
+.foot a{border-bottom:2px solid var(--ink-2)}
+.foot-note{font-size:var(--fs-1);color:var(--paper-2);line-height:1.9}
+
+/* ---------- 揭示与涂鸦（全部包在 no-preference 里，默认状态即终态） ---------- */
+@media (prefers-reduced-motion: no-preference){
+  html.js .rv{opacity:0;transform:translateY(12px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+  html.js .rv.in{opacity:1;transform:none}
+  /* 手绘涂鸦：静态 mask + 遮罩里的 rect 做 translateX 扫过，全程只动 transform */
+  html.js .wipe{transform:translateX(-340px);transition:transform 1s var(--ease)}
+  html.js .doodle.in .wipe{transform:translateX(0)}
+}
+/* ---------- 终态覆盖：不是把时长改成 0.01s，是直接落到动画结束时的样子 ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html.js .rv{opacity:1 !important;transform:none !important}
+  html.js .wipe{transform:translateX(0) !important}
+  .btn:active{transform:none}
+  /* 跑马灯退化成一整段可读文字，而不是冻在半句上 */
+  .mq-track{animation:none;width:auto;display:block}
+  .mq-copy{display:block}
+  .mq-copy li{display:inline-block;white-space:normal}
+  .mq-copy[aria-hidden="true"]{display:none}
+}
+</style>
+</head>
+<body>
+<!-- ===== 活的背景：七块整屏图版 + 一块夜版，滚到每一幕换一块（交叉淡入，不是逐格） =====
+     全部内联 SVG，零外部请求。图版统一 viewBox 0 0 1440 900 + slice，
+     所以任何视口下都铺满、不留边。地面亮度由 .stage::after 那层纸色薄纱兜住。
+     stage 里的 data-plate 从 0 数到 6，对应幕 0–4、7 之外的 7 幕（映射见页面底部 map）；
+     幕 6（05 活动 #events）不挂 stage，由该幕内部常显的 .nightplate 承接 —— 黑底不洗灰。
+     id 前缀里的编号是历史编号，不随 data-plate 重排；外层 div 不动。
+     ⚠️ 这块本身是 aria-hidden 的纯装饰 —— 没有任何信息只存在于背景里。 -->
+<div class="stage" aria-hidden="true">
+  <div class="stage__plates" id="stagePlates">
+    <div class="plate" data-plate="0">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <linearGradient id="p1-wash" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#F6F2E8"/><stop offset=".42" stop-color="#EFEAE0"/><stop offset="1" stop-color="#DED6C5"/></linearGradient>
+    <radialGradient id="p1-lamp" cx=".08" cy="-.04" r="1"><stop offset="0" stop-color="#F6F2E8" stop-opacity=".9"/><stop offset=".55" stop-color="#F6F2E8" stop-opacity=".25"/><stop offset="1" stop-color="#F6F2E8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p1-shade" cx="1.04" cy="1.06" r=".95"><stop offset="0" stop-color="#8C8272" stop-opacity=".22"/><stop offset=".6" stop-color="#8C8272" stop-opacity=".07"/><stop offset="1" stop-color="#8C8272" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p1-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C8272" stop-opacity="0"/><stop offset=".5" stop-color="#8C8272" stop-opacity=".16"/><stop offset="1" stop-color="#8C8272" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="p1-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DDCE" stop-opacity="0"/><stop offset=".5" stop-color="#E4DDCE" stop-opacity=".5"/><stop offset="1" stop-color="#E4DDCE" stop-opacity="0"/></linearGradient>
+    <pattern id="p1-g1" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r=".8" fill="#171717"/></pattern>
+    <pattern id="p1-g2" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.4" cy="2.4" r="1.2" fill="#171717"/><circle cx="6.7" cy="6.7" r="1.2" fill="#171717"/></pattern>
+    <pattern id="p1-g3" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3.6" cy="3.6" r="1.8" fill="#171717"/></pattern>
+    <pattern id="p1-rule" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#171717" stroke-width=".6"/></pattern>
+    <pattern id="p1-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 12L12 0" stroke="#171717" stroke-width=".7"/></pattern>
+    <clipPath id="p1-deck"><path d="M339 388L430 467L1010 407L1101 328L1101 354L1010 433L430 493L339 414Z"/></clipPath>
+    <g id="p1-hole" fill="none" stroke="#171717"><circle r="6" stroke-width="1.5" stroke-opacity=".42"/><circle r="3.4" stroke-width="1.2" stroke-opacity=".34"/></g>
+    </defs>
+    <rect width="1440" height="900" fill="#EFEAE0"/>
+    <rect width="1440" height="900" fill="url(#p1-wash)"/>
+    <rect width="1440" height="900" fill="url(#p1-lamp)"/>
+    <rect width="1440" height="900" fill="url(#p1-shade)"/>
+    <rect y="290" width="1440" height="360" fill="url(#p1-band)"/>
+    <rect y="470" width="1440" height="430" fill="url(#p1-floor)"/>
+    <rect y="620" width="1440" height="280" fill="url(#p1-hatch)" opacity=".07"/>
+    <rect width="1440" height="900" fill="url(#p1-g1)" opacity=".08"/>
+    <rect width="1440" height="64" fill="url(#p1-rule)" opacity=".13"/>
+    <rect y="838" width="1440" height="62" fill="url(#p1-g2)" opacity=".15"/>
+    <rect width="58" height="900" fill="url(#p1-g1)" opacity=".13"/>
+    <rect x="1384" width="56" height="900" fill="url(#p1-hatch)" opacity=".11"/>
+    <path d="M339 388L430 467L1010 407L1101 328L1101 354L1010 433L430 493L339 414Z" fill="#E4DDCE" opacity=".55"/>
+    <g clip-path="url(#p1-deck)">
+    <rect x="320" y="316" width="820" height="204" fill="url(#p1-g2)" opacity=".13"/>
+    <rect x="470" y="316" width="560" height="204" fill="url(#p1-g1)" opacity=".15"/>
+    <rect x="630" y="316" width="280" height="204" fill="url(#p1-g3)" opacity=".15"/>
+    </g>
+    <g fill="#171717" fill-opacity=".16"><circle cx="120" cy="180" r="1.6"/><circle cx="212" cy="290" r="1.1"/><circle cx="86" cy="430" r="2"/><circle cx="250" cy="600" r="1.4"/><circle cx="170" cy="720" r="1.8"/><circle cx="300" cy="120" r="1.2"/><circle cx="360" cy="250" r="1.5"/><circle cx="70" cy="640" r="1.3"/><circle cx="130" cy="820" r="1.6"/><circle cx="1310" cy="150" r="1.7"/><circle cx="1240" cy="260" r="1.2"/><circle cx="1372" cy="420" r="2"/><circle cx="1280" cy="640" r="1.5"/><circle cx="1200" cy="760" r="1.1"/><circle cx="1360" cy="800" r="1.8"/><circle cx="1250" cy="120" r="1.3"/></g>
+    <path d="M352 552C470 528 980 486 1290 452" fill="none" stroke="#171717" stroke-width="2" stroke-opacity=".34" stroke-dasharray="7 7" stroke-linecap="round"/>
+    <path d="M336 385L427 464L1007 404L1098 325" fill="none" stroke="#E8582A" stroke-width="3" stroke-opacity=".35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M342 390L433 469L1013 409L1104 330" fill="none" stroke="#7C8C3F" stroke-width="3" stroke-opacity=".30" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M339 388L430 467L1010 407L1101 328L1101 354L1010 433L430 493L339 414Z" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M339 393L430 472L1010 412L1101 333L1101 349L1010 428L430 488L339 409Z" fill="none" stroke="#171717" stroke-width="1.5" stroke-opacity=".30" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#p1-hole" x="545" y="465"/><use href="#p1-hole" x="575" y="462"/>
+    <use href="#p1-hole" x="890" y="431"/><use href="#p1-hole" x="920" y="428"/>
+    <path d="M1178 472C1252 420 1300 378 1334 300" fill="none" stroke="#171717" stroke-width="3.2" stroke-opacity=".44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1334 300L1298 310M1334 300L1316 338" fill="none" stroke="#171717" stroke-width="3.2" stroke-opacity=".44" stroke-linecap="round"/>
+    </svg>
+  </div>
+    <div class="plate" data-plate="1">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <pattern id="p2-htk" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1.4" fill="#171717"/><circle cx="4.4" cy="4.4" r="1.4" fill="#171717"/></pattern>
+    <pattern id="p2-hto" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><circle cx="1.9" cy="1.9" r="1.55" fill="#E8582A"/><circle cx="5.1" cy="5.1" r="1.55" fill="#E8582A"/></pattern>
+    <pattern id="p2-htg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><circle cx="2.2" cy="2.2" r="1.7" fill="#7C8C3F"/><circle cx="5.8" cy="5.8" r="1.7" fill="#7C8C3F"/></pattern>
+    <pattern id="p2-hA" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#171717" stroke-width="1" fill="none"/></pattern>
+    <pattern id="p2-hB" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V5" stroke="#171717" stroke-width="1" fill="none"/></pattern>
+    <pattern id="p2-dA" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.25" cy="1.25" r="1.15" fill="#171717"/><circle cx="3.75" cy="3.75" r="1.15" fill="#171717"/></pattern>
+    <pattern id="p2-dB" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#171717"/></pattern>
+    <g id="p2-hole" fill="none" stroke="#171717" stroke-opacity=".32"><circle r="6" stroke-width="1.8"/><circle r="4" stroke-width="1.3" stroke-opacity=".24"/></g>
+    </defs>
+    
+    <!-- 满幅印张肌理：交叉影线 + 双网点 + 淡墨网点（四档明度拉开层次） -->
+    <rect width="1440" height="900" fill="url(#p2-hA)" opacity=".07"/>
+    <rect width="1440" height="900" fill="url(#p2-hB)" opacity=".13"/>
+    <rect width="1440" height="900" fill="url(#p2-dA)" opacity=".17"/>
+    <rect width="1440" height="900" fill="url(#p2-dB)" opacity=".05"/>
+    <rect width="1440" height="900" fill="url(#p2-htk)" opacity=".13"/>
+    <rect width="1440" height="900" fill="url(#p2-htg)" opacity=".06"/>
+    
+    <!-- 两翼中调网点块（补层次，只在中段之外） -->
+    <rect x="66" y="118" width="186" height="126" fill="url(#p2-htk)" opacity=".16"/>
+    <rect x="1188" y="632" width="186" height="126" fill="url(#p2-htk)" opacity=".14"/>
+    
+    <!-- 页眉页脚细刻度带 -->
+    <g stroke="#171717" stroke-opacity=".16" stroke-width="1" fill="none"><path d="M40 40v10M60 40v6M80 40v10M100 40v6M120 40v10M140 40v6M160 40v10M180 40v6M200 40v10M220 40v6M240 40v10M260 40v6M280 40v10M300 40v6M1180 40v10M1200 40v6M1220 40v10M1240 40v6M1260 40v10M1280 40v6M1300 40v10M1320 40v6M1340 40v10M1360 40v6M1380 40v10M1400 40v6"/></g>
+    <g stroke="#171717" stroke-opacity=".16" stroke-width="1" fill="none"><path d="M40 850v10M60 850v6M80 850v10M100 850v6M120 850v10M140 850v6M160 850v10M180 850v6M200 850v10M220 850v6M240 850v10M260 850v6M280 850v10M300 850v6M1180 850v10M1200 850v6M1220 850v10M1240 850v6M1260 850v10M1280 850v6M1300 850v10M1320 850v6M1340 850v10M1360 850v6M1380 850v10M1400 850v6"/></g>
+    
+    <!-- 横向标尺线（压印花） -->
+    <g stroke="#171717" stroke-width="1" fill="none" stroke-opacity=".10"><path d="M0 150h1440M0 300h1440M0 450h1440M0 600h1440M0 750h1440"/></g>
+    <g stroke="#EFEAE0" stroke-width="1" fill="none" stroke-opacity=".55"><path d="M0 151h1440M0 301h1440M0 451h1440M0 601h1440M0 751h1440"/></g>
+    
+    <!-- 两翼淡水洗（只放浅环，不许成组） -->
+    <g fill="none" stroke="#171717" stroke-width="1" stroke-opacity=".07"><circle cx="1196" cy="150" r="150"/><circle cx="1196" cy="150" r="92"/></g>
+    <g fill="none" stroke="#7C8C3F" stroke-width="1.2" stroke-opacity=".10"><circle cx="248" cy="782" r="120"/><circle cx="248" cy="782" r="72"/></g>
+    
+    <!-- 套准十字 -->
+    <g stroke="#171717" stroke-width="1" stroke-opacity=".26" fill="none">
+    <path d="M54 30v48M30 54h48"/>
+    <path d="M1386 30v48M1362 54h48"/>
+    <path d="M54 822v48M30 846h48"/>
+    <path d="M1386 822v48M1362 846h48"/>
+    </g>
+    
+    <!-- 地脚虚线 -->
+    <path d="M380 702H1060" stroke="#171717" stroke-width="1.5" stroke-opacity=".22" fill="none" stroke-dasharray="2 6"/>
+    
+    <!-- 四张板面 · 底部对齐 y=700 · 宽度 90→132 递增 -->
+    <!-- 1 淡墨网点 -->
+    <g>
+    <rect x="468" y="147" width="90" height="550" rx="42" fill="none" stroke="#E8582A" stroke-width="2" stroke-opacity=".28"/>
+    <rect x="471" y="150" width="90" height="550" rx="42" fill="url(#p2-htk)" opacity=".18"/>
+    <rect x="471" y="150" width="90" height="550" rx="42" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".40"/>
+    <use href="#p2-hole" x="489" y="238"/><use href="#p2-hole" x="543" y="238"/>
+    <use href="#p2-hole" x="489" y="610"/><use href="#p2-hole" x="543" y="610"/>
+    </g>
+    <!-- 2 橙实带 -->
+    <g>
+    <rect x="578" y="127" width="102" height="570" rx="46" fill="none" stroke="#E8582A" stroke-width="2" stroke-opacity=".28"/>
+    <rect x="581" y="130" width="102" height="570" rx="46" fill="url(#p2-htk)" opacity=".18"/>
+    <rect x="581" y="395" width="102" height="40" fill="#E8582A" opacity=".9"/>
+    <rect x="581" y="130" width="102" height="570" rx="46" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".40"/>
+    <use href="#p2-hole" x="599" y="222"/><use href="#p2-hole" x="665" y="222"/>
+    <use href="#p2-hole" x="599" y="608"/><use href="#p2-hole" x="665" y="608"/>
+    </g>
+    <!-- 3 绿网点 -->
+    <g>
+    <rect x="700" y="107" width="114" height="590" rx="50" fill="none" stroke="#E8582A" stroke-width="2" stroke-opacity=".28"/>
+    <rect x="703" y="110" width="114" height="590" rx="50" fill="url(#p2-htg)" opacity=".45"/>
+    <rect x="703" y="110" width="114" height="590" rx="50" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".40"/>
+    <use href="#p2-hole" x="721" y="206"/><use href="#p2-hole" x="799" y="206"/>
+    <use href="#p2-hole" x="721" y="606"/><use href="#p2-hole" x="799" y="606"/>
+    </g>
+    <!-- 4 小鱼板 · 虚线 + 板心橙点圆 -->
+    <g>
+    <rect x="834" y="237" width="132" height="460" rx="64" fill="none" stroke="#E8582A" stroke-width="2" stroke-opacity=".28"/>
+    <rect x="837" y="240" width="132" height="460" rx="64" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".40" stroke-dasharray="14 9"/>
+    <circle cx="903" cy="470" r="26" fill="url(#p2-hto)" opacity=".5" stroke="#171717" stroke-width="1.6" stroke-opacity=".30"/>
+    <use href="#p2-hole" x="859" y="316"/><use href="#p2-hole" x="947" y="316"/>
+    <use href="#p2-hole" x="859" y="624"/><use href="#p2-hole" x="947" y="624"/>
+    </g>
+    
+    <!-- 尺寸线 · 两端箭头 · 中段两处断口 · 无数字 -->
+    <g fill="none" stroke="#171717" stroke-opacity=".38" stroke-width="2.2" stroke-linecap="round">
+    <path d="M471 766H650M674 766H788M812 766H969"/>
+    <path d="M471 766l17-8M471 766l17 8"/>
+    <path d="M969 766l-17-8M969 766l-17 8"/>
+    <path d="M652 757l8 18M669 757l8 18M790 757l8 18M807 757l8 18"/>
+    </g>
+    <g fill="none" stroke="#171717" stroke-opacity=".22" stroke-width="1.2">
+    <path d="M471 704v54M581 704v54M703 704v54M837 704v54M969 704v54"/>
+    </g>
+    
+    <!-- 两翼小实块（页面自己的语法：小面积实色） -->
+    <rect x="159" y="430" width="10" height="10" fill="#E8582A" opacity=".50"/>
+    <rect x="1270" y="470" width="10" height="10" fill="#7C8C3F" opacity=".55"/>
+    <rect x="132" y="560" width="26" height="8" fill="url(#p2-htk)" opacity=".20"/>
+    <rect x="1252" y="330" width="30" height="8" fill="url(#p2-htg)" opacity=".22"/>
+    </svg>
+  </div>
+    <div class="plate" data-plate="2">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <linearGradient id="p3-wash" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#F4EFE5"/><stop offset=".44" stop-color="#EFEAE0"/><stop offset="1" stop-color="#DDD6C5"/></linearGradient>
+    <radialGradient id="p3-lamp" cx=".13" cy="-.07" r="1.05"><stop offset="0" stop-color="#F7F3E9" stop-opacity=".92"/><stop offset=".5" stop-color="#F7F3E9" stop-opacity=".22"/><stop offset="1" stop-color="#F7F3E9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p3-shade" cx="1.06" cy="1.09" r=".9"><stop offset="0" stop-color="#8C8272" stop-opacity=".16"/><stop offset=".6" stop-color="#8C8272" stop-opacity=".05"/><stop offset="1" stop-color="#8C8272" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p3-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DDCE" stop-opacity="0"/><stop offset=".5" stop-color="#E4DDCE" stop-opacity=".5"/><stop offset="1" stop-color="#E4DDCE" stop-opacity="0"/></linearGradient>
+    <pattern id="p3-hk" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.4" fill="#171717"/><circle cx="4.5" cy="4.5" r="1.4" fill="#171717"/></pattern>
+    <pattern id="p3-ho" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><circle cx="1.75" cy="1.75" r="1.55" fill="#E8582A"/><circle cx="5.25" cy="5.25" r="1.55" fill="#E8582A"/></pattern>
+    <pattern id="p3-hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><circle cx="2" cy="2" r="1.7" fill="#7C8C3F"/><circle cx="6" cy="6" r="1.7" fill="#7C8C3F"/></pattern>
+    <pattern id="p3-fine" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#171717"/></pattern>
+    <pattern id="p3-rule" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#171717" stroke-width=".6"/></pattern>
+    <pattern id="p3-hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 11L11 0" stroke="#171717" stroke-width=".7"/></pattern>
+    <pattern id="p3-ledger" width="12" height="20" patternUnits="userSpaceOnUse"><rect y="19" width="12" height=".8" fill="#171717"/></pattern>
+    <pattern id="p3-ticks" width="10" height="10" patternUnits="userSpaceOnUse"><rect y="6" width="1" height="4" fill="#171717"/></pattern>
+    <g id="p3-hole" fill="none" stroke="#171717"><circle r="6" stroke-width="1.5" stroke-opacity=".42"/><circle r="3.4" stroke-width="1.2" stroke-opacity=".34"/></g>
+    <path id="p3-hex" d="M10 0L5 8.66L-5 8.66L-10 0L-5 -8.66L5 -8.66Z"/>
+    <g id="p3-ball"><circle r="6" fill="none" stroke="#171717" stroke-width="1.6" stroke-opacity=".5"/><circle r="1.7" fill="#171717" fill-opacity=".32"/></g>
+    <g id="p3-wheel" fill="none" stroke="#171717" stroke-linecap="round"><circle r="34" stroke-width="3" stroke-opacity=".46"/><circle r="26" stroke-width="1.6" stroke-opacity=".32"/><circle r="9" stroke-width="1.6" stroke-opacity=".32"/><circle r="3" stroke-width="1.2" stroke-opacity=".28"/></g>
+    <path id="p3-lead" fill="none" stroke="#171717" stroke-width="1.8" stroke-opacity=".34" stroke-dasharray="5 6" stroke-linecap="round"/>
+    <clipPath id="p3-deckc"><rect x="460" y="384" width="280" height="22" rx="4"/></clipPath>
+    <clipPath id="p3-platec"><rect x="456" y="568" width="104" height="66" rx="4"/></clipPath>
+    </defs>
+    <rect width="1440" height="900" fill="#EFEAE0"/>
+    <rect width="1440" height="900" fill="url(#p3-wash)"/>
+    <rect width="1440" height="900" fill="url(#p3-lamp)"/>
+    <rect width="1440" height="900" fill="url(#p3-shade)"/>
+    <rect width="1440" height="900" fill="url(#p3-fine)" opacity=".12"/>
+    <rect width="1440" height="900" fill="url(#p3-hk)" opacity=".06"/>
+    <rect width="1440" height="900" fill="url(#p3-hatch)" opacity=".07"/>
+    <rect y="250" width="1440" height="420" fill="url(#p3-band)"/>
+    <rect y="820" width="1440" height="80" fill="url(#p3-hk)" opacity=".12"/>
+    <rect y="168" width="1440" height="10" fill="url(#p3-ticks)" opacity=".38"/>
+    <rect y="794" width="1440" height="9" fill="url(#p3-ticks)" opacity=".34"/>
+    <rect x="520" y="118" width="420" height="168" fill="url(#p3-ledger)" opacity=".16"/>
+    <rect x="520" y="118" width="420" height="168" fill="none" stroke="#171717" stroke-opacity=".10" stroke-width="1"/>
+    <rect x="60" y="118" width="330" height="240" fill="url(#p3-rule)" opacity=".10"/>
+    <rect x="1054" y="118" width="326" height="240" fill="url(#p3-rule)" opacity=".10"/>
+    <g fill="none" stroke="#171717" opacity=".075"><circle cx="1236" cy="268" r="60"/><circle cx="1236" cy="268" r="104"/><circle cx="1236" cy="268" r="148"/><circle cx="1236" cy="268" r="192"/></g>
+    <g fill="none" stroke="#171717" opacity=".07"><circle cx="196" cy="330" r="54"/><circle cx="196" cy="330" r="96"/><circle cx="196" cy="330" r="138"/></g>
+    <path d="M96 66h44M96 66v44M1344 66h-44M1344 66v44M96 834h44M96 834v-44M1344 834h-44M1344 834v-44" fill="none" stroke="#171717" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
+    <g fill="#171717" fill-opacity=".15"><circle cx="120" cy="470" r="1.5"/><circle cx="250" cy="540" r="1.2"/><circle cx="150" cy="640" r="1.8"/><circle cx="300" cy="720" r="1.3"/><circle cx="90" cy="760" r="1.6"/><circle cx="360" cy="430" r="1.2"/><circle cx="1080" cy="470" r="1.5"/><circle cx="1200" cy="560" r="1.3"/><circle cx="1350" cy="620" r="1.7"/><circle cx="1260" cy="740" r="1.2"/><circle cx="1380" cy="820" r="1.5"/><circle cx="1120" cy="360" r="1.4"/></g>
+    <path d="M432 470H1008" stroke="#171717" stroke-width="2" stroke-opacity=".5" stroke-linecap="round"/>
+    <path d="M432 456V484M1008 456V484" stroke="#171717" stroke-width="2.5" stroke-opacity=".5" stroke-linecap="round"/>
+    <rect x="440" y="474" width="560" height="9" fill="url(#p3-ticks)" opacity=".4"/>
+    <path d="M606 470L516 560" stroke="#171717" stroke-width="1.8" stroke-opacity=".34" stroke-dasharray="5 6" stroke-linecap="round"/>
+    <path d="M716 470L656 530" stroke="#171717" stroke-width="1.8" stroke-opacity=".34" stroke-dasharray="5 6" stroke-linecap="round"/>
+    <path d="M806 470L896 560" stroke="#171717" stroke-width="1.8" stroke-opacity=".34" stroke-dasharray="5 6" stroke-linecap="round"/>
+    <circle cx="606" cy="470" r="3" fill="#171717" fill-opacity=".34"/><circle cx="716" cy="470" r="3" fill="#171717" fill-opacity=".34"/><circle cx="806" cy="470" r="3" fill="#E8582A" fill-opacity=".5"/>
+    <path d="M516 560l10-3M516 560l3-10" fill="none" stroke="#171717" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M896 560l-10-3M896 560l-3-10" fill="none" stroke="#171717" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="460" y="384" width="280" height="22" rx="4" fill="#E4DDCE" opacity=".55"/>
+    <g clip-path="url(#p3-deckc)"><rect x="460" y="384" width="280" height="22" fill="url(#p3-hk)" opacity=".18"/><rect x="560" y="384" width="110" height="22" fill="url(#p3-fine)" opacity=".24"/></g>
+    <rect x="460" y="384" width="280" height="22" rx="4" fill="none" stroke="#171717" stroke-opacity=".46" stroke-width="3"/>
+    <rect x="465" y="389" width="270" height="12" rx="2" fill="none" stroke="#171717" stroke-opacity=".28" stroke-width="1.4"/>
+    <use href="#p3-hole" x="556" y="395"/><use href="#p3-hole" x="584" y="395"/>
+    <use href="#p3-hole" x="644" y="395"/><use href="#p3-hole" x="672" y="395"/>
+    <rect x="748" y="552" width="244" height="11" rx="3" fill="#E4DDCE" opacity=".4"/>
+    <rect x="748" y="548" width="244" height="5" rx="2" fill="url(#p3-ho)" opacity=".28"/>
+    <rect x="748" y="552" width="244" height="11" rx="3" fill="none" stroke="#171717" stroke-opacity=".46" stroke-width="3.4"/>
+    <rect x="736" y="545" width="22" height="18" rx="2" fill="#E4DDCE" opacity=".5"/>
+    <rect x="736" y="545" width="22" height="18" rx="2" fill="none" stroke="#171717" stroke-opacity=".42" stroke-width="2.4"/>
+    <rect x="982" y="545" width="22" height="18" rx="2" fill="#E4DDCE" opacity=".5"/>
+    <rect x="982" y="545" width="22" height="18" rx="2" fill="none" stroke="#171717" stroke-opacity=".42" stroke-width="2.4"/>
+    <path d="M745 470h250" stroke="#E8582A" stroke-opacity=".35" stroke-width="3.4" stroke-linecap="round" transform="translate(-3 -4)"/>
+    <path d="M745 470h250" stroke="#7C8C3F" stroke-opacity=".3" stroke-width="3.4" stroke-linecap="round" transform="translate(3 2)"/>
+    <rect x="456" y="568" width="104" height="66" rx="4" fill="#E4DDCE" opacity=".45"/>
+    <g clip-path="url(#p3-platec)"><rect x="456" y="568" width="104" height="66" fill="url(#p3-hk)" opacity=".18"/></g>
+    <rect x="456" y="568" width="104" height="66" rx="4" fill="none" stroke="#171717" stroke-opacity=".46" stroke-width="3"/>
+    <rect x="463" y="575" width="90" height="52" rx="2" fill="none" stroke="#171717" stroke-opacity=".26" stroke-width="1.4"/>
+    <use href="#p3-hole" x="476" y="588"/><use href="#p3-hole" x="540" y="588"/>
+    <use href="#p3-hole" x="476" y="614"/><use href="#p3-hole" x="540" y="614"/>
+    <rect x="456" y="568" width="104" height="66" rx="4" fill="none" stroke="#E8582A" stroke-opacity=".35" stroke-width="3" transform="translate(-3 -4)"/>
+    <rect x="456" y="568" width="104" height="66" rx="4" fill="none" stroke="#7C8C3F" stroke-opacity=".3" stroke-width="3" transform="translate(3 2)"/>
+    <path d="M636 546L698 636" stroke="#171717" stroke-opacity=".42" stroke-width="7" stroke-linecap="round"/>
+    <path d="M636 546L698 636" stroke="#171717" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="648" cy="565" r="12" fill="#E4DDCE" opacity=".5"/><circle cx="648" cy="565" r="12" fill="none" stroke="#171717" stroke-opacity=".42" stroke-width="2.2"/>
+    <circle cx="676" cy="604" r="12" fill="#E4DDCE" opacity=".5"/><circle cx="676" cy="604" r="12" fill="none" stroke="#171717" stroke-opacity=".42" stroke-width="2.2"/>
+    <use href="#p3-hex" x="636" y="546" fill="#171717" fill-opacity=".22" stroke="#171717" stroke-opacity=".4" stroke-width="2"/>
+    <rect x="566" y="640" width="28" height="15" rx="2" fill="none" stroke="#171717" stroke-opacity=".4" stroke-width="2.2"/>
+    <rect x="602" y="606" width="26" height="14" rx="2" fill="none" stroke="#171717" stroke-opacity=".4" stroke-width="2.2"/>
+    <g stroke="#171717" fill="none"><use href="#p3-hex" x="566" y="684" fill="url(#p3-hk)" stroke-opacity=".4" stroke-width="2"/><use href="#p3-hex" x="620" y="684" fill="url(#p3-hk)" stroke-opacity=".4" stroke-width="2"/><use href="#p3-hex" x="674" y="684" fill="url(#p3-hg)" stroke-opacity=".4" stroke-width="2"/><use href="#p3-hex" x="728" y="684" fill="url(#p3-hk)" stroke-opacity=".4" stroke-width="2"/></g>
+    <circle cx="592" cy="708" r="26" fill="url(#p3-hk)" opacity=".2"/>
+    <use href="#p3-wheel" x="592" y="708"/>
+    <circle cx="668" cy="742" r="26" fill="url(#p3-ho)" opacity=".35"/>
+    <use href="#p3-wheel" x="668" y="742"/>
+    <circle cx="744" cy="708" r="26" fill="url(#p3-hk)" opacity=".2"/>
+    <use href="#p3-wheel" x="744" y="708"/>
+    <circle cx="820" cy="742" r="26" fill="url(#p3-hk)" opacity=".2"/>
+    <use href="#p3-wheel" x="820" y="742"/>
+    <circle cx="912" cy="726" r="46" fill="#E4DDCE" opacity=".38"/>
+    <circle cx="912" cy="726" r="46" fill="none" stroke="#171717" stroke-opacity=".46" stroke-width="3.5"/>
+    <circle cx="912" cy="726" r="40" fill="none" stroke="#171717" stroke-opacity=".3" stroke-width="1.4"/>
+    <circle cx="912" cy="726" r="30" fill="none" stroke="#171717" stroke-opacity=".34" stroke-width="1.6" stroke-dasharray="6 5"/>
+    <circle cx="912" cy="726" r="18" fill="#E4DDCE" opacity=".5"/>
+    <circle cx="912" cy="726" r="18" fill="none" stroke="#171717" stroke-opacity=".42" stroke-width="2.4"/>
+    <circle cx="912" cy="726" r="8" fill="none" stroke="#171717" stroke-opacity=".3" stroke-width="1.4"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(0) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(45) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(90) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(135) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(180) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(225) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(270) translate(0 -30)"/>
+    <use href="#p3-ball" transform="translate(912 726) rotate(315) translate(0 -30)"/>
+    <path d="M862 726h14M948 726h14" stroke="#171717" stroke-opacity=".2" stroke-width="1.2"/>
+    </svg>
+  </div>
+    <div class="plate" data-plate="3">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <linearGradient id="p4-wash" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#F8F4EB"/><stop offset=".42" stop-color="#EFEAE0"/><stop offset="1" stop-color="#DAD2C0"/></linearGradient>
+    <radialGradient id="p4-lamp" cx=".1" cy="-.05" r="1"><stop offset="0" stop-color="#F6F2E8" stop-opacity=".85"/><stop offset=".55" stop-color="#F6F2E8" stop-opacity=".22"/><stop offset="1" stop-color="#F6F2E8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p4-shade" cx="1.05" cy="1.08" r=".95"><stop offset="0" stop-color="#8C8272" stop-opacity=".18"/><stop offset=".6" stop-color="#8C8272" stop-opacity=".05"/><stop offset="1" stop-color="#8C8272" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p4-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DDCE" stop-opacity="0"/><stop offset=".5" stop-color="#E4DDCE" stop-opacity=".5"/><stop offset="1" stop-color="#E4DDCE" stop-opacity="0"/></linearGradient>
+    <pattern id="p4-g1" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r=".8" fill="#171717"/></pattern>
+    <pattern id="p4-g2" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.4" cy="2.4" r="1.2" fill="#171717"/><circle cx="6.7" cy="6.7" r="1.2" fill="#171717"/></pattern>
+    <pattern id="p4-g3" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3.6" cy="3.6" r="1.8" fill="#171717"/></pattern>
+    <pattern id="p4-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 12L12 0" stroke="#171717" stroke-width=".7"/></pattern>
+    <pattern id="p4-rule" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#171717" stroke-width=".6"/></pattern>
+    <pattern id="p4-grain" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><circle cx="2" cy="2" r="1.5" fill="#7C8C3F"/><circle cx="6" cy="6" r="1.5" fill="#7C8C3F"/></pattern>
+    <g id="p4-hole" fill="none" stroke="#171717"><circle r="6" stroke-width="1.5" stroke-opacity=".40"/><circle r="3.4" stroke-width="1.2" stroke-opacity=".32"/></g>
+    <g id="p4-screw" fill="none" stroke="#171717" stroke-opacity=".42"><circle r="4" stroke-width="1.6"/><circle r="1.4" fill="#171717" fill-opacity=".42" stroke="none"/></g>
+    </defs>
+    
+    <!-- 纸底 + 淡水洗 + 印张肌理 -->
+    <rect width="1440" height="900" fill="#EFEAE0"/>
+    <rect width="1440" height="900" fill="url(#p4-wash)"/>
+    <rect width="1440" height="900" fill="url(#p4-lamp)"/>
+    <rect width="1440" height="900" fill="url(#p4-shade)"/>
+    <rect y="250" width="1440" height="440" fill="url(#p4-band)"/>
+    <rect width="1440" height="900" fill="url(#p4-g1)" opacity=".10"/>
+    <rect width="1440" height="900" fill="url(#p4-g2)" opacity=".07"/>
+    <rect y="640" width="1440" height="260" fill="url(#p4-hatch)" opacity=".10"/>
+    <rect width="1440" height="70" fill="url(#p4-rule)" opacity=".12"/>
+    <rect y="838" width="1440" height="62" fill="url(#p4-g2)" opacity=".14"/>
+    <rect width="54" height="900" fill="url(#p4-g1)" opacity=".12"/>
+    <rect x="1386" width="54" height="900" fill="url(#p4-hatch)" opacity=".10"/>
+    <rect x="1308" width="132" height="900" fill="url(#p4-grain)" opacity=".06"/>
+    
+    <!-- 四角套准十字（避开探针） -->
+    <g stroke="#171717" stroke-width="1" stroke-opacity=".24" fill="none">
+    <path d="M60 44v48M36 68h48"/>
+    <path d="M1380 44v48M1356 68h48"/>
+    <path d="M60 826v48M36 850h48"/>
+    <path d="M1380 826v48M1356 850h48"/>
+    </g>
+    
+    <!-- 两翼淡水洗（只成环，稀疏） -->
+    <g fill="none" stroke="#171717" stroke-width="1" stroke-opacity=".06"><circle cx="196" cy="330" r="150"/><circle cx="196" cy="330" r="96"/></g>
+    <g fill="none" stroke="#7C8C3F" stroke-width="1.2" stroke-opacity=".09"><circle cx="1246" cy="700" r="132"/><circle cx="1246" cy="700" r="80"/></g>
+    <g fill="#171717" fill-opacity=".14">
+    <circle cx="120" cy="150" r="1.6"/><circle cx="240" cy="470" r="1.2"/><circle cx="96" cy="620" r="1.9"/><circle cx="310" cy="760" r="1.4"/>
+    <circle cx="1330" cy="200" r="1.7"/><circle cx="1250" cy="420" r="1.2"/><circle cx="1368" cy="540" r="1.9"/><circle cx="1180" cy="820" r="1.4"/>
+    </g>
+    
+    <!-- 板面侧剖面：横贯中段的厚木料，两端上翘（尾翘更弯） -->
+    <path d="M430 500C600 556 840 560 1010 432L1010 496C840 624 600 620 430 564Z" fill="#E4DDCE" opacity=".55"/>
+    <!-- 7 条枫木层线（层距 6，随板形弯折） -->
+    <g fill="none" stroke="#171717" stroke-opacity=".30" stroke-width="1.5" stroke-linecap="round">
+    <path d="M430 512C600 568 840 572 1010 444"/>
+    <path d="M430 518C600 574 840 578 1010 450"/>
+    <path d="M430 524C600 580 840 584 1010 456"/>
+    <path d="M430 530C600 586 840 590 1010 462"/>
+    <path d="M430 536C600 592 840 596 1010 468"/>
+    <path d="M430 542C600 598 840 602 1010 474"/>
+    <path d="M430 548C600 604 840 608 1010 480"/>
+    </g>
+    <!-- 胶印错位的橙/绿影线（只给主体轮廓） -->
+    <path d="M427 497C597 553 837 557 1007 429" fill="none" stroke="#E8582A" stroke-width="2.6" stroke-opacity=".32" stroke-linecap="round"/>
+    <path d="M433 503C603 559 843 563 1013 435" fill="none" stroke="#7C8C3F" stroke-width="2.6" stroke-opacity=".28" stroke-linecap="round"/>
+    <!-- 板面双线轮廓 -->
+    <path d="M430 500C600 556 840 560 1010 432L1010 496C840 624 600 620 430 564Z" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M430 505C600 561 840 565 1010 437L1010 491C840 619 600 615 430 559Z" fill="none" stroke="#171717" stroke-width="1.4" stroke-opacity=".28" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- 锯齿裂缝（自下而上贯穿左段，两侧错开 3） -->
+    <path d="M566 602L577 578L566 556L577 534L566 512L577 490" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M569 602L580 578L569 556L580 534L569 512L580 490" fill="none" stroke="#171717" stroke-width="1.6" stroke-opacity=".34" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 夹住裂缝的两片垫片 -->
+    <g fill="#EFEAE0" fill-opacity=".35" stroke="#171717" stroke-opacity=".42" stroke-width="2">
+    <rect x="551" y="536" width="40" height="16" rx="1.5"/>
+    <rect x="552" y="574" width="40" height="16" rx="1.5"/>
+    </g>
+    
+    <!-- 裂缝右上方：打孔修复（虚线圆 + 十字） -->
+    <circle cx="624" cy="486" r="32" fill="none" stroke="#171717" stroke-width="2.4" stroke-opacity=".48" stroke-dasharray="6 5" stroke-linecap="round"/>
+    <path d="M610 486h28M624 472v28" fill="none" stroke="#171717" stroke-width="2.2" stroke-opacity=".42" stroke-linecap="round"/>
+    
+    <!-- 中右段：不接的活（圆 + 45° 斜杠） -->
+    <circle cx="884" cy="506" r="26" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".44"/>
+    <path d="M857 533L911 479" fill="none" stroke="#171717" stroke-width="4" stroke-opacity=".46" stroke-linecap="round"/>
+    
+    <!-- 下缘地平线 + 桥钉 -->
+    <path d="M430 760H1010" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".42" stroke-linecap="round"/>
+    <path d="M430 754v12M1010 754v12" fill="none" stroke="#171717" stroke-width="1.6" stroke-opacity=".30" stroke-linecap="round"/>
+    <use href="#p4-screw" x="500" y="760"/><use href="#p4-screw" x="620" y="760"/>
+    <use href="#p4-screw" x="820" y="760"/><use href="#p4-screw" x="940" y="760"/>
+    
+    <!-- 中段淡墨网点（分隔板身与地平线之间，稀疏） -->
+    <rect x="430" y="640" width="580" height="110" fill="url(#p4-g3)" opacity=".09"/>
+    </svg>
+  </div>
+    <div class="plate" data-plate="4">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <linearGradient id="p5-wash" x1="0" y1="0" x2=".86" y2="1"><stop offset="0" stop-color="#F5F0E6"/><stop offset=".45" stop-color="#EFEAE0"/><stop offset="1" stop-color="#DBD3C2"/></linearGradient>
+    <radialGradient id="p5-lamp" cx=".1" cy="-.05" r="1.02"><stop offset="0" stop-color="#F7F3E9" stop-opacity=".9"/><stop offset=".52" stop-color="#F7F3E9" stop-opacity=".22"/><stop offset="1" stop-color="#F7F3E9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p5-shade" cx="1.05" cy="1.07" r=".92"><stop offset="0" stop-color="#8C8272" stop-opacity=".18"/><stop offset=".6" stop-color="#8C8272" stop-opacity=".06"/><stop offset="1" stop-color="#8C8272" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p5-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C8272" stop-opacity="0"/><stop offset=".5" stop-color="#8C8272" stop-opacity=".15"/><stop offset="1" stop-color="#8C8272" stop-opacity=".05"/></linearGradient>
+    <linearGradient id="p5-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DDCE" stop-opacity="0"/><stop offset=".5" stop-color="#E4DDCE" stop-opacity=".5"/><stop offset="1" stop-color="#E4DDCE" stop-opacity="0"/></linearGradient>
+    <pattern id="p5-fine" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#171717"/></pattern>
+    <pattern id="p5-hk" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.4" fill="#171717"/><circle cx="4.5" cy="4.5" r="1.4" fill="#171717"/></pattern>
+    <pattern id="p5-ho" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><circle cx="1.75" cy="1.75" r="1.55" fill="#E8582A"/><circle cx="5.25" cy="5.25" r="1.55" fill="#E8582A"/></pattern>
+    <pattern id="p5-hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><circle cx="2" cy="2" r="1.7" fill="#7C8C3F"/><circle cx="6" cy="6" r="1.7" fill="#7C8C3F"/></pattern>
+    <pattern id="p5-rule" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#171717" stroke-width=".6"/></pattern>
+    <pattern id="p5-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 12L12 0" stroke="#171717" stroke-width=".7"/></pattern>
+    <pattern id="p5-ticks" width="10" height="10" patternUnits="userSpaceOnUse"><rect y="6" width="1" height="4" fill="#171717"/></pattern>
+    <pattern id="p5-tread" width="18" height="6" patternUnits="userSpaceOnUse"><rect x="0" y="2" width="5" height="2.2" fill="#171717"/><rect x="9" y="2" width="6" height="2.2" fill="#171717"/></pattern>
+    <ellipse id="p5-shadow" rx="46" ry="9" fill="none" stroke="#171717" stroke-width="1.6" stroke-opacity=".3"/>
+    </defs>
+    <rect width="1440" height="900" fill="#EFEAE0"/>
+    <rect width="1440" height="900" fill="url(#p5-wash)"/>
+    <rect width="1440" height="900" fill="url(#p5-lamp)"/>
+    <rect width="1440" height="900" fill="url(#p5-shade)"/>
+    <rect width="1440" height="900" fill="url(#p5-fine)" opacity=".11"/>
+    <rect width="1440" height="900" fill="url(#p5-hk)" opacity=".06"/>
+    <rect width="1440" height="900" fill="url(#p5-hatch)" opacity=".07"/>
+    <rect y="280" width="1440" height="360" fill="url(#p5-band)"/>
+    <rect y="470" width="1440" height="430" fill="url(#p5-floor)"/>
+    <rect y="566" width="1440" height="334" fill="url(#p5-fine)" opacity=".08"/>
+    <rect y="640" width="1440" height="260" fill="url(#p5-hatch)" opacity=".055"/>
+    <rect width="1440" height="64" fill="url(#p5-rule)" opacity=".12"/>
+    <rect y="168" width="1440" height="9" fill="url(#p5-ticks)" opacity=".3"/>
+    <rect y="806" width="1440" height="9" fill="url(#p5-ticks)" opacity=".26"/>
+    <rect width="58" height="900" fill="url(#p5-hk)" opacity=".1"/>
+    <rect x="1384" width="56" height="900" fill="url(#p5-hatch)" opacity=".1"/>
+    <g fill="none" stroke="#171717" opacity=".06"><circle cx="196" cy="330" r="54"/><circle cx="196" cy="330" r="96"/><circle cx="196" cy="330" r="138"/></g>
+    <g fill="none" stroke="#171717" opacity=".065"><circle cx="1246" cy="266" r="60"/><circle cx="1246" cy="266" r="104"/><circle cx="1246" cy="266" r="148"/><circle cx="1246" cy="266" r="192"/></g>
+    <path d="M96 66h44M96 66v44M1344 66h-44M1344 66v44M96 834h44M96 834v-44M1344 834h-44M1344 834v-44" fill="none" stroke="#171717" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
+    <g fill="#171717" fill-opacity=".15"><circle cx="122" cy="470" r="1.5"/><circle cx="248" cy="540" r="1.2"/><circle cx="152" cy="642" r="1.8"/><circle cx="302" cy="718" r="1.3"/><circle cx="92" cy="762" r="1.6"/><circle cx="358" cy="434" r="1.2"/><circle cx="1082" cy="472" r="1.5"/><circle cx="1202" cy="560" r="1.3"/><circle cx="1352" cy="620" r="1.7"/><circle cx="1262" cy="740" r="1.2"/><circle cx="1382" cy="820" r="1.5"/><circle cx="1122" cy="362" r="1.4"/></g>
+    <rect x="60" y="112" width="330" height="240" fill="url(#p5-rule)" opacity=".09"/><rect x="60" y="112" width="330" height="240" fill="none" stroke="#171717" stroke-opacity=".08" stroke-width="1"/>
+    <rect x="1054" y="112" width="326" height="240" fill="url(#p5-rule)" opacity=".09"/><rect x="1054" y="112" width="326" height="240" fill="none" stroke="#171717" stroke-opacity=".08" stroke-width="1"/>
+    <path d="M430 560H1010" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".46" stroke-linecap="round"/>
+    <path d="M430 563.5H1010" fill="none" stroke="#171717" stroke-width="1.4" stroke-opacity=".22" stroke-linecap="round"/>
+    <path d="M427 557H1007" fill="none" stroke="#E8582A" stroke-width="2.4" stroke-opacity=".22" stroke-linecap="round"/>
+    <path d="M430 552V568M1010 552V568" fill="none" stroke="#171717" stroke-width="2.2" stroke-opacity=".4" stroke-linecap="round"/>
+    <rect x="430" y="560" width="580" height="6" fill="url(#p5-ticks)" opacity=".18"/>
+    <rect y="597" width="1440" height="6" fill="url(#p5-tread)" opacity=".15"/>
+    <path d="M492 452L529 558L455 558Z" fill="none" stroke="#171717" stroke-width="3.4" stroke-opacity=".46" stroke-linejoin="round"/>
+    <path d="M463 534L521 534" fill="none" stroke="#171717" stroke-width="1.6" stroke-opacity=".28" stroke-linecap="round"/>
+    <use href="#p5-shadow" x="492" y="563"/>
+    <path d="M588 436L627 562L549 562Z" fill="url(#p5-ho)" fill-opacity=".55" stroke="#171717" stroke-width="3.4" stroke-opacity=".46" stroke-linejoin="round"/>
+    <use href="#p5-shadow" x="588" y="567"/>
+    <path d="M686 418L727 566L645 566Z" fill="url(#p5-hg)" fill-opacity=".5" stroke="#171717" stroke-width="3.4" stroke-opacity=".46" stroke-linejoin="round"/>
+    <path d="M686 418L727 566L645 566Z" fill="url(#p5-hg)" fill-opacity=".28" transform="translate(4 3)" stroke="none"/>
+    <path d="M686 418L727 566L645 566Z" fill="none" stroke="#E8582A" stroke-width="3" stroke-opacity=".35" stroke-linejoin="round" transform="translate(-3 -3)"/>
+    <path d="M686 418L727 566L645 566Z" fill="none" stroke="#7C8C3F" stroke-width="3" stroke-opacity=".3" stroke-linejoin="round" transform="translate(3 2)"/>
+    <use href="#p5-shadow" x="686" y="571"/>
+    <path d="M782 448L817 562L747 562Z" fill="none" stroke="#171717" stroke-width="3.4" stroke-opacity=".46" stroke-linejoin="round"/>
+    <path d="M755 538L809 538" fill="none" stroke="#171717" stroke-width="1.6" stroke-opacity=".28" stroke-linecap="round"/>
+    <use href="#p5-shadow" x="782" y="567"/>
+    <path d="M872 458L906 568L838 568Z" fill="url(#p5-ho)" fill-opacity=".55" stroke="#171717" stroke-width="3.4" stroke-opacity=".46" stroke-linejoin="round"/>
+    <use href="#p5-shadow" x="872" y="573"/>
+    <rect x="440" y="560" width="470" height="18" fill="url(#p5-hk)" opacity=".08"/>
+    <path d="M300 700Q760 250 1050 320" fill="none" stroke="#171717" stroke-width="2.6" stroke-opacity=".4" stroke-dasharray="10 8" stroke-linecap="round"/>
+    <path d="M300 700L321 700M300 700L300 679" fill="none" stroke="#171717" stroke-width="2.4" stroke-opacity=".42" stroke-linecap="round"/>
+    <path d="M1050 320L1032 331M1050 320L1039 302" fill="none" stroke="#171717" stroke-width="2.4" stroke-opacity=".42" stroke-linecap="round"/>
+    <circle cx="819" cy="313" r="22" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".46"/>
+    <circle cx="819" cy="313" r="22" fill="none" stroke="#E8582A" stroke-width="2.4" stroke-opacity=".26" transform="translate(-3 -3)"/>
+    <path d="M809 313H829M819 303V323" fill="none" stroke="#171717" stroke-width="2.4" stroke-opacity=".42" stroke-linecap="round"/>
+    <g fill="#171717" fill-opacity=".15"><circle cx="330" cy="660" r="2"/><circle cx="420" cy="600" r="2"/><circle cx="520" cy="510" r="2"/><circle cx="610" cy="430" r="2"/><circle cx="700" cy="368" r="2"/><circle cx="790" cy="300" r="2"/><circle cx="880" cy="330" r="2"/><circle cx="960" cy="380" r="2"/><circle cx="1012" cy="300" r="2"/><circle cx="380" cy="722" r="2"/><circle cx="560" cy="642" r="2"/><circle cx="872" cy="258" r="2"/><circle cx="1016" cy="420" r="2"/></g>
+    <rect x="180" y="640" width="300" height="120" fill="url(#p5-fine)" opacity=".14"/>
+    <rect x="960" y="636" width="320" height="120" fill="url(#p5-hk)" opacity=".1"/>
+    <path d="M180 640h300M960 636h320" stroke="#171717" stroke-width="1.6" stroke-opacity=".2" stroke-linecap="round"/>
+    </svg>
+  </div>
+    <div class="plate" data-plate="5">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <linearGradient id="p7-wash" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#F5F0E6"/><stop offset=".45" stop-color="#EFEAE0"/><stop offset="1" stop-color="#D9D1BF"/></linearGradient>
+    <radialGradient id="p7-lamp" cx=".14" cy="-.06" r="1.05"><stop offset="0" stop-color="#F7F3E9" stop-opacity=".9"/><stop offset=".5" stop-color="#F7F3E9" stop-opacity=".22"/><stop offset="1" stop-color="#F7F3E9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p7-shade" cx="1.05" cy="1.08" r=".92"><stop offset="0" stop-color="#8C8272" stop-opacity=".18"/><stop offset=".6" stop-color="#8C8272" stop-opacity=".06"/><stop offset="1" stop-color="#8C8272" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p7-board" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#E7E0D0"/><stop offset=".5" stop-color="#DCD4C1"/><stop offset="1" stop-color="#CAC1AB"/></linearGradient>
+    <linearGradient id="p7-note" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#F6F2E8"/><stop offset="1" stop-color="#EAE3D3"/></linearGradient>
+    <pattern id="p7-fine" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#171717"/></pattern>
+    <pattern id="p7-gk" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.4" fill="#171717"/><circle cx="4.5" cy="4.5" r="1.4" fill="#171717"/></pattern>
+    <pattern id="p7-cork1" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#171717"/><circle cx="5.2" cy="4.6" r=".9" fill="#171717"/></pattern>
+    <pattern id="p7-cork2" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2.4" cy="2.4" r="1.6" fill="#171717"/><circle cx="6.6" cy="6.1" r="1.1" fill="#171717"/><circle cx="4.4" cy="7.6" r=".8" fill="#171717"/></pattern>
+    <pattern id="p7-cork3" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r="1.15" fill="#171717"/></pattern>
+    <pattern id="p7-hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><circle cx="2" cy="2" r="1.7" fill="#7C8C3F"/><circle cx="6" cy="6" r="1.7" fill="#7C8C3F"/></pattern>
+    <pattern id="p7-ho" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><circle cx="1.75" cy="1.75" r="1.55" fill="#E8582A"/><circle cx="5.25" cy="5.25" r="1.55" fill="#E8582A"/></pattern>
+    <pattern id="p7-hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 11L11 0" stroke="#171717" stroke-width=".7"/></pattern>
+    <pattern id="p7-rule" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#171717" stroke-width=".6"/></pattern>
+    <pattern id="p7-ticks" width="10" height="10" patternUnits="userSpaceOnUse"><rect y="6" width="1" height="4" fill="#171717"/></pattern>
+    <pattern id="p7-ledger" width="12" height="20" patternUnits="userSpaceOnUse"><rect y="19" width="12" height=".8" fill="#171717"/></pattern>
+    <clipPath id="p7-bc"><rect x="430" y="240" width="580" height="420" rx="18"/></clipPath>
+    <g id="p7-pin"><circle r="5" fill="#171717" fill-opacity=".5"/><circle cx="-1.4" cy="-1.4" r="1.5" fill="#EFEAE0" fill-opacity=".55"/></g>
+    <g id="p7-pino"><circle r="5" fill="url(#p7-ho)" fill-opacity=".9"/><circle cx="-1.4" cy="-1.4" r="1.5" fill="#EFEAE0" fill-opacity=".5"/></g>
+    <g id="p7-screw"><circle r="4" fill="none" stroke="#171717" stroke-opacity=".4" stroke-width="1.4"/><path d="M-1.6 -1.6L1.6 1.6" stroke="#171717" stroke-opacity=".34" stroke-width="1.1"/></g>
+    </defs>
+    <rect width="1440" height="900" fill="#EFEAE0"/>
+    <rect width="1440" height="900" fill="url(#p7-wash)"/>
+    <rect width="1440" height="900" fill="url(#p7-lamp)"/>
+    <rect width="1440" height="900" fill="url(#p7-shade)"/>
+    <rect width="1440" height="900" fill="url(#p7-fine)" opacity=".08"/>
+    <rect width="1440" height="900" fill="url(#p7-gk)" opacity=".035"/>
+    <rect width="1440" height="900" fill="url(#p7-hatch)" opacity=".05"/>
+    <rect width="1440" height="64" fill="url(#p7-rule)" opacity=".12"/>
+    <rect y="836" width="1440" height="64" fill="url(#p7-gk)" opacity=".12"/>
+    <rect width="56" height="900" fill="url(#p7-cork3)" opacity=".14"/>
+    <rect x="1384" width="56" height="900" fill="url(#p7-hatch)" opacity=".11"/>
+    <rect y="404" width="1440" height="92" fill="url(#p7-ledger)" opacity=".30"/>
+    <g fill="none" stroke="#171717" stroke-width=".7" opacity=".06" transform="translate(720 450)"><circle r="150"/><circle r="228"/><circle r="306"/><circle r="384"/><circle r="462"/><circle r="540"/></g>
+    <g fill="#171717" fill-opacity=".14"><circle cx="118" cy="176" r="1.6"/><circle cx="214" cy="292" r="1.1"/><circle cx="88" cy="432" r="2"/><circle cx="252" cy="602" r="1.4"/><circle cx="172" cy="722" r="1.8"/><circle cx="302" cy="122" r="1.2"/><circle cx="362" cy="252" r="1.5"/><circle cx="72" cy="642" r="1.3"/><circle cx="132" cy="820" r="1.6"/><circle cx="1312" cy="152" r="1.7"/><circle cx="1242" cy="262" r="1.2"/><circle cx="1372" cy="422" r="2"/><circle cx="1282" cy="642" r="1.5"/><circle cx="1202" cy="762" r="1.1"/><circle cx="1362" cy="800" r="1.8"/><circle cx="1252" cy="122" r="1.3"/><circle cx="352" cy="722" r="1.5"/><circle cx="1092" cy="522" r="1.4"/></g>
+    <rect x="436" y="248" width="580" height="420" rx="18" fill="#8C8272" opacity=".15"/>
+    <rect x="430" y="240" width="580" height="420" rx="18" fill="url(#p7-board)"/>
+    <g clip-path="url(#p7-bc)">
+    <rect x="430" y="240" width="200" height="420" fill="url(#p7-cork1)" opacity=".26"/>
+    <rect x="630" y="240" width="220" height="420" fill="url(#p7-cork2)" opacity=".28"/>
+    <rect x="850" y="240" width="160" height="420" fill="url(#p7-cork3)" opacity=".30"/>
+    <rect x="430" y="240" width="580" height="420" fill="url(#p7-fine)" opacity=".10"/>
+    <rect x="430" y="240" width="580" height="130" fill="#8C8272" opacity=".06"/>
+    </g>
+    <rect x="430" y="240" width="580" height="420" rx="18" fill="none" stroke="#E8582A" stroke-width="3" stroke-opacity=".35" transform="translate(-3 -3)"/>
+    <rect x="430" y="240" width="580" height="420" rx="18" fill="none" stroke="#7C8C3F" stroke-width="3" stroke-opacity=".30" transform="translate(3 2)"/>
+    <rect x="430" y="240" width="580" height="420" rx="18" fill="none" stroke="#171717" stroke-width="3" stroke-opacity=".45"/>
+    <rect x="439" y="249" width="562" height="402" rx="12" fill="none" stroke="#171717" stroke-width="1.4" stroke-opacity=".26"/>
+    <use href="#p7-screw" x="452" y="262"/><use href="#p7-screw" x="988" y="262"/><use href="#p7-screw" x="452" y="638"/><use href="#p7-screw" x="988" y="638"/>
+    
+    <g transform="translate(855 322) rotate(1.6)">
+    <rect x="-97" y="-58" width="200" height="120" rx="2" fill="#8C8272" opacity=".2" transform="translate(5 6)"/>
+    <rect x="-100" y="-60" width="200" height="120" rx="2" fill="url(#p7-note)" stroke="#171717" stroke-opacity=".5" stroke-width="2.5"/>
+    <path d="M-74 -36h148" stroke="#171717" stroke-opacity=".34" stroke-width="2.4"/>
+    <path d="M-74 -16h120M-74 0h136M-74 16h96M-74 32h112" stroke="#171717" stroke-opacity=".26" stroke-width="1.6"/>
+    <use href="#p7-pin" x="88" y="-48"/>
+    </g>
+    <g transform="translate(610 334) rotate(-2)">
+    <rect x="-122" y="-68" width="254" height="144" rx="2" fill="#8C8272" opacity=".2" transform="translate(6 7)"/>
+    <rect x="-125" y="-70" width="250" height="140" rx="2" fill="url(#p7-note)" stroke="#171717" stroke-opacity=".5" stroke-width="2.5"/>
+    <rect x="-125" y="-70" width="250" height="140" rx="2" fill="url(#p7-hg)" opacity=".35"/>
+    <path d="M-96 -48h192" stroke="#171717" stroke-opacity=".32" stroke-width="2.4"/>
+    <path d="M-96 -24h150M-96 -4h168M-96 16h124M-96 36h150" stroke="#171717" stroke-opacity=".25" stroke-width="1.6"/>
+    <use href="#p7-pin" x="-113" y="-58"/>
+    </g>
+    <g transform="translate(562 522) rotate(-1.1)">
+    <rect x="-72" y="-49" width="150" height="105" rx="2" fill="#8C8272" opacity=".2" transform="translate(5 6)"/>
+    <rect x="-75" y="-52" width="150" height="105" rx="2" fill="url(#p7-note)" stroke="#171717" stroke-opacity=".5" stroke-width="2.5"/>
+    <path d="M-56 -34h112" stroke="#171717" stroke-opacity=".32" stroke-width="2"/>
+    <path d="M-56 -14h86M-56 4h102M-56 22h74" stroke="#171717" stroke-opacity=".25" stroke-width="1.5"/>
+    <use href="#p7-pin" x="-63" y="-40"/>
+    </g>
+    <g transform="translate(928 470) rotate(-2)">
+    <rect x="-62" y="-44" width="130" height="95" rx="2" fill="#8C8272" opacity=".2" transform="translate(5 6)"/>
+    <rect x="-65" y="-47" width="130" height="95" rx="2" fill="url(#p7-note)" stroke="#171717" stroke-opacity=".5" stroke-width="2.5"/>
+    <rect x="-65" y="-47" width="130" height="95" rx="2" fill="url(#p7-hg)" opacity=".35"/>
+    <path d="M-48 -30h96M-48 -10h72M-48 10h84" stroke="#171717" stroke-opacity=".25" stroke-width="1.5"/>
+    <use href="#p7-pino" x="-53" y="-35"/>
+    </g>
+    <g transform="translate(796 520) rotate(1.6)">
+    <rect x="-92" y="-59" width="190" height="125" rx="2" fill="#8C8272" opacity=".22" transform="translate(6 7)"/>
+    <path d="M-95 -62L95 -62L84 -46.5L95 -31L84 -15.5L95 0L84 15.5L95 31L84 46.5L95 62L-95 62Z" fill="url(#p7-note)" stroke="#171717" stroke-opacity=".52" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-70 -38h118M-70 -18h140M-70 2h100M-70 22h126" stroke="#171717" stroke-opacity=".25" stroke-width="1.6"/>
+    <path d="M-72 -36L80 44" stroke="#171717" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
+    <use href="#p7-pin" x="-84" y="-50"/>
+    </g>
+    
+    <path d="M1118 290L1146 290" stroke="#171717" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="1148" cy="290" r="6" fill="#171717" fill-opacity=".5"/><circle cx="1146.4" cy="288.4" r="1.8" fill="#EFEAE0" fill-opacity=".55"/>
+    <path d="M296 636L316 656" stroke="#171717" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="318" cy="658" r="6" fill="#171717" fill-opacity=".5"/><circle cx="316.4" cy="656.4" r="1.8" fill="#EFEAE0" fill-opacity=".55"/>
+    <path d="M246 470h150" stroke="#171717" stroke-opacity=".3" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
+    <path d="M1044 590h150" stroke="#171717" stroke-opacity=".3" stroke-width="2" stroke-dasharray="7 7" stroke-linecap="round"/>
+    </svg>
+  </div>
+    <div class="plate" data-plate="6">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <linearGradient id="p8-wash" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#F4EFE6"/><stop offset=".5" stop-color="#EFEAE0"/><stop offset="1" stop-color="#E7E0D1"/></linearGradient>
+    <radialGradient id="p8-lamp" cx=".14" cy="-.08" r="1.06"><stop offset="0" stop-color="#F8F4EA" stop-opacity=".9"/><stop offset=".5" stop-color="#F8F4EA" stop-opacity=".2"/><stop offset="1" stop-color="#F8F4EA" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p8-shade" cx="1.08" cy="1.1" r=".94"><stop offset="0" stop-color="#8C8272" stop-opacity=".18"/><stop offset=".6" stop-color="#8C8272" stop-opacity=".05"/><stop offset="1" stop-color="#8C8272" stop-opacity="0"/></radialGradient>
+    <linearGradient id="p8-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DDCE" stop-opacity="0"/><stop offset=".42" stop-color="#D6CDB9" stop-opacity=".62"/><stop offset=".6" stop-color="#D6CDB9" stop-opacity=".62"/><stop offset="1" stop-color="#E4DDCE" stop-opacity="0"/></linearGradient>
+    <pattern id="p8-kk" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.4" fill="#171717"/><circle cx="4.5" cy="4.5" r="1.4" fill="#171717"/></pattern>
+    <pattern id="p8-ko" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><circle cx="1.75" cy="1.75" r="1.55" fill="#E8582A"/><circle cx="5.25" cy="5.25" r="1.55" fill="#E8582A"/></pattern>
+    <pattern id="p8-kg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><circle cx="2" cy="2" r="1.7" fill="#7C8C3F"/><circle cx="6" cy="6" r="1.7" fill="#7C8C3F"/></pattern>
+    <pattern id="p8-fine" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#171717"/></pattern>
+    <pattern id="p8-dot" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.4" fill="#171717"/></pattern>
+    <pattern id="p8-dot2" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.5" fill="#171717"/></pattern>
+    <pattern id="p8-rule" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.5h7" stroke="#171717" stroke-width=".7"/></pattern>
+    <pattern id="p8-hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 11L11 0" stroke="#171717" stroke-width=".7"/></pattern>
+    <pattern id="p8-ticks" width="10" height="10" patternUnits="userSpaceOnUse"><rect y="6" width="1" height="4" fill="#171717"/></pattern>
+    <pattern id="p8-ledger" width="12" height="20" patternUnits="userSpaceOnUse"><rect y="19" width="12" height=".8" fill="#171717"/></pattern>
+    <g id="p8-bld"><rect x="-16" y="-12" width="32" height="24" fill="url(#p8-kk)" fill-opacity=".16"/><rect x="-16" y="-12" width="32" height="24" fill="none" stroke="#171717" stroke-opacity=".26" stroke-width="1.4"/></g>
+    <g id="p8-tree"><circle r="5.5" fill="url(#p8-kg)" opacity=".5"/><circle r="5.5" fill="none" stroke="#171717" stroke-opacity=".36" stroke-width="1.3"/></g>
+    <g id="p8-hole" fill="none" stroke="#171717"><circle r="5" stroke-width="1.4" stroke-opacity=".36"/><circle r="2.6" stroke-width="1.1" stroke-opacity=".28"/></g>
+    </defs>
+    <rect width="1440" height="900" fill="#EFEAE0"/>
+    <rect width="1440" height="900" fill="url(#p8-wash)"/>
+    <rect width="1440" height="900" fill="url(#p8-lamp)"/>
+    <rect width="1440" height="900" fill="url(#p8-shade)"/>
+    <rect width="1440" height="900" fill="url(#p8-kk)" opacity=".06"/>
+    <rect width="1440" height="900" fill="url(#p8-dot2)" opacity=".14"/>
+    <rect width="1440" height="900" fill="url(#p8-rule)" opacity=".08"/>
+    <rect width="1440" height="900" fill="url(#p8-hatch)" opacity=".05"/>
+    <rect width="1440" height="900" fill="url(#p8-ledger)" opacity=".05"/>
+    <rect y="322" width="1440" height="272" fill="url(#p8-band)"/>
+    <g>
+    <rect x="392" y="222" width="116" height="246" fill="url(#p8-kk)" opacity=".14"/>
+    <rect x="392" y="222" width="116" height="246" fill="none" stroke="#171717" stroke-opacity=".38" stroke-width="2.2"/>
+    <rect x="534" y="222" width="352" height="246" fill="url(#p8-kk)" opacity=".14"/>
+    <rect x="534" y="222" width="352" height="246" fill="none" stroke="#171717" stroke-opacity=".38" stroke-width="2.2"/>
+    <rect x="910" y="222" width="140" height="246" fill="url(#p8-kk)" opacity=".14"/>
+    <rect x="910" y="222" width="140" height="246" fill="none" stroke="#171717" stroke-opacity=".38" stroke-width="2.2"/>
+    <path d="M534 492H886V742H746V646H534Z" fill="url(#p8-kk)" opacity=".14"/>
+    <path d="M534 492H886V742H746V646H534Z" fill="none" stroke="#171717" stroke-opacity=".38" stroke-width="2.2"/>
+    <rect x="392" y="492" width="116" height="250" fill="url(#p8-kk)" opacity=".14"/>
+    <rect x="392" y="492" width="116" height="250" fill="none" stroke="#171717" stroke-opacity=".38" stroke-width="2.2"/>
+    </g>
+    <path d="M638 222V468M772 222V468M534 344H886" stroke="#171717" stroke-opacity=".13" stroke-width="1.6"/>
+    <path d="M660 492V742M534 604H886" stroke="#171717" stroke-opacity=".11" stroke-width="1.6"/>
+    <rect x="916" y="252" width="128" height="86" rx="6" fill="url(#p8-kg)" opacity=".16"/>
+    <rect x="916" y="252" width="128" height="86" rx="6" fill="none" stroke="#171717" stroke-opacity=".3" stroke-width="1.6"/>
+    <circle cx="450" cy="360" r="42" fill="none" stroke="#171717" stroke-opacity=".2" stroke-width="1.6"/>
+    <circle cx="450" cy="360" r="16" fill="url(#p8-ko)" opacity=".3"/>
+    <use href="#p8-bld" x="596" y="292"/><use href="#p8-bld" x="676" y="330"/><use href="#p8-bld" x="806" y="278"/>
+    <use href="#p8-bld" x="838" y="398"/><use href="#p8-bld" x="446" y="300"/><use href="#p8-bld" x="446" y="424"/>
+    <use href="#p8-bld" x="966" y="398"/><use href="#p8-bld" x="996" y="298"/><use href="#p8-bld" x="606" y="560"/>
+    <use href="#p8-bld" x="716" y="692"/><use href="#p8-bld" x="816" y="556"/><use href="#p8-bld" x="446" y="564"/>
+    <use href="#p8-bld" x="640" y="660"/>
+    <g stroke-linecap="butt">
+    <path d="M110 210H1330" stroke="#B9B0A0" stroke-width="10"/><path d="M110 210H1330" stroke="#EFEAE0" stroke-width="5"/>
+    <path d="M110 480H1330" stroke="#B9B0A0" stroke-width="10"/><path d="M110 480H1330" stroke="#EFEAE0" stroke-width="5"/>
+    <path d="M110 750H1330" stroke="#B9B0A0" stroke-width="10"/><path d="M110 750H1330" stroke="#EFEAE0" stroke-width="5"/>
+    <path d="M520 60V870" stroke="#B9B0A0" stroke-width="10"/><path d="M520 60V870" stroke="#EFEAE0" stroke-width="5"/>
+    <path d="M900 60V870" stroke="#B9B0A0" stroke-width="10"/><path d="M900 60V870" stroke="#EFEAE0" stroke-width="5"/>
+    </g>
+    <rect y="198" width="1440" height="22" fill="url(#p8-ticks)" opacity=".16"/>
+    <rect y="738" width="1440" height="22" fill="url(#p8-ticks)" opacity=".14"/>
+    <use href="#p8-tree" x="360" y="228"/><use href="#p8-tree" x="360" y="330"/><use href="#p8-tree" x="1080" y="300"/>
+    <use href="#p8-tree" x="1080" y="420"/><use href="#p8-tree" x="360" y="600"/><use href="#p8-tree" x="1080" y="620"/>
+    <use href="#p8-tree" x="240" y="640"/><use href="#p8-tree" x="1200" y="700"/><use href="#p8-tree" x="146" y="300"/>
+    <use href="#p8-tree" x="1240" y="420"/>
+    <path d="M1080 820V504Q1080 480 1056 480H724Q700 480 700 456V400" fill="none" stroke="#EFEAE0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1080 820V504Q1080 480 1056 480H724Q700 480 700 456V400" fill="none" stroke="#171717" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 7"/>
+    <path d="M1046 810h68M1046 828h68" stroke="#171717" stroke-opacity=".4" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="1068" y="810" width="24" height="18" rx="3" fill="none" stroke="#171717" stroke-opacity=".34" stroke-width="1.6"/>
+    <circle cx="1080" cy="480" r="4.2" fill="#171717" fill-opacity=".4"/>
+    <circle cx="700" cy="480" r="4.2" fill="#171717" fill-opacity=".4"/>
+    <circle cx="700" cy="400" r="40" fill="#EFEAE0"/>
+    <circle cx="700" cy="400" r="34" fill="none" stroke="#171717" stroke-opacity=".42" stroke-width="2" stroke-dasharray="6 5"/>
+    <circle cx="700" cy="400" r="34" fill="none" stroke="#E8582A" stroke-opacity=".3" stroke-width="2" stroke-dasharray="6 5" transform="translate(-3 -3)"/>
+    <circle cx="700" cy="400" r="26" fill="url(#p8-ko)" opacity=".5"/>
+    <circle cx="700" cy="400" r="26" fill="none" stroke="#171717" stroke-opacity=".5" stroke-width="3"/>
+    <circle cx="700" cy="400" r="7" fill="#E8582A" fill-opacity=".55"/>
+    <path d="M688 366V346M712 366V346" stroke="#171717" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="670" y="146" width="60" height="200" rx="26" fill="#E4DDCE" opacity=".45"/>
+    <rect x="670" y="146" width="60" height="200" rx="26" fill="url(#p8-kk)" opacity=".1"/>
+    <rect x="670" y="146" width="60" height="200" rx="26" fill="none" stroke="#171717" stroke-opacity=".48" stroke-width="3"/>
+    <rect x="670" y="146" width="60" height="200" rx="26" fill="none" stroke="#E8582A" stroke-opacity=".32" stroke-width="3" transform="translate(-3 -3)"/>
+    <rect x="670" y="146" width="60" height="200" rx="26" fill="none" stroke="#7C8C3F" stroke-opacity=".28" stroke-width="3" transform="translate(3 2)"/>
+    <path d="M700 178V314" stroke="#171717" stroke-opacity=".26" stroke-width="1.6" stroke-dasharray="6 6"/>
+    <use href="#p8-hole" x="700" y="188"/><use href="#p8-hole" x="700" y="304"/>
+    <g transform="translate(1240 158)">
+    <path d="M0 -44L-9 2L9 2Z" fill="#171717" fill-opacity=".4"/>
+    <path d="M0 2V42" stroke="#171717" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M-18 42H18" stroke="#171717" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <path d="M96 66h44M96 66v44M1344 66h-44M1344 66v44M96 834h44M96 834v-44M1344 834h-44M1344 834v-44" fill="none" stroke="#171717" stroke-opacity=".2" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M150 838H390" stroke="#171717" stroke-opacity=".32" stroke-width="2"/>
+    <path d="M150 831V845M230 831V845M310 831V845M390 831V845" stroke="#171717" stroke-opacity=".32" stroke-width="2"/>
+    <g fill="#171717" fill-opacity=".14"><circle cx="150" cy="470" r="1.5"/><circle cx="270" cy="560" r="1.2"/><circle cx="180" cy="660" r="1.8"/><circle cx="320" cy="720" r="1.3"/><circle cx="120" cy="784" r="1.6"/><circle cx="360" cy="440" r="1.2"/><circle cx="1120" cy="470" r="1.5"/><circle cx="1240" cy="560" r="1.3"/><circle cx="1350" cy="640" r="1.7"/><circle cx="1280" cy="744" r="1.2"/><circle cx="1382" cy="820" r="1.5"/><circle cx="1140" cy="360" r="1.4"/></g>
+    <rect x="1180" y="96" width="200" height="130" fill="url(#p8-rule)" opacity=".06"/>
+    <rect x="70" y="600" width="220" height="150" fill="url(#p8-rule)" opacity=".06"/>
+    </svg>
+  </div>
+  </div>
+</div>
+<!-- 印刷层 ①：颗粒 + 扫描线，两层都是 position:fixed 的静态层，只做 opacity 开关 -->
+<svg class="grain pl" aria-hidden="true" focusable="false">
+  <filter id="grainF" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch" seed="7"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <pattern id="grainP" width="180" height="180" patternUnits="userSpaceOnUse">
+    <rect width="180" height="180" filter="url(#grainF)"/>
+  </pattern>
+  <rect width="100%" height="100%" fill="url(#grainP)"/>
+</svg>
+<div class="scan pl" aria-hidden="true"></div>
+
+<!-- 印刷层 ②：半调网点，三个参数不同 <pattern>，全站图片都靠它们填充 -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <pattern id="ht-o" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <circle cx="1.7" cy="1.7" r="1.55" fill="#E8582A"/>
+      <circle cx="5.2" cy="5.2" r="1.55" fill="#E8582A"/>
+    </pattern>
+    <pattern id="ht-k" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.4" fill="#171717"/>
+      <circle cx="4.5" cy="4.5" r="1.4" fill="#171717"/>
+    </pattern>
+    <pattern id="ht-g" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)">
+      <circle cx="2" cy="2" r="1.7" fill="#7C8C3F"/>
+      <circle cx="6" cy="6" r="1.7" fill="#7C8C3F"/>
+    </pattern>
+  </defs>
+</svg>
+
+<a id="top"></a>
+<header class="mast">
+  <div class="wrap mast-in">
+    <a class="brand" href="#top">
+      <span class="brand-cn mis" data-t="磨石">磨石</span>
+      <span class="brand-en">MOSHISKATE</span>
+    </a>
+    <p class="mast-meta mono">
+      成都 · 武侯区科华北路 63 号附 4 号<br>2016 年开到现在 · 每日 11:00–21:30（周三 14:00 开门）
+    </p>
+    <a class="mast-tel mono" href="tel:02885401633">028-8540 1633</a>
+  </div>
+  <nav class="nav" aria-label="页内导航">
+    <ul class="wrap nav-list">
+      <li><a href="#deck">01 整板现货</a></li>
+      <li><a href="#parts">02 配件单价</a></li>
+      <li><a href="#repair">03 修板装配</a></li>
+      <li><a href="#lesson">04 教学</a></li>
+      <li><a href="#events">05 活动</a></li>
+      <li><a href="#faq">06 问答</a></li>
+      <li><a href="#visit">07 到店</a></li>
+    </ul>
+  </nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap g">
+    <div class="hero-copy rv">
+      <p class="kicker">[ 成都 · 武侯区 · 科华北路 63 号附 4 ]</p>
+      <h1 class="hero-h disp" id="hero-h">
+        <span class="ln mis" data-t="滚烂了">滚烂了</span>
+        <span class="ln mis mis--g" data-t="才算">才算</span>
+        <span class="ln">你的板</span>
+      </h1>
+      <p class="hero-p">板是拿来滚烂的，不是拿来供着的。我们卖整板、卖配件、修断板，也教你怎么摔得不那么难看。买板免费装，装完当场去门口水泥地上试一圈。</p>
+      <ul class="hero-tags">
+        <li><span class="tag tag--ink rot-a">学生证 9 折</span></li>
+        <li><span class="tag tag--o">换板面 30 分钟取</span></li>
+        <li><span class="tag">自带板免费打蜡</span></li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn btn--o" href="tel:02885401633">打电话 028-8540 1633</a>
+        <a class="btn btn--ghost" href="#deck">看现货与单价</a>
+      </div>
+      <p class="cap" id="openState" style="margin-top:var(--s-4)">· 营业时间：每日 11:00–21:30（周三 14:00 开门）</p>
+    </div>
+
+    <div class="hero-art">
+      <!-- 程序生成「照片」：把实景抽象成几何 + 半调网点，等店里拍了照直接换掉这一块 -->
+      <svg class="illus illus--deck" viewBox="0 0 100 320" role="img" aria-label="程序生成图版：滑板板面轮廓示意">
+        <rect x="8" y="10" width="84" height="300" rx="42" fill="url(#ht-k)"/>
+        <rect x="8" y="132" width="84" height="42" fill="#E8582A"/>
+        <rect x="8" y="10" width="84" height="300" rx="42" fill="none" stroke="#171717" stroke-width="3"/>
+        <path d="M50 62 V256" stroke="#171717" stroke-width="2" stroke-dasharray="7 7"/>
+        <circle cx="50" cy="62" r="8" fill="none" stroke="#171717" stroke-width="3"/>
+        <circle cx="50" cy="256" r="8" fill="none" stroke="#171717" stroke-width="3"/>
+      </svg>
+      <p class="cap">图版 01 · 店内实拍位，开业拍了照直接替换</p>
+
+      <!-- 印刷层 ③：手绘涂鸦。mask 里一块白色 rect 从左边扫过来把笔迹「画」出来 -->
+      <svg class="doodle" viewBox="0 0 300 84" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="wipe1" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="84">
+            <rect class="wipe" x="0" y="0" width="300" height="84" fill="#fff"/>
+          </mask>
+        </defs>
+        <g mask="url(#wipe1)">
+          <path d="M6 30 C 48 6, 80 46, 120 24 C 158 4, 190 42, 236 20"/>
+          <path d="M214 4 L 244 24 L 208 36"/>
+        </g>
+      </svg>
+      <p class="cap">↑ 周中下午人少，随时来试板</p>
+    </div>
+  </div>
+</section>
+<!-- 跑马灯：同一份公告放 5 遍（后 4 遍 aria-hidden，只做视觉垫底），
+     每次只位移 1 遍，宽屏循环回跳时右侧不会露黑带；reduced-motion 下退化成一段可读文字。
+     容器不给 tabindex —— 里面没有可操作的东西，不该占一个 Tab 停留点 -->
+<div class="bar-o" aria-hidden="true"></div>
+<div class="mq" role="marquee" aria-label="店内公告">
+  <div class="mq-track">
+    <ul class="mq-copy">
+      <li>板面现货 7.75 / 8.0 / 8.25</li><li>组装不收工费</li><li>断板能救就救</li><li>周五夜滑 20:00 店门口集合</li><li>打蜡免费</li>
+    </ul>
+    <ul class="mq-copy" aria-hidden="true">
+      <li>板面现货 7.75 / 8.0 / 8.25</li><li>组装不收工费</li><li>断板能救就救</li><li>周五夜滑 20:00 店门口集合</li><li>打蜡免费</li>
+    </ul>
+    <ul class="mq-copy" aria-hidden="true">
+      <li>板面现货 7.75 / 8.0 / 8.25</li><li>组装不收工费</li><li>断板能救就救</li><li>周五夜滑 20:00 店门口集合</li><li>打蜡免费</li>
+    </ul>
+    <ul class="mq-copy" aria-hidden="true">
+      <li>板面现货 7.75 / 8.0 / 8.25</li><li>组装不收工费</li><li>断板能救就救</li><li>周五夜滑 20:00 店门口集合</li><li>打蜡免费</li>
+    </ul>
+    <ul class="mq-copy" aria-hidden="true">
+      <li>板面现货 7.75 / 8.0 / 8.25</li><li>组装不收工费</li><li>断板能救就救</li><li>周五夜滑 20:00 店门口集合</li><li>打蜡免费</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 01 整板现货 -->
+<section class="sec" id="deck" aria-labelledby="deck-h">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="sec-num"><b>01</b> / DECKS</p>
+      <h2 class="sec-title sec-title--pop disp" id="deck-h">整板现货</h2>
+      <p class="sec-lead">整板都是现场装。买板送组装，装完在门口水泥地上试一圈再走，不合适当场换桥垫、换轮子。价格是含税到手价，不另收工时。</p>
+    </div>
+    <div class="g">
+      <article class="card col-card rv">
+        <svg class="mini" viewBox="0 0 60 200" aria-hidden="true">
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="url(#ht-k)" opacity=".22"/>
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="none" stroke="#171717" stroke-width="3"/>
+        </svg>
+        <h3 class="card-h">入门整板<small>7.75″ · 国产枫木</small></h3>
+        <p class="card-p">刚上手的第一个板。枫木七层压，硬轮 52mm，配独立桥。摔不心疼，摔坏了店里能修。</p>
+        <p class="card-price">¥399 <span>起 / 含组装</span></p>
+      </article>
+      <article class="card col-card rv">
+        <svg class="mini" viewBox="0 0 60 200" aria-hidden="true">
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="url(#ht-k)" opacity=".18"/>
+          <rect x="6" y="86" width="48" height="26" fill="#E8582A"/>
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="none" stroke="#171717" stroke-width="3"/>
+        </svg>
+        <h3 class="card-h">街头整板<small>8.0″ · 店里卖得最多的一块</small></h3>
+        <p class="card-p">八层枫木，桥距 14.25″。跳台阶、下坡、刷街都撑得住，新手第二块板通常就换这个尺寸。</p>
+        <p class="card-price">¥680 <span>含组装</span></p>
+      </article>
+      <article class="card card--fill col-card rv">
+        <svg class="mini" viewBox="0 0 60 200" aria-hidden="true">
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="url(#ht-g)" opacity=".55"/>
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="none" stroke="#171717" stroke-width="3"/>
+        </svg>
+        <h3 class="card-h">进阶整板<small>8.25″ · 进口板面</small></h3>
+        <p class="card-p">进口枫木加进口桥，脚感更硬，落地更整。适合已经在跳台阶、想认真练动作的人。</p>
+        <p class="card-price">¥1180 <span>含组装</span></p>
+      </article>
+      <article class="card col-card rv">
+        <svg class="mini" viewBox="0 0 60 200" aria-hidden="true">
+          <rect x="6" y="6" width="48" height="188" rx="24" fill="none" stroke="#171717" stroke-width="3" stroke-dasharray="6 6"/>
+          <circle cx="30" cy="100" r="14" fill="url(#ht-o)"/>
+        </svg>
+        <h3 class="card-h">巡航代步板<small>28″ 小鱼板 · 软轮</small></h3>
+        <p class="card-p">先说清楚：这不是滑板，是通勤工具。轮子软，过减速带不抖，塞得进后备箱和地铁。</p>
+        <p class="card-price">¥520 <span>含组装</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- 02 配件单价 -->
+<section class="sec sec--tint" id="parts" aria-labelledby="parts-h">
+  <div class="field" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="sec-num"><b>02</b> / PARTS</p>
+      <h2 class="sec-title disp" id="parts-h">配件单价</h2>
+      <p class="sec-lead">单件价格都写在这儿，不用问。库存每天在变，来之前打个电话问一句，省得白跑。</p>
+    </div>
+    <div class="g">
+      <div class="col-half rv">
+        <ul class="pr">
+          <li><span class="n">板面 · 国产枫木</span><span class="v">¥180</span><span class="d">7.75 / 8.0 / 8.25 现货</span></li>
+          <li><span class="n">板面 · 进口枫木</span><span class="v">¥420</span><span class="d">8.0 / 8.25 / 8.5，到货看批次</span></li>
+          <li><span class="n">桥 · 国产独立桥</span><span class="v">¥150</span><span class="d">139 / 149 两种高度</span></li>
+          <li><span class="n">桥 · 进口桥</span><span class="v">¥380</span><span class="d">对装，含垫片</span></li>
+          <li><span class="n">轮 · 硬轮 52mm</span><span class="v">¥120</span><span class="d">刷街用，四只</span></li>
+          <li><span class="n">轮 · 软轮 54mm</span><span class="v">¥160</span><span class="d">代步用，四只</span></li>
+        </ul>
+      </div>
+      <div class="col-half rv">
+        <ul class="pr">
+          <li><span class="n">轴承 · 普通</span><span class="v">¥60</span><span class="d">八只，一套</span></li>
+          <li><span class="n">轴承 · 进口</span><span class="v">¥220</span><span class="d">八只，一套</span></li>
+          <li><span class="n">砂纸</span><span class="v">¥25</span><span class="d">含贴，自己贴减 5 元</span></li>
+          <li><span class="n">桥钉 / 桥胶</span><span class="v">¥10</span><span class="d">一套八颗</span></li>
+          <li><span class="n">蜡</span><span class="v">¥20</span><span class="d">店用蜡，免费打</span></li>
+          <li><span class="n">头盔 / 护具</span><span class="v">¥90 起</span><span class="d">护腕护肘护膝三件套 ¥150</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="stu rv" style="margin-top:var(--s-6)">
+      <p class="stu-t">※ 学生凭学生证：整板 9 折，配件不打折。配件不打折的原因是它本来就不赚钱。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 修板装配 -->
+<section class="sec" id="repair" aria-labelledby="repair-h">
+  <div class="wrap g">
+    <div class="col-half rv">
+      <div class="sec-head">
+        <p class="sec-num"><b>03</b> / REPAIR</p>
+        <h2 class="sec-title disp" id="repair-h">修板 · 装配</h2>
+        <p class="sec-lead">工时费明码标价，能当场做的绝不让你第二天再来。做不了的活我们直接说，不接。</p>
+      </div>
+      <ul class="pr">
+        <li><span class="n">换板面</span><span class="v">¥30</span><span class="d">板面在本店买的免工时</span></li>
+        <li><span class="n">组装整板</span><span class="v free">免费</span><span class="d">配件在本店买的，含砂纸、桥钉</span></li>
+        <li><span class="n">换桥 / 换轮 / 换轴承</span><span class="v">¥25</span><span class="d">每项，三项一起只收 ¥50</span></li>
+        <li><span class="n">断板打孔修复</span><span class="v">¥60</span><span class="d">只修尾翘断裂；断在中间的建议换新</span></li>
+        <li><span class="n">磨边角 / 修砂纸</span><span class="v">¥15</span><span class="d">起皮、翘边的砂纸能补</span></li>
+        <li><span class="n">桥垫更换</span><span class="v">¥20</span><span class="d">含垫片</span></li>
+        <li><span class="n">打蜡 / 紧螺丝 / 打气</span><span class="v free">免费</span><span class="d">不用消费，进来弄就行</span></li>
+      </ul>
+      <blockquote class="quote rv" style="margin-top:var(--s-6)">
+        不接的活也说清楚：轮子磨成方的不修，那是该换了；板面进水起层的直接劝你买新的，修了也是白花钱。
+      </blockquote>
+    </div>
+    <div class="col-half rv">
+      <svg class="illus" viewBox="0 0 320 200" role="img" aria-label="程序生成图版：断裂板面与修补示意">
+        <rect width="320" height="200" fill="#E4DDCE"/>
+        <rect x="10" y="10" width="300" height="180" fill="url(#ht-k)" opacity=".14"/>
+        <path d="M40 46 H280 M40 154 H280" stroke="#171717" stroke-width="3"/>
+        <path d="M60 46 L96 100 L64 108 L112 154" stroke="#171717" stroke-width="4" fill="none"/>
+        <path d="M170 46 L150 100 L186 108 L164 154" stroke="#171717" stroke-width="4" fill="none" stroke-dasharray="2 0"/>
+        <circle cx="240" cy="100" r="30" fill="url(#ht-o)"/>
+        <circle cx="240" cy="100" r="30" fill="none" stroke="#171717" stroke-width="3"/>
+        <path d="M232 100 L246 100 M240 92 L240 108" stroke="#171717" stroke-width="3"/>
+      </svg>
+      <p class="cap">图版 02 · 尾翘断板的打孔修复，不是所有断法都救得回来</p>
+    </div>
+  </div>
+</section>
+<!-- 04 教学 -->
+<section class="sec sec--tint" id="lesson" aria-labelledby="lesson-h">
+  <div class="field" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="sec-num"><b>04</b> / LESSON</p>
+      <h2 class="sec-title disp" id="lesson-h">教学</h2>
+      <p class="sec-lead">课在店门口的平地和新南门的地下通道上。护具店里出，不用自己买。</p>
+    </div>
+    <div class="g">
+      <div class="col-half rv">
+        <ul class="pr">
+          <li><span class="n">周末新手班</span><span class="v">¥80<small> / 次</small></span><span class="d">周六 10:30–12:00，4 人成班，满 6 人停止报名</span></li>
+          <li><span class="n">周三日落课</span><span class="v">¥100<small> / 次</small></span><span class="d">周三 17:30–19:00，已经会滑、想练动作的来</span></li>
+          <li><span class="n">青少年暑期营</span><span class="v">¥880<small> / 8 次</small></span><span class="d">7–14 岁，含护具租借，家长可全程围观</span></li>
+          <li><span class="n">一对一</span><span class="v">¥200<small> / 小时</small></span><span class="d">时间自己约，提前一天说</span></li>
+        </ul>
+        <p class="cap" style="margin-top:var(--s-3)">报名打 028-8540 1633，说明「报课」两个字就行。</p>
+      </div>
+      <div class="col-half rv">
+        <svg class="illus" viewBox="0 0 320 200" role="img" aria-label="程序生成图版：教学场地与路锥示意">
+          <rect width="320" height="200" fill="#EFEAE0"/>
+          <path d="M0 160 H320" stroke="#171717" stroke-width="3"/>
+          <path d="M52 160 L74 96 L96 160 Z" fill="url(#ht-o)" stroke="#171717" stroke-width="3"/>
+          <path d="M132 160 L154 96 L176 160 Z" fill="none" stroke="#171717" stroke-width="3"/>
+          <path d="M212 160 L234 96 L256 160 Z" fill="#7C8C3F" stroke="#171717" stroke-width="3"/>
+          <ellipse cx="120" cy="176" rx="46" ry="10" fill="none" stroke="#171717" stroke-width="3"/>
+          <ellipse cx="120" cy="176" rx="46" ry="10" fill="url(#ht-k)" opacity=".2"/>
+          <path d="M36 60 C 90 22, 180 26, 268 54" stroke="#E8582A" stroke-width="3" fill="none" stroke-dasharray="10 8"/>
+        </svg>
+        <p class="cap pad-paper" style="margin-top:var(--s-3)">图版 03 · 第一节不教动作，教你怎么摔</p>
+        <p class="card-p pad-paper" style="margin-top:var(--s-3)">摔对了，后面才敢做动作。第一节课 90 分钟里有 40 分钟在教你把手收回来、把下巴收进去、怎么滚。急着学翻板的人我们不收。</p>
+        <!-- 第二处手绘涂鸦：马克笔圈，同样是 mask 里的 rect 扫过 -->
+        <svg class="doodle" viewBox="0 0 200 116" aria-hidden="true" focusable="false" style="margin-block:var(--s-3)">
+          <defs>
+            <mask id="wipe2" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="116">
+              <rect class="wipe" x="0" y="0" width="200" height="116" fill="#fff"/>
+            </mask>
+          </defs>
+          <g mask="url(#wipe2)">
+            <path d="M96 14 C 52 12, 20 32, 22 58 C 24 86, 64 100, 102 96 C 140 92, 178 74, 176 50 C 174 24, 134 8, 90 12"/>
+            <path d="M16 72 L 28 98 L 54 90"/>
+          </g>
+        </svg>
+        <p style="margin-top:var(--s-4)"><span class="tag tag--g rot-b">每周六 10:30 新手班，满 6 人停报</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 活动 -->
+<section class="sec sec--ink" id="events" aria-labelledby="events-h">
+  <div class="nightplate" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+    <pattern id="np-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><path d="M0 14L14 0" stroke="#EFEAE0" stroke-width=".7"/></pattern>
+    <pattern id="np-fine" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="6" cy="8" r="2" fill="#EFEAE0"/></pattern>
+    <pattern id="np-hg" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><circle cx="10" cy="20" r="2.6" fill="#7C8C3F"/></pattern>
+    <g id="np-star"><path d="M0-17L4.4-4.4L11 0L4.4 4.4L0 17L-4.4 4.4L-11 0L-4.4-4.4Z"/></g>
+    </defs>
+    <rect width="1440" height="900" fill="url(#np-hatch)" opacity=".032"/>
+    <rect width="1440" height="900" fill="url(#np-fine)" opacity=".038"/>
+    <rect width="1440" height="900" fill="url(#np-hg)" opacity=".06"/>
+    <path d="M500 760C508.0 752.0 521.3 741.3 548 712C574.7 682.7 628.3 638.7 660 584C691.7 529.3 694.7 442.0 738 384C781.3 326.0 883.0 270.0 920 236C957.0 202.0 953.3 189.3 960 180" fill="none" stroke="#EFEAE0" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>
+    <path d="M500 760C508.0 752.0 521.3 741.3 548 712C574.7 682.7 628.3 638.7 660 584C691.7 529.3 694.7 442.0 738 384C781.3 326.0 883.0 270.0 920 236C957.0 202.0 953.3 189.3 960 180" fill="none" stroke="#171717" stroke-width="2.2" stroke-linecap="round"/>
+    <g fill="#171717"><circle cx="548" cy="712" r="16.5"/><circle cx="660" cy="584" r="16.5"/><circle cx="738" cy="384" r="16.5"/><circle cx="920" cy="236" r="16.5"/></g>
+    <circle cx="548" cy="712" r="14" fill="none" stroke="#E8582A" stroke-opacity=".27" stroke-width="2.4"/>
+    <circle cx="548" cy="712" r="6" fill="#E8582A" fill-opacity=".27"/>
+    <path d="M578.3 723.3L590.4 710.0M524.2 687.6L536.3 674.3" fill="none" stroke="#EFEAE0" stroke-opacity=".20" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="660" cy="584" r="14" fill="none" stroke="#7C8C3F" stroke-opacity=".44" stroke-width="2.4"/>
+    <circle cx="660" cy="584" r="6" fill="#7C8C3F" fill-opacity=".44"/>
+    <path d="M692.0 588.7L701.0 573.1M631.6 565.2L640.6 549.7" fill="none" stroke="#EFEAE0" stroke-opacity=".20" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="738" cy="384" r="14" fill="none" stroke="#7C8C3F" stroke-opacity=".44" stroke-width="2.4"/>
+    <circle cx="738" cy="384" r="6" fill="#7C8C3F" fill-opacity=".44"/>
+    <path d="M769.2 392.3L780.0 377.9M712.0 362.0L722.7 347.6" fill="none" stroke="#EFEAE0" stroke-opacity=".20" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="920" cy="236" r="14" fill="none" stroke="#EFEAE0" stroke-opacity=".24" stroke-width="2.4"/>
+    <circle cx="920" cy="236" r="6" fill="#EFEAE0" fill-opacity=".24"/>
+    <path d="M949.1 250.0L962.4 237.8M898.5 209.6L911.7 197.4" fill="none" stroke="#EFEAE0" stroke-opacity=".20" stroke-width="2" stroke-linecap="round"/>
+    <path d="M560 754V682C560 631 601 606 652 606H980" fill="none" stroke="#7C8C3F" stroke-opacity=".36" stroke-width="4" stroke-linecap="round"/>
+    <use href="#np-star" x="724" y="536" fill="#E8582A" fill-opacity=".27"/>
+    <g fill="#EFEAE0" fill-opacity=".20"><circle cx="480" cy="690" r="3"/><circle cx="560" cy="640" r="3"/><circle cx="600" cy="762" r="3"/><circle cx="676" cy="642" r="3"/><circle cx="700" cy="702" r="3"/><circle cx="640" cy="540" r="3"/><circle cx="770" cy="520" r="3"/><circle cx="820" cy="600" r="3"/><circle cx="860" cy="440" r="3"/><circle cx="930" cy="420" r="3"/><circle cx="960" cy="300" r="3"/><circle cx="880" cy="260" r="3"/><circle cx="1000" cy="220" r="3"/><circle cx="1012" cy="340" r="3"/><circle cx="1024" cy="470" r="3"/><circle cx="900" cy="520" r="3"/><circle cx="620" cy="500" r="3"/><circle cx="540" cy="600" r="3"/></g>
+    </svg>
+  </div>
+  <div class="wrap g">
+    <div class="col-half rv">
+      <div class="sec-head">
+        <p class="sec-num"><b>05</b> / EVENTS</p>
+        <h2 class="sec-title disp" id="events-h">活动</h2>
+        <p class="sec-lead">不用报名费的都是真免费，来就行。取消也只在下雨天取消，会在店门口的公告板上写。</p>
+      </div>
+      <ul class="pr">
+        <li><span class="n">周五夜滑</span><span class="v free">免费</span><span class="d">每周五 20:00 店门口集合 · 川大 — 望江楼 — 东湖，回来店里喝水</span></li>
+        <li><span class="n">新手局</span><span class="v free">免费</span><span class="d">每月第一个周六 14:00 · 不带板也行，店里借</span></li>
+        <li><span class="n">季度果酱赛 Jam</span><span class="v">¥30</span><span class="d">每季度一次 · 冠军拿当季新款板面</span></li>
+        <li><span class="n">店内放映</span><span class="v free">免费</span><span class="d">下雨和冬天 · 投影放滑板录像，自带椅子</span></li>
+      </ul>
+    </div>
+    <div class="col-half rv">
+      <svg class="illus" viewBox="0 0 320 200" role="img" aria-label="程序生成图版：U 池弧面示意">
+        <rect width="320" height="200" fill="#E4DDCE"/>
+        <rect x="10" y="10" width="300" height="180" fill="url(#ht-g)" opacity=".3"/>
+        <path d="M24 178 V104 C 24 52, 74 30, 140 30 H296 V178 Z" fill="none" stroke="#171717" stroke-width="4"/>
+        <path d="M24 178 V104 C 24 52, 74 30, 140 30 H296" fill="none" stroke="#171717" stroke-width="4"/>
+        <ellipse cx="52" cy="26" rx="30" ry="9" fill="url(#ht-o)" stroke="#171717" stroke-width="3"/>
+        <path d="M232 74 l8 -22 8 22 -20 -14 h24 z" fill="#E8582A" stroke="#171717" stroke-width="2"/>
+      </svg>
+      <p class="cap">图版 04 · 果酱赛就在这块弧面上，评委是上一届冠军</p>
+      <p class="card-p" style="margin-top:var(--s-3)">晚上七点半以后门口这条路车少，我们和隔壁修车摊的老板说好了，他那半边的空地借我们摆路锥。</p>
+    </div>
+  </div>
+</section>
+<div class="bar-o" aria-hidden="true"></div>
+
+<!-- 06 常见问答 -->
+<section class="sec sec--tint" id="faq" aria-labelledby="faq-h">
+  <div class="field" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="sec-num"><b>06</b> / FAQ</p>
+      <h2 class="sec-title disp" id="faq-h">常见问答</h2>
+      <p class="sec-lead">问得最多的几条直接写在这儿，省得你打电话还要组织语言。</p>
+    </div>
+    <div class="faq rv">
+      <details open>
+        <summary>完全没碰过滑板，直接买整板可以吗？</summary>
+        <p class="ans">可以，而且建议直接买整板，别在电商上买那种一百多的玩具板。玩具板的桥是塑料的，转向靠硬掰，学两个星期就会把动作学坏。第一次来我会先让你站上去试试脚感，站不住就先租，租板半小时免费。</p>
+      </details>
+      <details>
+        <summary>在你们这儿买板，装好要多久？</summary>
+        <p class="ans">不是周末的话，二十分钟到半小时。周六下午人多，最多等一小时，你可以先去旁边喝杯咖啡再回来。板面在本店买的，换板面免工时费，只收板面钱。</p>
+      </details>
+      <details>
+        <summary>板面断了能修吗？</summary>
+        <p class="ans">分情况。尾翘翘起来断裂、或者从板头掰断一小块的，打孔加垫片能修回来，¥60，修完还能滑但不建议再做大力度的动作。断在板面正中间的，木层已经散了，修了也是白花钱，这种情况我们会直接劝你换新的。</p>
+      </details>
+      <details>
+        <summary>学生有折扣吗？</summary>
+        <p class="ans">有。凭学生证整板 9 折，配件和工时费不打折。不是我们抠，是配件本来就没什么利润，工时费是师傅的时间。暑假凭录取通知书也算。</p>
+      </details>
+      <details>
+        <summary>网上买的板可以拿来装吗？</summary>
+        <p class="ans">可以，人工 ¥30。但网购的桥和板面的孔位有时候对不上，需要重新打孔的话加 ¥20，打歪了我们不负责。自己带配件来组装的话，砂纸和桥钉如果缺，店里可以配。</p>
+      </details>
+      <details>
+        <summary>店门口能试板吗？</summary>
+        <p class="ans">能。门口那块水泥地就是我们自己的，铺得还算平。试板不用买东西，也不用不好意思，试完不买很正常。周末下午会有小孩在那儿练，注意避让。</p>
+      </details>
+      <details>
+        <summary>收二手板吗？</summary>
+        <p class="ans">不收。二手的板面木层看不出来有没有进水，收了卖出去容易扯皮。不过门口那块软木公告板可以给你贴转让纸条，自己写价格和电话，贴到卖出去为止，我们不抽成。</p>
+      </details>
+    </div>
+  </div>
+</section>
+<!-- 07 到店 -->
+<section class="sec" id="visit" aria-labelledby="visit-h">
+  <div class="wrap g">
+    <div class="col-half rv">
+      <div class="sec-head">
+        <p class="sec-num"><b>07</b> / VISIT</p>
+        <h2 class="sec-title disp" id="visit-h">到店</h2>
+        <p class="sec-lead">地图上搜「磨石滑板」能直接搜到。巷口有个修自行车的摊子，从摊子旁边往里走二十米，门口挂着一块旧板当招牌。</p>
+      </div>
+      <dl class="info">
+        <div>
+          <dt>地址</dt>
+          <dd>成都市武侯区科华北路 63 号附 4 号<br>（川大望江校区西门斜对面巷内）</dd>
+        </div>
+        <div>
+          <dt>电话</dt>
+          <dd><a class="tel-big mono" href="tel:02885401633">028-8540 1633</a></dd>
+        </div>
+        <div>
+          <dt>微信</dt>
+          <dd class="mono blue">moshi_skate</dd>
+          <dd class="cap">加的时候写一句「买板」或「报课」，不然容易被当成广告号</dd>
+        </div>
+        <div>
+          <dt>营业时间</dt>
+          <dd><span id="openState2" class="chip">每日 11:00–21:30</span></dd>
+        </div>
+        <div>
+          <dt>怎么过来</dt>
+          <dd>地铁 3 号线磨子桥站 B 口出，步行 8 分钟。公交 6 / 27 / 49 路「科华北路」站下车就是巷口。</dd>
+        </div>
+        <div>
+          <dt>停车</dt>
+          <dd>电动车、自行车停门口巷子，不收费。开车的话停对面商场地下车库，走过来三分钟。</dd>
+        </div>
+      </dl>
+      <p style="margin-top:var(--s-5)"><span class="tag tag--o rot-c">周三 14:00 才开门 · 上午师傅在板场</span></p>
+    </div>
+    <div class="col-half rv">
+      <svg class="illus" viewBox="0 0 320 220" role="img" aria-label="程序生成简图：店铺位置与巷口示意">
+        <rect width="320" height="220" fill="#E4DDCE"/>
+        <path d="M0 74 H320 M0 158 H320 M84 0 V220 M212 0 V220" stroke="#B9B0A0" stroke-width="10"/>
+        <path d="M0 74 H320 M0 158 H320 M84 0 V220 M212 0 V220" stroke="#EFEAE0" stroke-width="5"/>
+        <rect x="96" y="86" width="46" height="32" fill="url(#ht-k)" opacity=".25"/>
+        <rect x="152" y="170" width="52" height="30" fill="url(#ht-k)" opacity=".25"/>
+        <circle cx="118" cy="118" r="18" fill="url(#ht-o)" stroke="#171717" stroke-width="3"/>
+        <path d="M118 136 V152" stroke="#171717" stroke-width="3"/>
+        <text x="118" y="123" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#171717">磨石</text>
+        <path d="M262 26 l0 26 m0 0 l-9 -11 m9 11 l9 -11" stroke="#171717" stroke-width="3" fill="none"/>
+        <text x="262" y="20" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#171717">北</text>
+        <text x="14" y="196" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#4A443C">科华北路 →</text>
+      </svg>
+      <p class="cap">图版 05 · 不是地图，是路线图，比地图好用</p>
+    </div>
+  </div>
+</section>
+</main>
+<!-- 交付说明 · 说给同行和店主听的，不上线渲染（顾客看不懂，页脚里不该出现这些东西）：
+     纸张 未涂布纸 #EFEAE0 · 油墨 信号橙 #E8582A / 氯绿 #7C8C3F，覆盖率压在 12% 以内
+     网点 半调 pattern（点径 / 间距两个参数）· 错位 静态 ±3px，锁死
+     字形 衬线做标题 / 系统无衬线做正文 / 等宽做标价，中文不用斜体、不用假粗
+     动效 只有 transform 与 opacity，减弱动效时直接落到终态
+     单文件 · 零依赖 · 断网双击能开 · 页面里没有一张外部图片
+     页面里所有「图版」都是程序画的占位图，拍了实拍照片把那一块换掉就行，版式不用动。
+     演示道具：按 P 键可揭掉印刷层（颗粒 / 扫描线 / 错位），用来说明「这一页是三张版叠出来的」；
+     顾客看不到按钮，只能靠快捷键触发。 -->
+<footer class="foot">
+  <div class="wrap g">
+    <div class="col-half">
+      <p class="disp" style="font-size:var(--fs-4);letter-spacing:.06em">磨石滑板 MOSHISKATE</p>
+      <p class="foot-note" style="margin-top:var(--s-3)">
+        成都 · 武侯区科华北路 63 号附 4 号<br>
+        电话 <a class="mono" href="tel:02885401633">028-8540 1633</a> · 微信 moshi_skate<br>
+        每日 11:00–21:30（周三 14:00 开门）
+      </p>
+    </div>
+    <div class="col-half">
+      <p class="foot-note">
+        整板现货 · 配件单价 · 修板装配 · 新手教学<br>
+        买板免费组装，装完门口水泥地上试一圈再走<br>
+        周五 20:00 店门口集合夜滑，不用报名
+      </p>
+      <p class="foot-note" style="margin-top:var(--s-4)">© 2016–2026 磨石滑板 · 本页信息以店内当日公告为准</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document, root=d.documentElement;
+
+  /* 1) 揭示：只加/减一个 class，元素本身只动 opacity 与 transform
+        threshold 用 0 + rootMargin 负底边（用 threshold:1 时高过视口的元素永远不触发，是静默 bug） */
+  var els=[].slice.call(d.querySelectorAll('.rv,.doodle'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){
+        if(es[i].isIntersecting){ es[i].target.classList.add('in'); io.unobserve(es[i].target); }
+      }
+    },{threshold:0,rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  }else{
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* 2) 营业状态：周三 14:00 开门，其余 11:00；21:30 打烊 */
+  function openNow(){
+    var n=new Date(), w=n.getDay(), h=n.getHours()+n.getMinutes()/60;
+    var start=(w===3)?14:11;
+    return h>=start && h<21.5;
+  }
+  var live=openNow();
+  ['openState','openState2'].forEach(function(id){
+    var el=d.getElementById(id); if(!el) return;
+    if(id==='openState2'){
+      el.className='chip '+(live?'chip--live':'chip--off');
+      el.textContent=live?'● 现在开着 · 进来就行':'○ 现在打烊了 · 明天 11:00 开门';
+    }else{
+      el.textContent=live?'· 现在开着，进来就行（每日 11:00–21:30）':'· 现在打烊了，明天 11:00 开门';
+    }
+  });
+
+  /* 3) 导航当前章节：判定带压成视口中间的一条窄带（上 -45% / 下 -50%），
+        落在带里的那一节点亮。板块是连续的，所以滚动中恰好命中一节；
+        带里什么都没有（还在首屏 / 已经到底）就把高亮全清掉，不留陈旧状态。 */
+  var links={};
+  [].forEach.call(d.querySelectorAll('.nav-list a'),function(a){
+    var id=(a.getAttribute('href')||'').replace('#','');
+    if(id) links[id]=a;
+  });
+  function mark(id){
+    for(var k in links){ links[k].classList.toggle('on', k===id); }
+  }
+  var secs=[].slice.call(d.querySelectorAll('main section[id]'));
+  if('IntersectionObserver' in window && secs.length){
+    var inBand={};
+    var io2=new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){
+        if(es[i].isIntersecting){ inBand[es[i].target.id]=1; } else { delete inBand[es[i].target.id]; }
+      }
+      var ids=Object.keys(inBand);
+      mark(ids.length?ids[0]:null);
+    },{threshold:0,rootMargin:'-45% 0px -50% 0px'});
+    secs.forEach(function(s){ io2.observe(s); });
+  }
+
+  /* 4) 印刷层开关：按 P 揭掉颗粒 / 扫描线 / 错位，给店主演示「这一页是三张版叠出来的」。
+        页脚不放按钮 —— 顾客不需要看见这个道具，只留快捷键（见页脚上方的交付说明注释）。 */
+  function flip(){ root.classList.toggle('no-print'); }
+  d.addEventListener('keydown',function(e){
+    var t=e.target&&e.target.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(e.key==='p'||e.key==='P'){ flip(); }
+  });
+
+  /* 5) 活的背景：当前这一幕换哪一块图版
+        观察集合 .hero + 7 个 .sec = 8 幕；stage 里只有 7 块（夜版不在这里）。
+        map 是「幕序 → stage 图版序」：幕 6 #events（05 活动）是 -1，
+        stage 全灭，由 #events 内部常显的 .nightplate 承接 —— 那一幕的黑底
+        不能被纸色薄纱洗灰，所以夜版不进 .stage。 */
+  var plates=[].slice.call(d.querySelectorAll('.stage__plates .plate'));
+  if(plates.length){
+    var acts=[].slice.call(d.querySelectorAll('.hero, .sec'));
+    var map=[0,1,2,3,4,-1,5,6];
+    var shown=-2;
+    var showPlate=function(n){
+      if(n<0){
+        for(var i=0;i<plates.length;i++) plates[i].classList.remove('is-on');
+        shown=n; return;
+      }
+      if(n>plates.length-1) n=plates.length-1;
+      if(n===shown) return;                    /* 同一幕反复触发不重设，避免无谓的样式回写 */
+      shown=n;
+      for(var i=0;i<plates.length;i++) plates[i].classList.toggle('is-on', i===n);
+    };
+    var pIO=new IntersectionObserver(function(es){
+      for(var i=0;i<es.length;i++){
+        if(!es[i].isIntersecting) continue;
+        var k=acts.indexOf(es[i].target);
+        if(k>=0) showPlate(map[k]);
+      }
+    },{threshold:0, rootMargin:'-45% 0px -45% 0px'});
+    for(var a=0;a<acts.length;a++) pIO.observe(acts[a]);
+    showPlate(0);                              /* 首屏先立第一块，别等 IO 第一次回调 */
+  }
+})();
+</script>
+</body>
+</html>
