@@ -1408,7 +1408,7 @@ document.documentElement.className += ' js cr';</script>
         <p class="lede reveal">
           是我按九个行业各做的一份样稿 —— 像卖房子先带你进样板间，东西就摆在那儿，不用听我形容。
           照片是那个站的首屏，「打开看」就是那个完整的网站，同样只有一个文件。
-          九个站都是单个文件，47 到 263KB，<b>比手机里随便一张照片还小</b>，断了网也打得开。
+          九个站都是单个轻量文件，断了网也打得开。
         </p>
         <p class="lede reveal">往下走 —— 这九张钉在屏幕上，光标移上去，照片会自己张开。</p>
       </div>
@@ -1443,7 +1443,7 @@ document.documentElement.className += ' js cr';</script>
     <canvas class="rail-gl" id="rail-gl" aria-hidden="true"></canvas>
     <div class="rail-track" id="rail-track"></div>
     <div class="rail-foot">
-      <span>九个站，单文件 47–263KB · 断网也能开</span>
+      <span>九个站，单文件 · 轻量 · 断网也能开</span>
       <span class="rail-count"><b id="rail-now">01</b> / 09</span>
     </div>
   </div>
@@ -1896,23 +1896,23 @@ const WIDE = {"01":"data:image/webp;base64,UklGRvB1AABXRUJQVlA4WAoAAAAgAAAAHwMAw
         跟着重排（怎么做到的见 renderWorks）。
    ------------------------------------------------------------ */
 const CASES = [
-  { id:"08", name:"一页面馆",     file:"一页面馆", tag:"手作面馆 / 小酒馆", size:"120KB",
+  { id:"08", name:"一页面馆",     file:"一页面馆", tag:"手作面馆 / 小酒馆",
     desc:"照报纸的版面排：报头、竖分隔线、价目印成「P.3」。客人扫一下桌上的码，就能看菜单、价钱、几点打烊。" },
-  { id:"02", name:"间白 MA·茶室", file:"间白茶室", tag:"新中式茶馆", size:"149KB",
+  { id:"02", name:"间白 MA·茶室", file:"间白茶室", tag:"新中式茶馆",
     desc:"宣纸的米白、竖排的汉字，往下滚每一节像被橡皮从纸上擦开。茶单、包厢、营业时间一页说清。" },
-  { id:"06", name:"静舍",         file:"静舍SPA",  tag:"高端 SPA / 芳疗", size:"263KB",
+  { id:"06", name:"静舍",         file:"静舍SPA",  tag:"高端 SPA / 芳疗",
     desc:"几乎无色，只有发丝线和编号条目。项目、时长、价格排成一张清单，安静得跟店里的调子一样。" },
-  { id:"03", name:"铁盒健身",     file:"铁盒健身", tag:"拳击 / 力量铁馆", size:"102KB",
+  { id:"03", name:"铁盒健身",     file:"铁盒健身", tag:"拳击 / 力量铁馆",
     desc:"零圆角、黑描边、字像贴纸压在纸上。课程表、教练、月卡价格，看一眼就想来练。" },
-  { id:"09", name:"明码教培",     file:"明码教培", tag:"技能培训", size:"60KB",
+  { id:"09", name:"明码教培",     file:"明码教培", tag:"技能培训",
     desc:"整页是一张能勾选、能当场加总的价目表。学费多少，家长自己算得清，不用来回问。" },
-  { id:"04", name:"拾光纪",       file:"拾光纪",   tag:"婚纱摄影 / 婚庆", size:"158KB",
+  { id:"04", name:"拾光纪",       file:"拾光纪",   tag:"婚纱摄影 / 婚庆",
     desc:"首屏像一块被钉住的银幕，往下滚五组客片依次叠化。套餐价格直接摊开写，省掉一遍遍回微信。" },
-  { id:"07", name:"磨石滑板",     file:"磨石滑板", tag:"滑板店 / 街头集合店", size:"123KB",
+  { id:"07", name:"磨石滑板",     file:"磨石滑板", tag:"滑板店 / 街头集合店",
     desc:"纸面上叠着噪点和套印错位的重影，像一张印歪的海报。板、鞋、配件一页摆完。" },
-  { id:"01", name:"衍筑设计",     file:"衍筑设计", tag:"全屋定制 / 室内设计", size:"47KB",
+  { id:"01", name:"衍筑设计",     file:"衍筑设计", tag:"全屋定制 / 室内设计",
     desc:"像一本排版讲究的画册。客户躺在自家沙发上，就能把你的作品和报价翻完。" },
-  { id:"05", name:"叠山造园",     file:"叠山景观", tag:"景观 / 庭院设计", size:"84KB",
+  { id:"05", name:"叠山造园",     file:"叠山景观", tag:"景观 / 庭院设计",
     desc:"像隔着雾看远山，光标一动整片山脊跟着移。院子改之前、改之后并排摆，客户自己就信了。" }
 ];
 
@@ -2513,7 +2513,7 @@ if (form){
     addOverlays(link);
     /* 编号用【数组位置】，不用 c.id —— 挪行就是排序，图不受影响。
        理由和原版 renderWorks 里写的一样。 */
-    addMeta(link, c, (i + 1 < 10 ? '0' : '') + (i + 1), '单文件 ' + c.size + ' · 断网也能开');
+    addMeta(link, c, (i + 1 < 10 ? '0' : '') + (i + 1), '单文件 · 轻量 · 断网也能开');
     panel.appendChild(link);
 
     /* 只给照片面板挂 js-case。计数那行要报的是【案例】数，
