@@ -1520,9 +1520,9 @@ document.documentElement.className += ' js cr';</script>
       </div>
       <div class="tier reveal">
         <div class="tier-num">03</div>
-        <h3>本地问答客服窗</h3>
-        <p>在单页上加一个右下角浮窗，常见问题它替你答：多少钱、多久、在哪、怎么预约。问答写死在本地的知识库里，不连任何网络服务，断网也照样回。</p>
-        <p class="who">适合：晚上也有人在网上问价，但你不想一直盯手机的店。</p>
+        <h3>定制项目</h3>
+        <p>两种标准站装不下的需求：多语言、特殊交互、和现成系统对接。单独评估工作量，价格私谈。</p>
+        <p class="who">适合：标准之外、要单独谈的需求。</p>
       </div>
     </div>
   </div>
@@ -1624,10 +1624,10 @@ document.documentElement.className += ' js cr';</script>
       </div>
       <div class="price-card reveal">
         <div class="tier-num">03</div>
-        <div class="name">本地问答客服窗</div>
-        <p class="num"><span class="yuan">¥</span><span data-cfg="p-ai"></span></p>
-        <p>单页 + 右下角浮窗，常见问题它替你答；问答是本地写死的，不连网络。</p>
-        <p class="note">适合：晚上也有人在网上问价</p>
+        <div class="name">定制项目</div>
+        <p class="num">私谈</p>
+        <p>标准站之外的需求，单独评估、单独报价。</p>
+        <p class="note">适合：要单独谈的需求</p>
       </div>
     </div>
 
@@ -1752,7 +1752,7 @@ document.documentElement.className += ' js cr';</script>
 <!-- ===================== 客服浮窗（机关二 · 本地问答） ===================== -->
 <button class="fab" id="fab" type="button" aria-label="打开客服浮窗" aria-expanded="false" aria-controls="chat-panel">问</button>
 
-<section id="chat-panel" aria-label="本地问答客服窗" aria-hidden="true" inert>
+<section id="chat-panel" aria-label="客服浮窗" aria-hidden="true" inert>
   <div class="chat-head">
     <div class="who">
       <b>小站</b>
@@ -1856,7 +1856,7 @@ const CONFIG = {
                                       // 想放回来就填上，页面会自动多出「电话」一行并做成可点拨号。
                                       // 留空时那一行整个不出现，不会留个空壳在那儿。
   email:       "1751482518@qq.com",   // 邮箱（页面上可点击直接写信）
-  price: { single: "300–500", site: "800–1200", ai: "300–600" },  // 三档价格，直接写你想标的数
+  price: { single: "300–500", site: "800–1200" },  // 两档价格；定制项目价格私谈
 };
 /* 这里【故意】没有城市、年龄、身份这类字段。
    页面和客服都不报你的位置和身份 —— 这类信息一旦写进来，
@@ -2007,8 +2007,7 @@ function bumpExternal(name){
     'owner': CONFIG.owner,
     'eyebrow': CONFIG.name,
     'p-single': CONFIG.price.single,
-    'p-site': CONFIG.price.site,
-    'p-ai': CONFIG.price.ai
+    'p-site': CONFIG.price.site
   };
   const nodes = document.querySelectorAll('[data-cfg]');
   for (let i = 0; i < nodes.length; i++){
@@ -2105,7 +2104,7 @@ const KB = [
     a:'AI 只当辅助：打草稿、出样式用它提速度。方案、决策、审核、改到满意都是我自己来，交付前人工逐屏过一遍。' },
 
   { k:['多少钱','价格','报价','收费','费用','贵','预算','价位'],
-    a:'单页 ' + CONFIG.price.single + '，企业站 ' + CONFIG.price.site + '，单页加本地问答客服窗 ' + CONFIG.price.ai + '。都含 2 轮修改。域名和服务器你自己买，一年几十到一两百。想更准，直接说你是做什么的。' },
+    a:'单页 ' + CONFIG.price.single + '，企业站 ' + CONFIG.price.site + '，都含 2 轮修改。两种之外的需求走定制，价格私谈。域名和服务器你自己买，一年几十到一两百。想更准，直接说你是做什么的。' },
 
   { k:['多久','几天','时间','周期','快不快','什么时候能好','工期'],
     a:'单页一般两三天出预览，企业站四到七天。先给你预览链接，你看着满意了再往下走，不满意就停在这儿。' },
@@ -2141,10 +2140,10 @@ const KB = [
     a:'不含的是：域名、服务器、备案代办、文案撰写、拍照修图、上线后的长期代运营。这些要么你自己有，要么我告诉你去哪弄。' },
 
   { k:['便宜','优惠','少点','打折','砍价','能不能少'],
-    a:'价格是实价，不虚报也不还价。但你不用一次做全：先做一个单页，生意起来了想加客服窗再加，我还是按这一档的价给你。' },
+    a:'价格是实价，不虚报也不还价。但你不用一次做全：先做一个单页，生意起来了要加东西再找我，按当时的需求另报。' },
 
   { k:['你好','在吗','在不在','hi','hello','有人吗','喂'],
-    a:'在。直接说你是做什么生意的，想要哪一档（单页 / 企业站 / 单页加本地问答客服窗），我给你一个价和工期。' },
+    a:'在。直接说你是做什么生意的，想要哪一档（单页 / 企业站 / 定制），我给你一个价和工期。' },
 
   { k:['夜','晚','周末','休息','随时'],
     a:'消息随时发。我白天上课，晚上回得快一些。急的话直接说要做什么，我看到了先给你排上。' }
@@ -2172,7 +2171,7 @@ KB.push({
 });
 KB.push({
   k:['能不能做','可以做吗','支持吗','定制','后台','商城','小程序','购物车','下单','会员','数据库'],
-  a: '这一页卖的是展示型网站：单页、企业站、单页加本地问答客服窗三档。收款码、预约表单、地图、一键拨号都能放。但购物车、会员、后台这类要连数据库的我不做 —— 那得有服务器一直跑程序，就不是纯静态文件了。'
+  a: '这一页卖的是展示型网站：单页、企业站两档，另有定制（价格私谈）。收款码、预约表单、地图、一键拨号都能放。但购物车、会员、后台这类要连数据库的我不做 —— 那得有服务器一直跑程序，就不是纯静态文件了。'
 });
 
 /* 打分：先比命中关键词的条数，条数相同比命中关键词的总长度，再相同比谁先在句子里出现 */
