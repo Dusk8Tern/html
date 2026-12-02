@@ -1501,6 +1501,7 @@ document.documentElement.className += ' js cr';</script>
     <div class="head2">
       <h2 class="disp2 reveal" data-rv><span class="ln"><i>三种，按你的生意挑。</i></span></h2>
       <p class="lede reveal">不知道挑哪个就直接问我，我会说哪个更划算。</p>
+      <p class="lede reveal">AI 只当辅助工具，帮我提速度 —— 方案、决策、审核、改到满意，都是我人工完成，交给你之前逐屏过一遍。</p>
     </div>
 
     <div class="cols3" style="margin-top:clamp(30px,5vh,64px)">
@@ -1708,6 +1709,10 @@ document.documentElement.className += ' js cr';</script>
       <details>
         <summary>三个月后想加东西，还找你吗？</summary>
         <p class="ans">找我。换字换图这类小改免费；加一整个新板块的，按工作量报个价，几十到一两百的量级。老客户我一般都懒得算钱。</p>
+      </details>
+      <details>
+        <summary>你是不是用 AI 做的？</summary>
+        <p class="ans">用，但只当辅助：打草稿、出样式、找思路用它提速度。真正的方案决策、内容审核、改到能用，都是我人工完成 —— AI 出的错它自己兜不住，每一屏我都是看过、改过才交给你。</p>
       </details>
     </div>
   </div>
@@ -2096,6 +2101,9 @@ function bumpExternal(name){
 
 /* ---------- 本地问答知识库。口吻保持直接、不废话 ---------- */
 const KB = [
+  { k:['ai','人工','自动','机器','审核','决策','谁做','是不是用'],
+    a:'AI 只当辅助：打草稿、出样式用它提速度。方案、决策、审核、改到满意都是我自己来，交付前人工逐屏过一遍。' },
+
   { k:['多少钱','价格','报价','收费','费用','贵','预算','价位'],
     a:'单页 ' + CONFIG.price.single + '，企业站 ' + CONFIG.price.site + '，单页加本地问答客服窗 ' + CONFIG.price.ai + '。都含 2 轮修改。域名和服务器你自己买，一年几十到一两百。想更准，直接说你是做什么的。' },
 
