@@ -659,6 +659,46 @@ html.js .stage__fallback{display:none}
   .js .rv{opacity:1 !important;transform:none !important}
   .pcard:hover{transform:none}
 }
+
+/* ============================================================
+   打印（@media print）· 零依赖纯 CSS
+   把页面当「传单 / 手册」干净输出：轻底深字、去掉深色整块与死导航、
+   揭示动效一律给终态（绝不漏印没滚到的内容）、联系方式完整可见。
+   只在打印 / 导出 PDF 时生效，不影响屏幕显示。
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:14mm 16mm }
+  html,body{ background:#fff !important; color:#111 !important }
+  /* 装饰整屏图版 / 开场幕布 / 栏目导航 / 跳正文链接 / 嵌入，一律不印 */
+  .stage,.bgplate,.plate,.press,.curtain,nav,.skip,iframe{ display:none !important }
+  /* 全元素去深底、去阴影、去动画，文字压深：可读、省墨 */
+  *,*::before,*::after{
+    background:transparent !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+    animation:none !important;
+    transition:none !important;
+    color:#111 !important;
+    border-color:#bbb !important
+  }
+  /* 揭示动效：无论滚到哪，一律终态。覆盖各页的隐藏类（.rv/.reveal/.field/.veil） */
+  .rv,.reveal,.field,.veil,
+  .js .rv,.js .reveal,.js .field,.js .veil{
+    opacity:1 !important;
+    transform:none !important;
+    visibility:visible !important
+  }
+  /* 逐字 / 遮罩式揭示：也还原到终态 */
+  .js .mask>span,.js .digit>span,.js .veil,.js .rule::after{ transform:none !important }
+  /* 固定 / 粘性头尾回到文档流，避免卡在视口顶部重复印 */
+  header,footer,aside{ position:static !important; inset:auto !important; top:auto !important }
+  /* 图片不溢出、不跨页截断 */
+  img,svg{ max-width:100% !important; height:auto !important; page-break-inside:avoid }
+  /* 分块别在中间截断 */
+  section,article,li,figure,blockquote,table{ page-break-inside:avoid }
+  h1,h2,h3,h4{ page-break-after:avoid }
+}
+
 </style>
 </head>
 <body>
@@ -821,7 +861,7 @@ html.js .stage__fallback{display:none}
     <div class="hero__facts">
       <div><span class="k">设计咨询</span><a class="v" href="tel:057188027719">0571-8802 7719</a></div>
       <div><span class="k">营业时间</span><span class="v">周二至周日 09:30–18:30</span></div>
-      <div><span class="k">事务所</span><span class="v">杭州市西湖区留和路 128 号 云栖小院 3 幢 1 层</span></div>
+      <div><span class="k">事务所</span><span class="v"><a href="https://map.qq.com/?q=杭州市西湖区留和路128号" style="color:inherit;text-decoration:underline;text-underline-offset:3px">杭州市西湖区留和路 128 号 云栖小院 3 幢 1 层</a></span></div>
     </div>
     <a class="btn" href="#contact"><span>预约现场踏勘</span><span class="btn__ar" aria-hidden="true">↘</span></a>
   </div>
@@ -1279,7 +1319,7 @@ html.js .stage__fallback{display:none}
       </p>
 
       <div class="clist">
-        <div><span class="k">事务所地址</span><span class="v">杭州市西湖区留和路 128 号<br>云栖小院 3 幢 1 层</span></div>
+        <div><span class="k">事务所地址</span><span class="v"><a href="https://map.qq.com/?q=杭州市西湖区留和路128号" style="color:inherit;text-decoration:underline;text-underline-offset:3px">杭州市西湖区留和路 128 号<br>云栖小院 3 幢 1 层</a></span></div>
         <div><span class="k">设计咨询</span><a class="v" href="tel:057188027719">0571-8802 7719</a></div>
         <div><span class="k">手机 / 微信</span><span class="v">138 5712 0046</span></div>
         <div><span class="k">邮箱</span><a class="v" href="mailto:hello@dieshan-garden.cn">hello@dieshan-garden.cn</a></div>

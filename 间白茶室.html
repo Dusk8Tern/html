@@ -711,6 +711,46 @@ html.js .reveal.in{ opacity:1; transform:none; }
   /* 削弱动效的用户多半也晕「滚动吸附」，这个一并关掉 */
   html.js main{ scroll-snap-type:none; }
 }
+
+/* ============================================================
+   打印（@media print）· 零依赖纯 CSS
+   把页面当「传单 / 手册」干净输出：轻底深字、去掉深色整块与死导航、
+   揭示动效一律给终态（绝不漏印没滚到的内容）、联系方式完整可见。
+   只在打印 / 导出 PDF 时生效，不影响屏幕显示。
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:14mm 16mm }
+  html,body{ background:#fff !important; color:#111 !important }
+  /* 装饰整屏图版 / 开场幕布 / 栏目导航 / 跳正文链接 / 嵌入，一律不印 */
+  .stage,.bgplate,.plate,.press,.curtain,nav,.skip,iframe{ display:none !important }
+  /* 全元素去深底、去阴影、去动画，文字压深：可读、省墨 */
+  *,*::before,*::after{
+    background:transparent !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+    animation:none !important;
+    transition:none !important;
+    color:#111 !important;
+    border-color:#bbb !important
+  }
+  /* 揭示动效：无论滚到哪，一律终态。覆盖各页的隐藏类（.rv/.reveal/.field/.veil） */
+  .rv,.reveal,.field,.veil,
+  .js .rv,.js .reveal,.js .field,.js .veil{
+    opacity:1 !important;
+    transform:none !important;
+    visibility:visible !important
+  }
+  /* 逐字 / 遮罩式揭示：也还原到终态 */
+  .js .mask>span,.js .digit>span,.js .veil,.js .rule::after{ transform:none !important }
+  /* 固定 / 粘性头尾回到文档流，避免卡在视口顶部重复印 */
+  header,footer,aside{ position:static !important; inset:auto !important; top:auto !important }
+  /* 图片不溢出、不跨页截断 */
+  img,svg{ max-width:100% !important; height:auto !important; page-break-inside:avoid }
+  /* 分块别在中间截断 */
+  section,article,li,figure,blockquote,table{ page-break-inside:avoid }
+  h1,h2,h3,h4{ page-break-after:avoid }
+}
+
 </style>
 </head>
 <body>
@@ -2377,8 +2417,8 @@ html.js .reveal.in{ opacity:1; transform:none; }
   <div class="act__body">
     <div>
       <div class="stack">
-        <div class="fact"><span class="label">地址</span><span>成都市青羊区井巷子 12 号院 二层</span></div>
-        <div class="fact"><span class="label">电话</span><span class="num">028-8618 0723</span></div>
+        <div class="fact"><span class="label">地址</span><span><a href="https://map.qq.com/?q=成都市青羊区井巷子12号院" style="color:inherit;text-decoration:underline;text-underline-offset:3px">成都市青羊区井巷子 12 号院 二层</a></span></div>
+        <div class="fact"><span class="label">电话</span><span class="num"><a href="tel:02886180723" style="color:inherit;text-decoration:underline;text-underline-offset:3px">028-8618 0723</a></span></div>
         <div class="fact"><span class="label">微信</span><span class="num">jianbai_ma（同号可加）</span></div>
         <div class="fact"><span class="label">营业</span><span class="num">周二至周日 11:00–21:00</span></div>
         <div class="fact"><span class="label">歇业</span><span>周一闭门理器 · 农历初一、十五另休</span></div>

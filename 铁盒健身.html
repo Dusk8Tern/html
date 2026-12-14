@@ -451,6 +451,46 @@ html:not(.js) .mq__ctrl{display:none}
 /* ---- 跳到主内容 ---- */
 .skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--ink);padding:12px 16px;font-weight:800;z-index:99}
 .skip:focus{left:0}
+
+/* ============================================================
+   打印（@media print）· 零依赖纯 CSS
+   把页面当「传单 / 手册」干净输出：轻底深字、去掉深色整块与死导航、
+   揭示动效一律给终态（绝不漏印没滚到的内容）、联系方式完整可见。
+   只在打印 / 导出 PDF 时生效，不影响屏幕显示。
+   ============================================================ */
+@media print{
+  @page{ size:A4; margin:14mm 16mm }
+  html,body{ background:#fff !important; color:#111 !important }
+  /* 装饰整屏图版 / 开场幕布 / 栏目导航 / 跳正文链接 / 嵌入，一律不印 */
+  .stage,.bgplate,.plate,.press,.curtain,nav,.skip,iframe{ display:none !important }
+  /* 全元素去深底、去阴影、去动画，文字压深：可读、省墨 */
+  *,*::before,*::after{
+    background:transparent !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+    animation:none !important;
+    transition:none !important;
+    color:#111 !important;
+    border-color:#bbb !important
+  }
+  /* 揭示动效：无论滚到哪，一律终态。覆盖各页的隐藏类（.rv/.reveal/.field/.veil） */
+  .rv,.reveal,.field,.veil,
+  .js .rv,.js .reveal,.js .field,.js .veil{
+    opacity:1 !important;
+    transform:none !important;
+    visibility:visible !important
+  }
+  /* 逐字 / 遮罩式揭示：也还原到终态 */
+  .js .mask>span,.js .digit>span,.js .veil,.js .rule::after{ transform:none !important }
+  /* 固定 / 粘性头尾回到文档流，避免卡在视口顶部重复印 */
+  header,footer,aside{ position:static !important; inset:auto !important; top:auto !important }
+  /* 图片不溢出、不跨页截断 */
+  img,svg{ max-width:100% !important; height:auto !important; page-break-inside:avoid }
+  /* 分块别在中间截断 */
+  section,article,li,figure,blockquote,table{ page-break-inside:avoid }
+  h1,h2,h3,h4{ page-break-after:avoid }
+}
+
 </style>
 </head>
 <body>
@@ -1034,7 +1074,7 @@ html:not(.js) .mq__ctrl{display:none}
   <div class="wrap band__in">
     <div><span class="band__k">营业 / 周一至周五</span><span class="band__v">06:30 – 23:00</span></div>
     <div><span class="band__k">营业 / 周六周日</span><span class="band__v">08:00 – 22:00</span></div>
-    <div><span class="band__k">前台电话</span><span class="band__v">0571-8823 6688</span></div>
+    <div><span class="band__k">前台电话</span><span class="band__v"><a href="tel:057188236688" style="color:inherit;text-decoration:underline;text-underline-offset:3px">0571-8823 6688</a></span></div>
     <div><span class="band__k">开业于</span><span class="band__v">2019 年 4 月</span></div>
   </div>
 </div>
@@ -1405,15 +1445,15 @@ html:not(.js) .mq__ctrl{display:none}
       <div class="ledger__row ledger__row--hd"><span>信息</span><span class="ledger__p" style="font-size:var(--f2)">内容</span></div>
       <div class="ledger__row">
         <span class="ledger__n">地址<span class="ledger__d">地铁 5 号线大运河站 D 口，步行 480 米</span></span>
-        <span class="ledger__p" style="font-size:var(--f2);white-space:normal">拱墅区绍兴路 168 号 3 号楼 B1</span>
+        <span class="ledger__p" style="font-size:var(--f2);white-space:normal"><a href="https://map.qq.com/?q=杭州市拱墅区绍兴路168号" style="color:inherit;text-decoration:underline;text-underline-offset:3px">拱墅区绍兴路 168 号 3 号楼 B1</a></span>
       </div>
       <div class="ledger__row">
         <span class="ledger__n">前台电话<span class="ledger__d">营业时间内有人接</span></span>
-        <span class="ledger__p" style="font-size:var(--f2)">0571-8823 6688</span>
+        <span class="ledger__p" style="font-size:var(--f2)"><a href="tel:057188236688" style="color:inherit;text-decoration:underline;text-underline-offset:3px">0571-8823 6688</a></span>
       </div>
       <div class="ledger__row">
         <span class="ledger__n">教练直线<span class="ledger__d">约课、改课、请假</span></span>
-        <span class="ledger__p" style="font-size:var(--f2)">138 5718 6620</span>
+        <span class="ledger__p" style="font-size:var(--f2)"><a href="tel:13857186620" style="color:inherit;text-decoration:underline;text-underline-offset:3px">138 5718 6620</a></span>
       </div>
       <div class="ledger__row">
         <span class="ledger__n">周一至周五<span class="ledger__d">22:30 停止入场</span></span>
